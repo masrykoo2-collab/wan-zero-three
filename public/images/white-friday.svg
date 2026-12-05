@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="480" viewBox="0 0 1440 480" fill="none">
+  <defs>
+    <clipPath id="round-one"><rect x="82" y="98" width="330" height="284" rx="44"/></clipPath>
+    <clipPath id="round-two"><rect x="350" y="52" width="332" height="352" rx="48"/></clipPath>
+    <clipPath id="round-three"><rect x="620" y="112" width="300" height="270" rx="40"/></clipPath>
+  </defs>
+  <rect width="1440" height="480" fill="#F4F6F8"/>
+  <path d="M0 372C232 302 402 429 647 356C850 295 1048 319 1440 205V480H0V372Z" fill="#E7EDF3"/>
+  <circle cx="180" cy="100" r="150" fill="#DCE8F7"/>
+  <circle cx="838" cy="58" r="118" fill="#E2F3F1"/>
+  <rect x="82" y="98" width="330" height="284" rx="44" fill="#FFFFFF"/>
+  <image href="/images/earbuds-pro.jpg" x="82" y="98" width="330" height="284" preserveAspectRatio="xMidYMid slice" clip-path="url(#round-one)"/>
+  <rect x="350" y="52" width="332" height="352" rx="48" fill="#FFFFFF"/>
+  <image href="/images/smartwatch-pro.jpg" x="350" y="52" width="332" height="352" preserveAspectRatio="xMidYMid slice" clip-path="url(#round-two)"/>
+  <rect x="620" y="112" width="300" height="270" rx="40" fill="#FFFFFF"/>
+  <image href="/images/creator-rig.jpg" x="620" y="112" width="300" height="270" preserveAspectRatio="xMidYMid slice" clip-path="url(#round-three)"/>
+  <g transform="translate(970 62)">
+    <path d="M42 34H360C383 34 402 53 402 76V346C402 369 383 388 360 388H42C19 388 0 369 0 346V76C0 53 19 34 42 34Z" fill="#FFFFFF" stroke="#DFE3E8" stroke-width="3"/>
+    <path d="M0 110H402" stroke="#DFE3E8" stroke-width="3"/>
+    <circle cx="86" cy="34" r="12" fill="#2563EB"/>
+    <circle cx="316" cy="34" r="12" fill="#2563EB"/>
+    <text x="201" y="292" text-anchor="middle" fill="#121417" font-family="Arial,sans-serif" font-size="202" font-weight="700">27</text>
+    <circle cx="336" cy="143" r="28" fill="#0F766E"/>
+    <path d="M324 143H348M336 131V155" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+  </g>
+</svg>

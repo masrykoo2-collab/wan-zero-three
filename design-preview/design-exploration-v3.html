@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>One Zero Three — Visual Redesign Exploration V3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ============================================================
+       ONE ZERO THREE — V3 Art-Directed Visual Redesign Prototype
+       Isolated in design-preview/design-exploration-v3.html
+       Zero production files modified.
+       ============================================================ */
+    :root {
+      --surface-canvas: #F4F6F8;
+      --surface-card: #FFFFFF;
+      --surface-subtle: #EAEFF4;
+      --surface-card-border: #DFE3E8;
+      --border-interactive: #767D8A;
+
+      --surface-creator: #181818;
+      --surface-creator-elevated: #1F1F1F;
+      --surface-creator-hover: #272727;
+      --surface-creator-text: #F5F5F4;
+      --ink-creator-secondary: #A3A3A0;
+      --surface-creator-border: #313131;
+
+      --accent: #0F766E;
+      --accent-hover: #115E59;
+      --accent-fg: #FFFFFF;
+      --accent-on-dark: #2DD4BF;
+
+      --ink-primary: #121417;
+      --ink-secondary: #525866;
+      --ink-muted: #646B78;
+
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+      --radius-2xl: 24px;
+      --radius-full: 9999px;
+
+      --shadow-card: 0 1px 3px 0 rgba(18, 20, 23, 0.05), 0 1px 2px -1px rgba(18, 20, 23, 0.03);
+      --shadow-elevated: 0 12px 32px -8px rgba(18, 20, 23, 0.12), 0 4px 10px -4px rgba(18, 20, 23, 0.06);
+      --shadow-overlay: 0 24px 64px 0 rgba(18, 20, 23, 0.18), 0 8px 20px -4px rgba(18, 20, 23, 0.1);
+
+      --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+
+      --font-arabic: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+      --font-latin: "Geist", system-ui, -apple-system, sans-serif;
+      --font-mono: "Geist Mono", ui-monospace, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #E2E7EC;
+      color: var(--ink-primary);
+      font-family: var(--font-latin), var(--font-arabic), sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Review Control Bar ── */
+    .review-shell {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: rgba(18, 20, 23, 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: #F5F5F4;
+      border-bottom: 1px solid #2A2E35;
+      padding: 10px 16px;
+      direction: ltr;
+    }
+    .review-bar {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+    }
+    .review-brand { display: flex; align-items: center; gap: 10px; }
+    .review-badge {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(45, 212, 191, 0.14);
+      color: #2DD4BF;
+      border: 1px solid rgba(45, 212, 191, 0.3);
+    }
+    .review-title { font-size: 13px; font-weight: 600; }
+    .review-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .ctrl-group {
+      display: inline-flex;
+      align-items: center;
+      background: #1F2329;
+      border: 1px solid #313640;
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .ctrl-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: #D1D5DB;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 200ms var(--ease-out-expo), color 200ms var(--ease-out-expo);
+      white-space: nowrap;
+    }
+    .ctrl-btn:hover { background: #2C313A; color: #FFFFFF; }
+    .ctrl-btn.active { background: var(--accent); color: #FFFFFF; font-weight: 600; }
+
+    .ctrl-select {
+      appearance: none;
+      background: #1F2329;
+      color: #F5F5F4;
+      border: 1px solid #313640;
+      border-radius: 9px;
+      padding: 6px 26px 6px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%239CA3AF' viewBox='0 0 256 256'%3E%3Cpath d='M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+    }
+
+    /* ── Stage & Frame ── */
+    .stage-wrapper {
+      padding: 20px 16px 48px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .stage-wrapper.clean-mode { padding: 0; }
+
+    .viewport-frame {
+      width: 1440px;
+      max-width: 100%;
+      background: var(--surface-canvas);
+      border-radius: 20px;
+      border: 1px solid #CFD5DD;
+      box-shadow: 0 24px 70px rgba(18, 20, 23, 0.16);
+      overflow: hidden;
+      transition: width 450ms var(--ease-out-expo);
+    }
+    .stage-wrapper.clean-mode .viewport-frame { border-radius: 0; border: 0; box-shadow: none; }
+    .viewport-frame[data-viewport="1440"] { width: 1440px; }
+    .viewport-frame[data-viewport="768"] { width: 768px; }
+    .viewport-frame[data-viewport="390"] { width: 390px; }
+
+    /* ── Prototype Root ── */
+    .proto-root {
+      background: var(--surface-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-arabic), var(--font-latin), system-ui, sans-serif;
+      line-height: 1.6;
+      position: relative;
+      overflow-x: clip;
+    }
+    .proto-root[dir="ltr"] {
+      font-family: var(--font-latin), var(--font-arabic), system-ui, sans-serif;
+    }
+    .proto-root[dir="rtl"] * {
+      letter-spacing: 0 !important;
+      font-style: normal !important;
+    }
+    .ltr-isolate { unicode-bidi: isolate; direction: ltr; display: inline-block; }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding-inline: 24px;
+    }
+    .viewport-frame[data-viewport="390"] .container { padding-inline: 16px; }
+
+    /* Reveal animation */
+    .reveal-section {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 650ms var(--ease-out-expo), transform 650ms var(--ease-out-expo);
+    }
+    .reveal-section.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal-section { opacity: 1; transform: none; transition: none; }
+    }
+
+    /* Glass (Strictly Floating Nav & Modals) */
+    .glass {
+      background: rgba(244, 246, 248, 0.84);
+      backdrop-filter: blur(20px) saturate(1.4);
+      -webkit-backdrop-filter: blur(20px) saturate(1.4);
+      border: 1px solid rgba(223, 227, 232, 0.85);
+    }
+
+    /* ── A. Sticky Floating Header ── */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 12px 24px 0;
+    }
+    .viewport-frame[data-viewport="390"] .site-header { padding: 10px 16px 0; }
+
+    .header-nav {
+      max-width: 1280px;
+      margin: 0 auto;
+      height: 64px;
+      border-radius: 16px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+    }
+    .viewport-frame[data-viewport="390"] .header-nav { height: 58px; padding: 0 12px; }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink-primary);
+      min-height: 44px;
+    }
+    .brand-wordmark {
+      font-family: var(--font-latin);
+      font-weight: 700;
+      font-size: 15px;
+      white-space: nowrap;
+    }
+    .viewport-frame[data-viewport="390"] .brand-wordmark { font-size: 13px; }
+
+    .header-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .viewport-frame[data-viewport="768"] .header-links,
+    .viewport-frame[data-viewport="390"] .header-links { display: none; }
+
+    .header-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      transition: background 250ms var(--ease-out-expo), color 250ms var(--ease-out-expo);
+    }
+    .header-link:hover { background: var(--surface-card); color: var(--ink-primary); }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--surface-card-border);
+      background: var(--surface-card);
+      color: var(--ink-primary);
+      cursor: pointer;
+      transition: border-color 250ms var(--ease-out-expo), transform 180ms var(--ease-out-expo);
+    }
+    .icon-btn:hover { border-color: var(--border-interactive); }
+    .icon-btn:active { transform: scale(0.96); }
+
+    .lang-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--surface-card-border);
+      background: var(--surface-card);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 250ms var(--ease-out-expo), transform 180ms var(--ease-out-expo);
+    }
+    .lang-btn:hover { border-color: var(--border-interactive); }
+    .lang-btn:active { transform: scale(0.96); }
+
+    /* ── B. IMAGE-FIRST HERO SLIDER (Zero text/arrows, only CTA "شوف العرض" + dots) ── */
+    .section-hero {
+      padding: 16px 0 16px;
+      scroll-margin-top: 88px;
+    }
+    .viewport-frame[data-viewport="390"] .section-hero { padding: 12px 0 12px; }
+
+    .hero-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 8.2;
+      border-radius: var(--radius-2xl);
+      overflow: hidden;
+      border: 1px solid var(--surface-card-border);
+      background: #121417;
+      box-shadow: var(--shadow-elevated);
+      user-select: none;
+      touch-action: pan-y;
+    }
+    .viewport-frame[data-viewport="768"] .hero-stage { aspect-ratio: 16 / 10; }
+    .viewport-frame[data-viewport="390"] .hero-stage {
+      aspect-ratio: 4 / 4.8;
+      border-radius: var(--radius-xl);
+    }
+
+    .hero-slide-layer {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: scale(1.04);
+      transition: opacity 800ms var(--ease-out-expo), transform 5500ms var(--ease-out-expo);
+      pointer-events: none;
+    }
+    .hero-slide-layer.active {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-slide-layer { transform: none; transition: opacity 300ms ease; }
+    }
+
+    .hero-slide-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    /* Subtle bottom-edge vignette ONLY behind CTA/dots for WCAG contrast without obscuring subject */
+    .hero-edge-scrim {
+      position: absolute;
+      inset-inline: 0;
+      bottom: 0;
+      height: 120px;
+      background: linear-gradient(to top, rgba(12, 14, 17, 0.55) 0%, rgba(12, 14, 17, 0) 100%);
+      pointer-events: none;
+    }
+
+    .hero-controls-bar {
+      position: absolute;
+      inset-inline: 24px;
+      bottom: 24px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      pointer-events: none;
+    }
+    .viewport-frame[data-viewport="390"] .hero-controls-bar {
+      inset-inline: 14px;
+      bottom: 14px;
+    }
+
+    .hero-cta-pill {
+      pointer-events: auto;
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 10px 22px;
+      border-radius: var(--radius-full);
+      background: var(--accent);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(15, 118, 110, 0.38);
+      transition: background 250ms var(--ease-out-expo), transform 200ms var(--ease-out-expo), box-shadow 250ms var(--ease-out-expo);
+    }
+    .hero-cta-pill:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 14px 32px rgba(15, 118, 110, 0.48);
+    }
+    .hero-cta-pill:active { transform: scale(0.97); }
+    .viewport-frame[data-viewport="390"] .hero-cta-pill {
+      min-height: 44px;
+      padding: 8px 18px;
+      font-size: 14px;
+    }
+
+    .hero-dots-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: var(--radius-full);
+      background: rgba(18, 20, 23, 0.56);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .hero-dot {
+      appearance: none;
+      width: 8px;
+      height: 8px;
+      border-radius: var(--radius-full);
+      border: 0;
+      padding: 0;
+      background: rgba(255, 255, 255, 0.45);
+      cursor: pointer;
+      transition: width 350ms var(--ease-out-expo), background 350ms var(--ease-out-expo);
+    }
+    .hero-dot.active {
+      width: 26px;
+      background: #2DD4BF;
+    }
+
+    /* ── C. Brand Statement (B11 Word-by-Word Reveal) ── */
+    .section-statement {
+      padding: 16px 0 8px;
+      scroll-margin-top: 88px;
+    }
+    .statement-panel {
+      background: var(--surface-card);
+      border: 1px solid var(--surface-card-border);
+      border-radius: var(--radius-2xl);
+      padding: 36px 32px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+    }
+    .viewport-frame[data-viewport="390"] .statement-panel { padding: 24px 16px; }
+
+    .statement-title {
+      margin: 0;
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink-primary);
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .viewport-frame[data-viewport="390"] .statement-title { font-size: 22px; }
+    .statement-accent { color: var(--accent); }
+    .statement-sub {
+      margin: 10px auto 0;
+      max-width: 580px;
+      font-size: 15px;
+      color: var(--ink-secondary);
+      text-wrap: pretty;
+    }
+    .b11-word {
+      display: inline-block;
+      opacity: 0.28;
+      transition: opacity 550ms var(--ease-out-expo), transform 550ms var(--ease-out-expo);
+    }
+    .b11-word.lit { opacity: 1; }
+
+    /* ── D. Categories (16 Exact Categories, Bespoke Consistent SVG Icons) ── */
+    .section-categories {
+      padding: 36px 0;
+      scroll-margin-top: 88px;
+    }
+    .viewport-frame[data-viewport="390"] .section-categories { padding: 24px 0; }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .section-eyebrow {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .section-heading {
+      margin: 4px 0 0;
+      font-size: 30px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--ink-primary);
+    }
+    .viewport-frame[data-viewport="390"] .section-heading { font-size: 22px; }
+
+    .cat-nav-group { display: flex; align-items: center; gap: 8px; }
+    .cat-page-txt { font-size: 12px; color: var(--ink-muted); white-space: nowrap; }
+    .viewport-frame[data-viewport="390"] .cat-page-txt { display: none; }
+
+    .cat-shell {
+      margin-top: 20px;
+      background: var(--surface-card);
+      border: 1px solid var(--surface-card-border);
+      border-radius: var(--radius-2xl);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+    .viewport-frame[data-viewport="390"] .cat-shell { padding: 14px 10px; border-radius: var(--radius-xl); }
+
+    .cat-track {
+      display: flex;
+      width: 200%;
+      direction: ltr;
+      transition: transform 550ms var(--ease-out-expo);
+    }
+    .cat-slide {
+      width: 50%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .viewport-frame[data-viewport="390"] .cat-slide { gap: 10px 4px; }
+
+    .cat-tile {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: var(--radius-xl);
+      padding: 16px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      color: var(--ink-primary);
+      font-family: inherit;
+      transition: background 250ms var(--ease-out-expo), border-color 250ms var(--ease-out-expo), transform 180ms var(--ease-out-expo);
+    }
+    .viewport-frame[data-viewport="390"] .cat-tile { padding: 8px 4px; gap: 8px; }
+    .cat-tile:hover {
+      background: var(--surface-canvas);
+      border-color: var(--surface-card-border);
+    }
+    .cat-tile:active { transform: scale(0.96); }
+    .cat-tile.selected {
+      background: rgba(15, 118, 110, 0.06);
+      border-color: var(--accent);
+    }
+
+    .cat-pedestal {
+      width: 64px;
+      height: 64px;
+      border-radius: var(--radius-xl);
+      background: var(--surface-canvas);
+      border: 1px solid var(--surface-card-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-primary);
+      transition: background 250ms var(--ease-out-expo), color 250ms var(--ease-out-expo), border-color 250ms var(--ease-out-expo), transform 250ms var(--ease-out-expo);
+    }
+    .viewport-frame[data-viewport="390"] .cat-pedestal {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--radius-lg);
+    }
+    .cat-tile:hover .cat-pedestal {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .cat-tile.selected .cat-pedestal {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .cat-name {
+      font-size: 13px;
+      font-weight: 500;
+      text-align: center;
+      line-height: 1.35;
+    }
+    .viewport-frame[data-viewport="390"] .cat-name { font-size: 11.5px; }
+
+    .cat-bottom-bar {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--surface-card-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .cat-selected-msg { font-size: 13px; font-weight: 500; color: var(--accent); }
+
+    /* ── E. Black Friday Banner ── */
+    .section-bf {
+      padding: 12px 0 20px;
+      scroll-margin-top: 88px;
+    }
+    .bf-card {
+      background: var(--surface-creator);
+      color: var(--surface-creator-text);
+      border: 1px solid var(--surface-creator-border);
+      border-radius: var(--radius-2xl);
+      padding: 44px 40px;
+      box-shadow: var(--shadow-elevated);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+    }
+    .viewport-frame[data-viewport="768"] .bf-card,
+    .viewport-frame[data-viewport="390"] .bf-card {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 28px 20px;
+      gap: 20px;
+    }
+    .bf-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--surface-creator-border);
+      background: var(--surface-creator-elevated);
+      color: var(--accent-on-dark);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .bf-title {
+      margin: 14px 0 0;
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1.25;
+      max-width: 680px;
+    }
+    .viewport-frame[data-viewport="390"] .bf-title { font-size: 24px; }
+    .bf-sub {
+      margin: 10px 0 0;
+      max-width: 560px;
+      font-size: 15px;
+      color: var(--ink-creator-secondary);
+    }
+    .btn-primary {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 22px;
+      border-radius: var(--radius-lg);
+      background: var(--accent);
+      color: #FFFFFF;
+      border: 0;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 250ms var(--ease-out-expo), transform 180ms var(--ease-out-expo);
+      flex-shrink: 0;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:active { transform: scale(0.97); }
+
+    /* ── F. Promo Tiles — Asymmetric Kinetic Bento Composition ── */
+    .section-promo {
+      padding: 28px 0 48px;
+      scroll-margin-top: 88px;
+    }
+    .promo-bento {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 20px;
+    }
+    .viewport-frame[data-viewport="768"] .promo-bento {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .viewport-frame[data-viewport="390"] .promo-bento {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .promo-card {
+      border-radius: var(--radius-2xl);
+      padding: 24px;
+      border: 1px solid var(--surface-card-border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      transition: transform 350ms var(--ease-out-expo), box-shadow 350ms var(--ease-out-expo);
+    }
+    .promo-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-elevated);
+    }
+
+    /* Desktop asymmetric spans: Row 1 = 7 + 5, Row 2 = 5 + 7 */
+    .promo-card:nth-child(1) { grid-column: span 7; min-height: 400px; }
+    .promo-card:nth-child(2) { grid-column: span 5; min-height: 400px; }
+    .promo-card:nth-child(3) { grid-column: span 5; min-height: 400px; }
+    .promo-card:nth-child(4) { grid-column: span 7; min-height: 400px; }
+
+    .viewport-frame[data-viewport="768"] .promo-card:nth-child(n) {
+      grid-column: span 1;
+      min-height: 340px;
+    }
+    .viewport-frame[data-viewport="390"] .promo-card:nth-child(n) {
+      grid-column: span 1;
+      min-height: 220px;
+      padding: 12px;
+      border-radius: var(--radius-xl);
+    }
+
+    .promo-card.v-light { background: var(--surface-card); color: var(--ink-primary); box-shadow: var(--shadow-card); }
+    .promo-card.v-slate { background: var(--surface-subtle); color: var(--ink-primary); box-shadow: var(--shadow-card); }
+    .promo-card.v-dark { background: var(--surface-creator); color: var(--surface-creator-text); border-color: var(--surface-creator-border); box-shadow: var(--shadow-elevated); }
+    .promo-card.v-teal { background: var(--accent); color: #FFFFFF; border-color: var(--accent); box-shadow: var(--shadow-elevated); }
+
+    .promo-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .promo-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+    .v-light .promo-tag, .v-slate .promo-tag { background: var(--surface-card); border: 1px solid var(--surface-card-border); color: var(--accent); }
+    .v-dark .promo-tag { background: var(--surface-creator-elevated); color: var(--accent-on-dark); }
+    .v-teal .promo-tag { background: var(--accent-hover); color: #FFFFFF; }
+
+    .promo-name { margin: 8px 0 0; font-size: 22px; font-weight: 700; line-height: 1.3; }
+    .viewport-frame[data-viewport="390"] .promo-name { font-size: 14px; margin-top: 6px; }
+    .promo-desc { margin: 4px 0 0; font-size: 14px; opacity: 0.86; }
+    .viewport-frame[data-viewport="390"] .promo-desc { display: none; }
+
+    .promo-arrow-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-full);
+      border: 1px solid currentColor;
+      opacity: 0.75;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 250ms var(--ease-out-expo), opacity 250ms var(--ease-out-expo);
+    }
+    .promo-card:hover .promo-arrow-circle { opacity: 1; transform: scale(1.06); }
+    .viewport-frame[data-viewport="390"] .promo-arrow-circle { display: none; }
+
+    /* Nested radius: outer 24px - 24px -> 12px; mobile outer 16px - 12px -> 8px */
+    .promo-media {
+      margin-top: 16px;
+      flex: 1;
+      min-height: 220px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid rgba(18, 20, 23, 0.08);
+      background: var(--surface-card);
+    }
+    .v-dark .promo-media { background: var(--surface-creator-elevated); border-color: var(--surface-creator-border); }
+    .v-teal .promo-media { background: var(--surface-creator); border-color: rgba(255, 255, 255, 0.22); }
+    .viewport-frame[data-viewport="390"] .promo-media { min-height: 110px; margin-top: 10px; border-radius: var(--radius-md); }
+
+    .promo-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 600ms var(--ease-out-expo);
+    }
+    .promo-card:hover .promo-media img { transform: scale(1.04); }
+
+    /* ── G. Footer ── */
+    .site-footer {
+      border-top: 1px solid var(--surface-card-border);
+      background: var(--surface-card);
+      padding: 36px 0;
+    }
+    .viewport-frame[data-viewport="390"] .site-footer { padding: 28px 0 112px; }
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .footer-tagline { margin: 8px 0 0; font-size: 14px; color: var(--ink-secondary); }
+    .footer-copy { margin: 0; font-size: 12px; color: var(--ink-muted); }
+
+    /* ── H. Mobile Bottom Navigation ── */
+    .bottom-nav-wrap {
+      display: none;
+      position: sticky;
+      bottom: 0;
+      z-index: 120;
+      padding: 0 12px 12px;
+      pointer-events: none;
+    }
+    .viewport-frame[data-viewport="390"] .bottom-nav-wrap { display: block; }
+    .bottom-nav {
+      pointer-events: auto;
+      max-width: 400px;
+      margin: 0 auto;
+      border-radius: 18px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: end;
+      box-shadow: var(--shadow-overlay);
+    }
+    .bnav-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 48px;
+      border-radius: 12px;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .bnav-btn.active { color: var(--accent); font-weight: 600; }
+    .bnav-wa-wrap { display: flex; flex-direction: column; align-items: center; }
+    .bnav-wa-btn {
+      appearance: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 999px;
+      border: 4px solid var(--surface-canvas);
+      background: var(--accent);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translateY(-10px);
+      box-shadow: var(--shadow-elevated);
+      cursor: pointer;
+    }
+    .bnav-wa-label { margin-top: -6px; font-size: 11px; font-weight: 600; color: var(--accent); }
+
+    /* ── Modals ── */
+    .proto-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(18, 20, 23, 0.45);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 110px 16px 24px;
+    }
+    .proto-modal-backdrop.open { display: flex; }
+    .proto-modal-card {
+      width: 100%;
+      max-width: 520px;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow-overlay);
+    }
+    .search-input {
+      flex: 1;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--surface-card-border);
+      background: var(--surface-card);
+      padding: 0 14px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--ink-primary);
+    }
+    .search-results {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .search-chip {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-card);
+      border: 1px solid var(--surface-card-border);
+      font-size: 13px;
+      font-weight: 500;
+      text-align: start;
+      cursor: pointer;
+    }
+    .search-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- REVIEW CONTROLS -->
+  <aside class="review-shell" aria-label="Design Review Controls">
+    <div class="review-bar">
+      <div class="review-brand">
+        <span class="review-badge">V3 Art Direction</span>
+        <span class="review-title">One Zero Three — Visual Redesign Prototype</span>
+      </div>
+
+      <div class="review-controls">
+        <select id="sectionSelect" class="ctrl-select" aria-label="Section Selector">
+          <option value="all">View: Full Homepage</option>
+          <option value="hero">Section: Image-First Hero</option>
+          <option value="statement">Section: Brand Statement</option>
+          <option value="categories">Section: Categories (16 Icons)</option>
+          <option value="black-friday">Section: Black Friday</option>
+          <option value="promo-tiles">Section: Bento Promo Tiles</option>
+        </select>
+
+        <div class="ctrl-group" role="group" aria-label="Language">
+          <button type="button" class="ctrl-btn active" data-ctrl="lang" data-val="ar">العربية (RTL)</button>
+          <button type="button" class="ctrl-btn" data-ctrl="lang" data-val="en">English (LTR)</button>
+        </div>
+
+        <div class="ctrl-group" role="group" aria-label="Viewport">
+          <button type="button" class="ctrl-btn active" data-ctrl="viewport" data-val="1440">1440px</button>
+          <button type="button" class="ctrl-btn" data-ctrl="viewport" data-val="768">768px</button>
+          <button type="button" class="ctrl-btn" data-ctrl="viewport" data-val="390">390px</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- VIEWPORT STAGE -->
+  <main class="stage-wrapper" id="stageWrapper">
+    <div class="viewport-frame" id="viewportFrame" data-viewport="1440">
+      <div class="proto-root" id="protoRoot" dir="rtl" lang="ar">
+
+        <!-- A. HEADER -->
+        <header class="site-header">
+          <nav class="header-nav glass" aria-label="Primary">
+            <a href="#sec-hero" class="brand-mark">
+              <svg width="30" height="30" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <rect width="28" height="28" rx="8" fill="#121417"/>
+                <path d="M8.5 9.5V18.5M14 9.5C15.6569 9.5 17 10.8431 17 12.5V15.5C17 17.1569 15.6569 18.5 14 18.5C12.3431 18.5 11 17.1569 11 15.5V12.5C11 10.8431 12.3431 9.5 14 9.5ZM19.5 9.5H21.5L20 13.25C21.1 13.6 21.75 14.5 21.75 15.75C21.75 17.3 20.6 18.5 19.1 18.5H18.5" stroke="#F5F5F4" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="22.5" cy="6" r="2" fill="#2DD4BF"/>
+              </svg>
+              <span class="brand-wordmark ltr-isolate">ONE ZERO THREE</span>
+            </a>
+
+            <ul class="header-links">
+              <li><a href="#sec-categories" class="header-link" data-i18n="header.categories">الفئات</a></li>
+              <li><a href="#sec-bf" class="header-link" data-i18n="header.blackFriday">الجمعة السوداء</a></li>
+              <li><a href="#sec-promo" class="header-link" data-i18n="header.offers">العروض</a></li>
+            </ul>
+
+            <div class="header-actions">
+              <button type="button" class="icon-btn" id="openSearchBtn" aria-label="Search">
+                <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+                  <path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/>
+                </svg>
+              </button>
+              <button type="button" class="lang-btn" id="protoLangSwitch">
+                <svg width="18" height="18" viewBox="0 0 256 256" fill="none" stroke="var(--accent)" stroke-width="18" aria-hidden="true">
+                  <circle cx="128" cy="128" r="96"/><path d="M36 96h184M36 160h184M128 32c28 28 28 164 0 192M128 32c-28 28-28 164 0 192"/>
+                </svg>
+                <span data-i18n="a11y.switchLanguage">English</span>
+              </button>
+            </div>
+          </nav>
+        </header>
+
+        <!-- B. IMAGE-FIRST HERO SLIDER -->
+        <section id="sec-hero" class="section-hero" data-section="hero">
+          <div class="container">
+            <div class="hero-stage" id="heroStage">
+              <div class="hero-slide-layer active" data-slide-idx="0">
+                <img src="../public/images/hero-setup.jpg" alt="One Zero Three Audio and Power Setup" />
+              </div>
+              <div class="hero-slide-layer" data-slide-idx="1">
+                <img src="../public/images/powerbank-magsafe.jpg" alt="One Zero Three MagSafe Portable Power" />
+              </div>
+              <div class="hero-slide-layer" data-slide-idx="2">
+                <img src="../public/images/creator-rig.jpg" alt="One Zero Three Creator Studio Gear" />
+              </div>
+
+              <div class="hero-edge-scrim" aria-hidden="true"></div>
+
+              <!-- Only CTA ("شوف العرض") + Elegant Pagination Dots. Zero overlay text or arrows. -->
+              <div class="hero-controls-bar">
+                <a href="#sec-categories" class="hero-cta-pill" id="heroCtaBtn">
+                  <span id="heroCtaText">شوف العرض</span>
+                  <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" id="heroCtaArrow" aria-hidden="true">
+                    <path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/>
+                  </svg>
+                </a>
+
+                <div class="hero-dots-pill" role="tablist" aria-label="Hero Slides">
+                  <button type="button" class="hero-dot active" data-hero-dot="0" aria-label="Slide 1"></button>
+                  <button type="button" class="hero-dot" data-hero-dot="1" aria-label="Slide 2"></button>
+                  <button type="button" class="hero-dot" data-hero-dot="2" aria-label="Slide 3"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- C. BRAND STATEMENT (B11 Word-by-Word Reveal) -->
+        <section id="sec-statement" class="section-statement reveal-section" data-section="statement">
+          <div class="container">
+            <div class="statement-panel">
+              <h1 class="statement-title">
+                <svg width="24" height="24" viewBox="0 0 256 256" fill="var(--accent)" aria-hidden="true">
+                  <path d="M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.28,23.51,138.44,16,128,16s-18.28,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14-3.27,1.36-8.69,1.44-13.94,1.52-9.76.15-20.82.31-28.51,8s-7.85,18.75-8,28.51c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.72,16,117.56,16,128s7.51,18.28,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.28-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.72,225.86,102.82Zm-52.2,6.84-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z"/>
+                </svg>
+                <bdi dir="ltr">One Zero Three</bdi>
+                <span>—</span>
+                <span class="statement-accent" id="statementHeadline">أفضل سعر في مصر</span>
+              </h1>
+              <p class="statement-sub" id="statementSub"></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- D. CATEGORIES (16 Exact Categories, Bespoke Icon System) -->
+        <section id="sec-categories" class="section-categories reveal-section" data-section="categories">
+          <div class="container">
+            <div class="section-head">
+              <div>
+                <p class="section-eyebrow" data-i18n="categories.eyebrow">تصفح حسب الفئة</p>
+                <h2 class="section-heading" data-i18n="categories.title">كل فئات الموبايل وصناعة المحتوى</h2>
+              </div>
+              <div class="cat-nav-group">
+                <span class="cat-page-txt" id="catPageTxt">صفحة 1 من 2</span>
+                <button type="button" class="icon-btn" id="catPrevBtn" aria-label="Previous slide">
+                  <svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/></svg>
+                </button>
+                <button type="button" class="icon-btn" id="catNextBtn" aria-label="Next slide">
+                  <svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="cat-shell">
+              <div class="cat-track" id="catTrack">
+                <div class="cat-slide" id="catSlide1"></div>
+                <div class="cat-slide" id="catSlide2"></div>
+              </div>
+              <div class="cat-bottom-bar">
+                <span class="cat-selected-msg" id="catSelectedMsg"></span>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="hero-dot active" id="catDot0" style="background:var(--accent);" aria-label="Slide 1"></button>
+                  <button type="button" class="hero-dot" id="catDot1" style="background:#CBD2DC;" aria-label="Slide 2"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- E. BLACK FRIDAY BANNER -->
+        <section id="sec-bf" class="section-bf reveal-section" data-section="black-friday">
+          <div class="container">
+            <div class="bf-card">
+              <div>
+                <span class="bf-pill">
+                  <svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M197.58,129.06l-51.61-19-19-51.65a15.92,15.92,0,0,0-29.88,0L78.07,110l-51.65,19a15.92,15.92,0,0,0,0,29.88L78,178l19,51.62a15.92,15.92,0,0,0,29.88,0l19-51.61,51.65-19a15.92,15.92,0,0,0,0-29.88Z"/></svg>
+                  <span class="ltr-isolate" data-i18n="blackFriday.badge">BLACK FRIDAY CAMPAIGN</span>
+                </span>
+                <h2 class="bf-title" data-i18n="blackFriday.title">عروض الجمعة السوداء من One Zero Three</h2>
+                <p class="bf-sub" data-i18n="blackFriday.subtitle"></p>
+              </div>
+              <a href="#sec-promo" class="btn-primary">
+                <span data-i18n="blackFriday.cta">تصفح العروض المختارة</span>
+                <svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M205.66,149.66l-72,72a8,8,0,0,1-11.32,0l-72-72a8,8,0,0,1,11.32-11.32L120,196.69V40a8,8,0,0,1,16,0V196.69l58.34-58.35a8,8,0,0,1,11.32,11.32Z"/></svg>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- F. ASYMMETRIC BENTO PROMO TILES -->
+        <section id="sec-promo" class="section-promo reveal-section" data-section="promo-tiles">
+          <div class="container">
+            <div>
+              <p class="section-eyebrow" data-i18n="promoTiles.eyebrow">عروض مختارة</p>
+              <h2 class="section-heading" data-i18n="promoTiles.title">أربع فئات تتصدر التشكيلة</h2>
+            </div>
+            <div class="promo-bento" id="promoBento"></div>
+          </div>
+        </section>
+
+        <!-- G. FOOTER -->
+        <footer class="site-footer">
+          <div class="container">
+            <div class="footer-inner">
+              <div>
+                <a href="#sec-hero" class="brand-mark">
+                  <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                    <rect width="28" height="28" rx="8" fill="#121417"/>
+                    <path d="M8.5 9.5V18.5M14 9.5C15.6569 9.5 17 10.8431 17 12.5V15.5C17 17.1569 15.6569 18.5 14 18.5C12.3431 18.5 11 17.1569 11 15.5V12.5C11 10.8431 12.3431 9.5 14 9.5ZM19.5 9.5H21.5L20 13.25C21.1 13.6 21.75 14.5 21.75 15.75C21.75 17.3 20.6 18.5 19.1 18.5H18.5" stroke="#F5F5F4" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="22.5" cy="6" r="2" fill="#2DD4BF"/>
+                  </svg>
+                  <span class="brand-wordmark ltr-isolate">ONE ZERO THREE</span>
+                </a>
+                <p class="footer-tagline" data-i18n="footer.tagline"></p>
+              </div>
+              <p class="footer-copy" data-i18n="footer.copyright"></p>
+            </div>
+          </div>
+        </footer>
+
+        <!-- H. MOBILE BOTTOM NAV -->
+        <div class="bottom-nav-wrap">
+          <nav class="bottom-nav glass" aria-label="Mobile Bottom Navigation">
+            <button type="button" class="bnav-btn active" data-bnav="home">
+              <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,115.55V208a16,16,0,0,1-16,16H168a16,16,0,0,1-16-16V168a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8v40a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V115.55a16,16,0,0,1,5.17-11.78l80-75.48.11-.11a16,16,0,0,1,21.53,0l.11.11,80,75.48A16,16,0,0,1,224,115.55Z"/></svg>
+              <span data-i18n="bottomNav.home">الرئيسية</span>
+            </button>
+            <button type="button" class="bnav-btn" data-bnav="categories">
+              <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm96,0H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm-96,96H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm96,0H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Z"/></svg>
+              <span data-i18n="bottomNav.categories">الفئات</span>
+            </button>
+            <div class="bnav-wa-wrap">
+              <button type="button" class="bnav-wa-btn" data-bnav="whatsapp" aria-label="WhatsApp">
+                <svg width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M187.58,144.84l-32-16a8,8,0,0,0-8,.5l-14.69,9.8a40.55,40.55,0,0,1-16-16l9.8-14.69a8,8,0,0,0,.5-8l-16-32A8,8,0,0,0,104,64a40,40,0,0,0-40,40,88.1,88.1,0,0,0,88,88,40,40,0,0,0,40-40A8,8,0,0,0,187.58,144.84ZM128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Z"/></svg>
+              </button>
+              <span class="bnav-wa-label" data-i18n="bottomNav.whatsapp">واتساب</span>
+            </div>
+            <button type="button" class="bnav-btn" data-bnav="cart">
+              <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm-88,96A48.05,48.05,0,0,1,80,88a8,8,0,0,1,16,0,32,32,0,0,0,64,0,8,8,0,0,1,16,0A48.05,48.05,0,0,1,128,136Z"/></svg>
+              <span data-i18n="bottomNav.cart">السلة</span>
+            </button>
+            <button type="button" class="bnav-btn" data-bnav="account">
+              <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"/></svg>
+              <span data-i18n="bottomNav.account">حسابي</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- SEARCH MODAL -->
+        <div class="proto-modal-backdrop" id="searchModal" role="dialog" aria-modal="true">
+          <div class="proto-modal-card glass">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <input type="search" id="searchInput" class="search-input" placeholder="" />
+              <button type="button" class="icon-btn" id="closeSearchBtn" aria-label="Close">✕</button>
+            </div>
+            <p style="margin:8px 0 0; font-size:12px; color:var(--ink-muted);" data-i18n="header.searchHint"></p>
+            <div class="search-results" id="searchResults"></div>
+          </div>
+        </div>
+
+        <!-- PREVIEW SHEET -->
+        <div class="proto-modal-backdrop" id="sheetModal" role="dialog" aria-modal="true">
+          <div class="proto-modal-card glass">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+              <h3 id="sheetTitle" style="margin:0; font-size:18px;"></h3>
+              <button type="button" class="icon-btn" id="closeSheetBtn" aria-label="Close">✕</button>
+            </div>
+            <p id="sheetBody" style="margin:12px 0 18px; font-size:14px; color:var(--ink-secondary);"></p>
+            <button type="button" class="btn-primary" id="sheetDismissBtn" data-i18n="bottomNav.close" style="width:100%;">إغلاق</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const MESSAGES = {
+      ar: {
+        a11y: { switchLanguage: "English" },
+        header: {
+          categories: "الفئات",
+          blackFriday: "الجمعة السوداء",
+          offers: "العروض",
+          searchPlaceholder: "ابحث عن إيربودز، ساعة سمارت، شاحن، مايك...",
+          searchHint: "بحث تجريبي سريع ضمن فئات الصفحة الرئيسية",
+          searchEmpty: "لا توجد فئة مطابقة لبحثك."
+        },
+        heroCta: "شوف العرض",
+        statement: {
+          headline: "أفضل سعر في مصر",
+          subline: "جودة مختارة وتوافق موثق لجميع أجهزتك ومعدات التصوير."
+        },
+        categories: {
+          eyebrow: "تصفح حسب الفئة",
+          title: "كل فئات الموبايل وصناعة المحتوى",
+          pageLabel: "صفحة",
+          of: "من",
+          selectedNotice: "تم تحديد فئة"
+        },
+        blackFriday: {
+          badge: "BLACK FRIDAY CAMPAIGN",
+          title: "عروض الجمعة السوداء من One Zero Three",
+          subtitle: "تشكيلة مختارة من السماعات، الشواحن، ومعدات صناعة المحتوى بتجهيزات خاصة للحملة — تفاصيل الباقات تُحدث عند الإطلاق.",
+          cta: "تصفح العروض المختارة"
+        },
+        promoTiles: {
+          eyebrow: "عروض مختارة",
+          title: "أربع فئات تتصدر التشكيلة"
+        },
+        bottomNav: {
+          home: "الرئيسية",
+          categories: "الفئات",
+          whatsapp: "واتساب",
+          cart: "السلة",
+          account: "حسابي",
+          whatsappTitle: "التواصل عبر واتساب",
+          whatsappBody: "سيتم ربط رقم واتساب الرسمي لخدمة العملاء هنا فور اعتماده قبل الإطلاق، دون استخدام أي رقم افتراضي.",
+          cartTitle: "حقيبة التسوق (معاينة)",
+          cartBody: "سلة التسوق الفعلية وإتمام الطلب سيتم تفعيلهما في المرحلة التالية عند ربط الكتالوج الكامل.",
+          accountTitle: "حساب العميل (معاينة)",
+          accountBody: "إدارة الحساب ومتابعة الطلبات ضمن خطة المرحلة القادمة.",
+          close: "إغلاق"
+        },
+        footer: {
+          tagline: "تجهيزات موبايل ومعدات صناعة محتوى بأفضل قيمة في مصر.",
+          copyright: "One Zero Three. جميع الحقوق محفوظة."
+        }
+      },
+      en: {
+        a11y: { switchLanguage: "العربية" },
+        header: {
+          categories: "Categories",
+          blackFriday: "Black Friday",
+          offers: "Offers",
+          searchPlaceholder: "Search earbuds, smartwatch, charger, pro mic...",
+          searchHint: "Quick prototype search across homepage categories",
+          searchEmpty: "No matching category found."
+        },
+        heroCta: "شوف العرض",
+        statement: {
+          headline: "Best Price in Egypt",
+          subline: "Verified device compatibility and curated studio gear at honest value."
+        },
+        categories: {
+          eyebrow: "BROWSE BY CATEGORY",
+          title: "All Mobile & Creator Categories",
+          pageLabel: "Slide",
+          of: "of",
+          selectedNotice: "Selected category"
+        },
+        blackFriday: {
+          badge: "BLACK FRIDAY CAMPAIGN",
+          title: "Black Friday at One Zero Three",
+          subtitle: "Curated campaign selections across audio, fast power, projectors, and creator rigs — final campaign terms added at launch.",
+          cta: "Explore Featured Tiles"
+        },
+        promoTiles: {
+          eyebrow: "FEATURED CAMPAIGNS",
+          title: "Four Spotlight Collections"
+        },
+        bottomNav: {
+          home: "Home",
+          categories: "Categories",
+          whatsapp: "WhatsApp",
+          cart: "Cart",
+          account: "Account",
+          whatsappTitle: "WhatsApp Support",
+          whatsappBody: "Our official customer support WhatsApp link will be connected here once confirmed — no placeholder phone number is used.",
+          cartTitle: "Shopping Cart (Preview)",
+          cartBody: "Live cart and checkout flows will be enabled in the next phase alongside the full product catalog.",
+          accountTitle: "Customer Account (Preview)",
+          accountBody: "Customer accounts and order history are scheduled for the next phase.",
+          close: "Close"
+        },
+        footer: {
+          tagline: "Modern mobile accessories and creator gear engineered for everyday value in Egypt.",
+          copyright: "One Zero Three. All rights reserved."
+        }
+      }
+    };
+
+    const HERO_TARGETS = ["#sec-categories", "#sec-promo", "#sec-promo"];
+
+    /* Bespoke 24x24 Consistent-Stroke Category Icons (Exact 16 categories, exact order) */
+    const HOME_CATEGORIES = [
+      { id: "cat-1", ar: "إيربودز", en: "Earbuds", svg: '<path d="M7 10a3 3 0 0 1 6 0v3a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-3Zm4 5v4M17 10a3 3 0 0 0-6 0"/><path d="M17 10a3 3 0 0 1 0 6h-1a2 2 0 0 1-2-2v-1a3 3 0 0 1 3-3Zm-2 6v3"/>' },
+      { id: "cat-2", ar: "ساعة سمارت", en: "Smartwatch", svg: '<rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6V3h6v3M9 18v3h6v-3M17 10h1.5v4H17"/>' },
+      { id: "cat-3", ar: "هيدفون", en: "Headphones", svg: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="2"/><rect x="17" y="13" width="4" height="6" rx="2"/>' },
+      { id: "cat-4", ar: "شاحن", en: "Charger", svg: '<path d="M9 3v4M15 3v4"/><rect x="6" y="7" width="12" height="8" rx="3"/><path d="M12 15v6"/>' },
+      { id: "cat-5", ar: "باور بانك", en: "Power Bank", svg: '<rect x="6" y="3" width="12" height="18" rx="3"/><path d="M13 8l-3 4h4l-2 4"/>' },
+      { id: "cat-6", ar: "جراب أندرويد", en: "Android Case", svg: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><rect x="9" y="5" width="6" height="2.5" rx="1"/>' },
+      { id: "cat-7", ar: "جراب آيفون", en: "iPhone Case", svg: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><rect x="9" y="4.5" width="4" height="4" rx="1"/>' },
+      { id: "cat-8", ar: "مايك تسجيل احترافي", en: "Pro Mic", svg: '<rect x="9" y="3" width="6" height="10" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/>' },
+      { id: "cat-9", ar: "إضاءة احترافية", en: "Pro Lighting", svg: '<circle cx="12" cy="11" r="5"/><path d="M12 3v1.5M12 17.5V21M4.5 11H6M18 11h1.5M6.7 5.7l1 1M16.3 15.3l1 1M17.3 5.7l-1 1M7.7 15.3l-1 1"/>' },
+      { id: "cat-10", ar: "ترايبود", en: "Tripod", svg: '<rect x="9" y="3" width="6" height="3" rx="1"/><path d="M12 6v14M12 10L6 21M12 10l6 11"/>' },
+      { id: "cat-11", ar: "Android TV", en: "Android TV", svg: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 20h8M12 17v3"/>' },
+      { id: "cat-12", ar: "بروجيكتور", en: "Projector", svg: '<rect x="3" y="8" width="18" height="9" rx="2.5"/><circle cx="15.5" cy="12.5" r="2.5"/><path d="M7 12h3"/>' },
+      { id: "cat-13", ar: "Gaming Stick", en: "Gaming Stick", svg: '<path d="M6 9h12a4 4 0 0 1 3.8 5.2l-.8 2.4a2.5 2.5 0 0 1-4.3.8L15 15.5H9l-1.7 1.9a2.5 2.5 0 0 1-4.3-.8l-.8-2.4A4 4 0 0 1 6 9Z"/><path d="M8 12h2M9 11v2"/><circle cx="15.5" cy="12" r=".8"/>' },
+      { id: "cat-14", ar: "شرائط إضاءة", en: "LED Strips", svg: '<path d="M4 15c2-4 5-4 7 0s5 4 7 0 2-4 2-4"/><circle cx="6.5" cy="12" r=".8"/><circle cx="12" cy="12" r=".8"/><circle cx="17.5" cy="12" r=".8"/>' },
+      { id: "cat-15", ar: "جراب إيربودز", en: "AirPods Case", svg: '<rect x="5" y="5" width="14" height="14" rx="4"/><path d="M5 10h14M10 13h4"/>' },
+      { id: "cat-16", ar: "سبيكر", en: "Speaker", svg: '<rect x="6" y="3" width="12" height="18" rx="3"/><circle cx="12" cy="8" r="1.5"/><circle cx="12" cy="14.5" r="3"/>' }
+    ];
+
+    const PROMO_TILES = [
+      { id: "tile-smartwatch", eyebrow: { ar: "الساعات الذكية", en: "SMARTWATCHES" }, title: { ar: "عروض الساعات الذكية", en: "Smartwatch Offers" }, subtitle: { ar: "أناقة التيتانيوم وتوافق كامل مع iOS وأندرويد.", en: "Lightweight titanium builds for iOS & Android." }, image: "../public/images/smartwatch-pro.jpg", variant: "v-light" },
+      { id: "tile-earbuds", eyebrow: { ar: "الصوت اللاسلكي", en: "WIRELESS AUDIO" }, title: { ar: "عروض الإيربودز والسماعات", en: "Earbuds & AirPods" }, subtitle: { ar: "عزل ضوضاء نشط وبطارية تدوم طوال اليوم.", en: "Active noise cancellation built for all-day clarity." }, image: "../public/images/earbuds-pro.jpg", variant: "v-slate" },
+      { id: "tile-projector", eyebrow: { ar: "السينما المنزلية", en: "HOME CINEMA" }, title: { ar: "عروض البروجيكتور", en: "Projector Offers" }, subtitle: { ar: "شاشة عملاقة في أي غرفة بتصميم مدمج وذكي.", en: "Big-screen clarity in a compact portable body." }, image: "../public/images/projector-mini.jpg", variant: "v-dark" },
+      { id: "tile-creator", eyebrow: { ar: "صناعة المحتوى", en: "CREATOR RIG" }, title: { ar: "عروض معدات التصوير", en: "Creator Gear Offers" }, subtitle: { ar: "مايكروفون لاسلكي وإضاءة LED وترايبود في عدّة واحدة.", en: "Wireless mics, LED lighting, and tripods ready to shoot." }, image: "../public/images/creator-rig.jpg", variant: "v-teal" }
+    ];
+
+    const state = {
+      lang: "ar",
+      viewport: "1440",
+      section: "all",
+      heroIndex: 0,
+      catSlide: 0,
+      selectedCatId: null
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("lang") === "en" || params.get("lang") === "ar") state.lang = params.get("lang");
+    if (["1440", "768", "390"].includes(params.get("viewport"))) state.viewport = params.get("viewport");
+    if (params.get("clean") === "1") {
+      document.querySelector(".review-shell").classList.add("hidden");
+      document.getElementById("stageWrapper").classList.add("clean-mode");
+    }
+
+    function getMsg(path) {
+      return path.split(".").reduce((acc, k) => acc && acc[k], MESSAGES[state.lang]) || "";
+    }
+
+    function renderI18n() {
+      const root = document.getElementById("protoRoot");
+      root.setAttribute("lang", state.lang);
+      root.setAttribute("dir", state.lang === "ar" ? "rtl" : "ltr");
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        el.textContent = getMsg(el.getAttribute("data-i18n"));
+      });
+
+      document.getElementById("searchInput").placeholder = getMsg("header.searchPlaceholder");
+      document.getElementById("heroCtaText").textContent = getMsg("heroCta");
+      document.getElementById("heroCtaArrow").style.transform = state.lang === "ar" ? "rotate(180deg)" : "none";
+
+      // B11 word-by-word tagline reveal
+      const headlineEl = document.getElementById("statementHeadline");
+      headlineEl.innerHTML = getMsg("statement.headline")
+        .split(" ")
+        .map((w, i) => `<span class="b11-word lit" style="transition-delay:${i * 90}ms">${w}</span>`)
+        .join(" ");
+
+      const subEl = document.getElementById("statementSub");
+      subEl.innerHTML = getMsg("statement.subline")
+        .split(" ")
+        .map((w, i) => `<span class="b11-word lit" style="transition-delay:${(i + 4) * 55}ms">${w}</span>`)
+        .join(" ");
+
+      renderCategories();
+      renderPromoBento();
+      renderSearchResults();
+      document.getElementById("viewportFrame").setAttribute("data-viewport", state.viewport);
+    }
+
+    function setHeroSlide(idx) {
+      state.heroIndex = (idx + 3) % 3;
+      document.querySelectorAll(".hero-slide-layer").forEach((el) => {
+        el.classList.toggle("active", Number(el.getAttribute("data-slide-idx")) === state.heroIndex);
+      });
+      document.querySelectorAll(".hero-dot").forEach((el) => {
+        el.classList.toggle("active", Number(el.getAttribute("data-hero-dot")) === state.heroIndex);
+      });
+      document.getElementById("heroCtaBtn").setAttribute("href", HERO_TARGETS[state.heroIndex]);
+    }
+
+    function renderCategories() {
+      const makeBtn = (cat) => `
+        <button type="button" class="cat-tile ${state.selectedCatId === cat.id ? "selected" : ""}" data-cat-id="${cat.id}">
+          <span class="cat-pedestal">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              ${cat.svg}
+            </svg>
+          </span>
+          <span class="cat-name">${cat[state.lang]}</span>
+        </button>`;
+      document.getElementById("catSlide1").innerHTML = HOME_CATEGORIES.slice(0, 8).map(makeBtn).join("");
+      document.getElementById("catSlide2").innerHTML = HOME_CATEGORIES.slice(8, 16).map(makeBtn).join("");
+
+      document.getElementById("catTrack").style.transform = `translateX(${state.catSlide === 0 ? "0%" : "-50%"})`;
+      document.getElementById("catDot0").style.width = state.catSlide === 0 ? "26px" : "8px";
+      document.getElementById("catDot0").style.background = state.catSlide === 0 ? "var(--accent)" : "#CBD2DC";
+      document.getElementById("catDot1").style.width = state.catSlide === 1 ? "26px" : "8px";
+      document.getElementById("catDot1").style.background = state.catSlide === 1 ? "var(--accent)" : "#CBD2DC";
+      document.getElementById("catPageTxt").textContent = `${getMsg("categories.pageLabel")} ${state.catSlide + 1} ${getMsg("categories.of")} 2`;
+
+      const sel = HOME_CATEGORIES.find((c) => c.id === state.selectedCatId);
+      document.getElementById("catSelectedMsg").textContent = sel ? `${getMsg("categories.selectedNotice")}: ${sel[state.lang]}` : "";
+
+      document.querySelectorAll(".cat-tile").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.selectedCatId = btn.getAttribute("data-cat-id");
+          renderCategories();
+        });
+      });
+    }
+
+    function renderPromoBento() {
+      document.getElementById("promoBento").innerHTML = PROMO_TILES.map((t) => `
+        <article class="promo-card ${t.variant}">
+          <div class="promo-head">
+            <div>
+              <span class="promo-tag">${t.eyebrow[state.lang]}</span>
+              <h3 class="promo-name">${t.title[state.lang]}</h3>
+              <p class="promo-desc">${t.subtitle[state.lang]}</p>
+            </div>
+            <span class="promo-arrow-circle" aria-hidden="true">${state.lang === "ar" ? "↖" : "↗"}</span>
+          </div>
+          <div class="promo-media">
+            <img src="${t.image}" alt="${t.title[state.lang]}" />
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderSearchResults() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const list = q
+        ? HOME_CATEGORIES.filter((c) => c.ar.toLowerCase().includes(q) || c.en.toLowerCase().includes(q))
+        : HOME_CATEGORIES.slice(0, 8);
+      const container = document.getElementById("searchResults");
+      if (!list.length) {
+        container.innerHTML = `<p style="grid-column:1/-1; margin:8px 0 0; font-size:13px; color:var(--ink-muted);">${getMsg("header.searchEmpty")}</p>`;
+        return;
+      }
+      container.innerHTML = list.map((c) => `<button type="button" class="search-chip" data-search-cat="${c.id}">${c[state.lang]}</button>`).join("");
+      container.querySelectorAll("[data-search-cat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.selectedCatId = btn.getAttribute("data-search-cat");
+          state.catSlide = HOME_CATEGORIES.findIndex((c) => c.id === state.selectedCatId) >= 8 ? 1 : 0;
+          document.getElementById("searchModal").classList.remove("open");
+          renderCategories();
+          document.getElementById("sec-categories").scrollIntoView({ behavior: "smooth" });
+        });
+      });
+    }
+
+    /* Touch swipe for Hero Slider */
+    let heroTouchX = null;
+    const heroStage = document.getElementById("heroStage");
+    heroStage.addEventListener("touchstart", (e) => { heroTouchX = e.touches[0]?.clientX ?? null; }, { passive: true });
+    heroStage.addEventListener("touchend", (e) => {
+      if (heroTouchX === null) return;
+      const dx = (e.changedTouches[0]?.clientX ?? heroTouchX) - heroTouchX;
+      heroTouchX = null;
+      if (Math.abs(dx) > 40) {
+        const next = state.lang === "ar" ? dx > 0 : dx < 0;
+        setHeroSlide(next ? state.heroIndex + 1 : state.heroIndex - 1);
+      }
+    });
+
+    /* Auto-advance Hero (respects reduced motion) */
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setInterval(() => setHeroSlide(state.heroIndex + 1), 6000);
+    }
+
+    /* IntersectionObserver for Section Reveals */
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in-view");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    document.querySelectorAll(".reveal-section").forEach((s) => observer.observe(s));
+
+    /* Controls */
+    document.querySelectorAll("[data-ctrl]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const ctrl = btn.getAttribute("data-ctrl");
+        state[ctrl] = btn.getAttribute("data-val");
+        document.querySelectorAll(`[data-ctrl="${ctrl}"]`).forEach((b) => b.classList.toggle("active", b === btn));
+        renderI18n();
+      });
+    });
+
+    document.getElementById("sectionSelect").addEventListener("change", (e) => {
+      const val = e.target.value;
+      document.querySelectorAll("[data-section]").forEach((sec) => {
+        sec.classList.toggle("hidden", val !== "all" && sec.getAttribute("data-section") !== val);
+        sec.classList.add("in-view");
+      });
+    });
+
+    document.getElementById("protoLangSwitch").addEventListener("click", () => {
+      state.lang = state.lang === "ar" ? "en" : "ar";
+      document.querySelectorAll('[data-ctrl="lang"]').forEach((b) => b.classList.toggle("active", b.getAttribute("data-val") === state.lang));
+      renderI18n();
+    });
+
+    document.querySelectorAll(".hero-dot").forEach((dot) => {
+      dot.addEventListener("click", () => setHeroSlide(Number(dot.getAttribute("data-hero-dot"))));
+    });
+
+    document.getElementById("catPrevBtn").addEventListener("click", () => { state.catSlide = (state.catSlide + 1) % 2; renderCategories(); });
+    document.getElementById("catNextBtn").addEventListener("click", () => { state.catSlide = (state.catSlide + 1) % 2; renderCategories(); });
+    document.getElementById("catDot0").addEventListener("click", () => { state.catSlide = 0; renderCategories(); });
+    document.getElementById("catDot1").addEventListener("click", () => { state.catSlide = 1; renderCategories(); });
+
+    document.getElementById("openSearchBtn").addEventListener("click", () => {
+      document.getElementById("searchModal").classList.add("open");
+      document.getElementById("searchInput").focus();
+    });
+    document.getElementById("closeSearchBtn").addEventListener("click", () => document.getElementById("searchModal").classList.remove("open"));
+    document.getElementById("searchInput").addEventListener("input", renderSearchResults);
+
+    document.querySelectorAll("[data-bnav]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-bnav");
+        if (key === "home") { document.getElementById("sec-hero").scrollIntoView({ behavior: "smooth" }); return; }
+        if (key === "categories") { document.getElementById("sec-categories").scrollIntoView({ behavior: "smooth" }); return; }
+        document.getElementById("sheetTitle").textContent = getMsg(`bottomNav.${key}Title`);
+        document.getElementById("sheetBody").textContent = getMsg(`bottomNav.${key}Body`);
+        document.getElementById("sheetModal").classList.add("open");
+      });
+    });
+    document.getElementById("closeSheetBtn").addEventListener("click", () => document.getElementById("sheetModal").classList.remove("open"));
+    document.getElementById("sheetDismissBtn").addEventListener("click", () => document.getElementById("sheetModal").classList.remove("open"));
+
+    /* Init */
+    document.querySelectorAll('[data-ctrl="lang"]').forEach((b) => b.classList.toggle("active", b.getAttribute("data-val") === state.lang));
+    document.querySelectorAll('[data-ctrl="viewport"]').forEach((b) => b.classList.toggle("active", b.getAttribute("data-val") === state.viewport));
+    setHeroSlide(0);
+    renderI18n();
+  </script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+"use client";
+
+import { DEMO_POINTS_OVERVIEW, DEMO_WALLET_OVERVIEW } from "./services/demo-account-adapter";
+import { formatMoney } from "@/lib/commerce/format";
+import { Link } from "@/lib/i18n/navigation";
+
+export function AccountDataClient({ locale, section }: { locale: string; section: "points" | "wallet" }) {
+  const ar = locale === "ar";
+  const result = section === "points"
+    ? { kind: "points" as const, data: DEMO_POINTS_OVERVIEW }
+    : { kind: "wallet" as const, data: DEMO_WALLET_OVERVIEW };
+  const title = section === "points" ? (ar ? "نقاطي" : "My Points") : (ar ? "محفظتي" : "My Wallet");
+  return <div className="min-h-[70vh] bg-canvas px-4 py-8 pb-32"><div className="mx-auto max-w-3xl space-y-5">
+    <Link href="/account" className="text-sm text-accent underline underline-offset-4">{ar ? "العودة إلى الحساب" : "Back to account"}</Link>
+    <header><p className="text-xs font-semibold uppercase tracking-widest text-accent">{ar ? "حساب تجريبي" : "Demo account"}</p><h1 className="mt-2 text-3xl font-bold text-ink-primary">{title}</h1><p className="mt-2 text-sm text-ink-secondary">{ar ? "بيانات تجريبية للواجهة فقط، ولا تمثل رصيدًا حقيقيًا." : "Sample UI data only; these are not real balances."}</p></header>
+    {result.kind === "points" && <>
+      <section className="rounded-3xl bg-accent p-6 text-white"><p className="text-sm opacity-90">{ar ? "إجمالي النقاط" : "Total points"}</p><p className="mt-2 text-4xl font-bold tabular-nums" dir="ltr">{result.data.totalPoints.toLocaleString(locale)}</p><div className="mt-5 grid grid-cols-2 gap-3"><div className="rounded-2xl bg-white/15 p-3"><p className="text-xs">{ar ? "متاحة" : "Available"}</p><p className="mt-1 text-xl font-semibold" dir="ltr">{result.data.availablePoints.toLocaleString(locale)}</p></div><div className="rounded-2xl bg-white/15 p-3"><p className="text-xs">{ar ? "معلقة" : "Pending"}</p><p className="mt-1 text-xl font-semibold" dir="ltr">{result.data.pendingPoints.toLocaleString(locale)}</p></div></div></section>
+      <section className="rounded-2xl border border-[var(--surface-card-border)] bg-card p-5"><h2 className="font-bold text-ink-primary">{ar ? "سجل حركات النقاط" : "Points activity"}</h2><div className="mt-4 divide-y divide-[var(--surface-card-border)]">{result.data.transactions.map((tx) => <article key={tx.id} className="flex items-center gap-3 py-4"><div className="min-w-0 flex-1"><p className="text-sm font-medium text-ink-primary">{tx.description[ar ? "ar" : "en"]}</p><p className="mt-1 text-xs text-ink-muted">{new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(tx.createdAt))}{tx.status === "pending" ? " · " + (ar ? "معلقة" : "Pending") : ""}</p></div><strong className={tx.points < 0 ? "text-ink-primary" : "text-accent"} dir="ltr">{tx.points > 0 ? "+" : ""}{tx.points.toLocaleString(locale)} {ar ? "نقطة" : "pts"}</strong></article>)}</div><p className="mt-3 rounded-xl bg-canvas p-3 text-xs leading-5 text-ink-secondary">{ar ? "سياسة التحويل والصلاحية لم تُعتمد بعد؛ لا يمكن استبدال هذه النقاط في Demo." : "Conversion and expiry policies are not approved; Demo points cannot be redeemed."}</p></section>
+    </>}
+    {result.kind === "wallet" && <>
+      <section className="rounded-3xl bg-ink-primary p-6 text-white"><p className="text-sm opacity-80">{ar ? "الرصيد التجريبي" : "Demo balance"}</p><p className="mt-2 text-4xl font-bold tabular-nums" dir="ltr">{formatMoney(result.data.balanceEgp, locale)}</p><div className="mt-5 grid grid-cols-2 gap-3"><div className="rounded-2xl bg-white/10 p-3"><p className="text-xs">{ar ? "إضافات" : "Credits"}</p><p className="mt-1 font-semibold" dir="ltr">{formatMoney(result.data.totalCreditsEgp, locale)}</p></div><div className="rounded-2xl bg-white/10 p-3"><p className="text-xs">{ar ? "خصومات" : "Debits"}</p><p className="mt-1 font-semibold" dir="ltr">{formatMoney(result.data.totalDebitsEgp, locale)}</p></div></div></section>
+      <section className="rounded-2xl border border-[var(--surface-card-border)] bg-card p-5"><h2 className="font-bold text-ink-primary">{ar ? "سجل المحفظة" : "Wallet activity"}</h2><div className="mt-4 divide-y divide-[var(--surface-card-border)]">{result.data.transactions.map((tx) => <article key={tx.id} className="flex items-center gap-3 py-4"><div className="min-w-0 flex-1"><p className="text-sm font-medium text-ink-primary">{tx.description[ar ? "ar" : "en"]}</p><p className="mt-1 text-xs text-ink-muted">{new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(tx.createdAt))} · {tx.status === "completed" ? (ar ? "مكتملة تجريبيًا" : "Demo complete") : (ar ? "معلقة" : "Pending")}</p></div><strong className={tx.kind === "debit" ? "text-ink-primary" : "text-accent"} dir="ltr">{tx.amountEgp > 0 ? "+" : ""}{formatMoney(tx.amountEgp, locale)}</strong></article>)}</div><p className="mt-3 rounded-xl bg-canvas p-3 text-xs leading-5 text-ink-secondary">{ar ? "لا توجد عمليات سحب أو تحويل. المحفظة هنا للعرض فقط." : "No withdrawals or transfers are available. This wallet is display-only."}</p></section>
+    </>}
+  </div></div>;
+}

@@ -1,0 +1,3558 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>One Zero Three — Detailed E-Commerce UI/UX Design Exploration</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       ONE ZERO THREE — Detailed E-Commerce UI/UX Design Exploration
+       Direction: Kinetic Modular (Setup & Compatibility Bento)
+       Design System: docs/design-system.md + docs/decisions.md + ai-design-skills + apple-design
+       ========================================================================== */
+    :root {
+      /* Light Surfaces */
+      --surface-canvas: #F4F6F8;
+      --surface-card: #FFFFFF;
+      --surface-subtle: #EAEFF4;
+      --surface-card-border: #DFE3E8;
+      --border-interactive: #767D8A;
+
+      /* Dark Creator / Focus Surfaces (ai-design-skills dark palette) */
+      --surface-creator: #181818;
+      --surface-creator-elevated: #1F1F1F;
+      --surface-creator-hover: #272727;
+      --surface-creator-text: #F5F5F4;
+      --ink-creator-secondary: #A3A3A0;
+      --surface-creator-border: #313131;
+
+      /* Accent (<80% saturation, WCAG AA verified) */
+      --accent: #0F766E;
+      --accent-hover: #115E59;
+      --accent-fg: #FFFFFF;
+      --accent-on-dark: #2DD4BF;
+      --accent-soft: rgba(15, 118, 110, 0.10);
+
+      /* Ink */
+      --ink-primary: #121417;
+      --ink-secondary: #525866;
+      --ink-muted: #646B78;
+      --ink-disabled: #BCC1CA;
+
+      /* Semantic States (WCAG AA >= 4.5:1) */
+      --semantic-error: #B91C1C;
+      --semantic-error-bg: #FEF2F2;
+      --semantic-success: #047857;
+      --semantic-success-bg: #ECFDF5;
+      --semantic-warning: #B45309;
+      --semantic-warning-bg: #FFFBEB;
+
+      /* Radii (Tailwind scale) */
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+      --radius-2xl: 24px;
+      --radius-full: 9999px;
+
+      /* Shadows */
+      --shadow-card: 0 1px 3px 0 rgba(18, 20, 23, 0.06), 0 1px 2px -1px rgba(18, 20, 23, 0.04);
+      --shadow-elevated: 0 12px 32px -8px rgba(18, 20, 23, 0.10), 0 4px 10px -4px rgba(18, 20, 23, 0.05);
+      --shadow-overlay: 0 24px 64px 0 rgba(18, 20, 23, 0.22), 0 8px 20px -4px rgba(18, 20, 23, 0.12);
+
+      /* Motion (weighted deceleration curve) */
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+      /* Dual-script Typography */
+      --font-arabic: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+      --font-latin: "Geist", system-ui, -apple-system, sans-serif;
+      --font-mono: "Geist Mono", ui-monospace, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #E4E8EE;
+      color: var(--ink-primary);
+      font-family: var(--font-arabic), var(--font-latin), sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.6;
+    }
+
+    html[dir="ltr"] body {
+      font-family: var(--font-latin), var(--font-arabic), sans-serif;
+    }
+
+    html[dir="rtl"] * {
+      letter-spacing: 0 !important;
+      font-style: normal !important;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    img { display: block; max-width: 100%; }
+
+    .mono {
+      font-family: var(--font-mono);
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .ltr-isolate {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       DESIGN STUDIO WORKSPACE FRAME (Sidebar + Topbar + Canvas Preview)
+       ========================================================================== */
+    .studio-layout {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .studio-sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: #14161A;
+      color: #F5F5F4;
+      border-inline-end: 1px solid #262A32;
+      padding: 20px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      z-index: 40;
+    }
+
+    .studio-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 8px 14px;
+      border-bottom: 1px solid #262A32;
+    }
+
+    .studio-logo-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .studio-brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #F5F5F4;
+      line-height: 1.25;
+    }
+
+    .studio-brand-sub {
+      font-size: 11px;
+      color: #9CA3AF;
+    }
+
+    .studio-nav-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #9CA3AF;
+      padding: 0 10px;
+      text-transform: uppercase;
+    }
+
+    .studio-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .studio-nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #D1D5DB;
+      font-size: 13px;
+      font-weight: 500;
+      text-align: start;
+      cursor: pointer;
+      transition: background 240ms var(--ease), color 240ms var(--ease), border-color 240ms var(--ease), transform 200ms var(--ease);
+    }
+
+    .studio-nav-btn:hover {
+      background: #1E2229;
+      color: #FFFFFF;
+    }
+
+    .studio-nav-btn.active {
+      background: rgba(15, 118, 110, 0.22);
+      border-color: rgba(45, 212, 191, 0.35);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .studio-nav-btn:active {
+      transform: scale(0.98);
+    }
+
+    .studio-nav-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent-on-dark);
+      background: rgba(45, 212, 191, 0.12);
+      padding: 2px 6px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .studio-meta-card {
+      margin-top: auto;
+      padding: 12px;
+      border-radius: 12px;
+      background: #1B1E24;
+      border: 1px solid #2A2F38;
+      font-size: 12px;
+      color: #9CA3AF;
+      line-height: 1.5;
+    }
+
+    .studio-meta-card strong {
+      color: #F5F5F4;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* Main Workspace Column */
+    .studio-main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .studio-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 35;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(20px) saturate(1.4);
+      -webkit-backdrop-filter: blur(20px) saturate(1.4);
+      border-bottom: 1px solid var(--surface-card-border);
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .studio-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .studio-section-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      background: var(--surface-canvas);
+      border: 1px solid var(--surface-card-border);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .studio-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--surface-canvas);
+      border: 1px solid var(--surface-card-border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 240ms var(--ease);
+    }
+
+    .seg-btn.active {
+      background: var(--surface-card);
+      color: var(--accent);
+      box-shadow: var(--shadow-card);
+    }
+
+    .mobile-drawer-toggle {
+      display: none;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--surface-card-border);
+      background: var(--surface-card);
+      color: var(--ink-primary);
+      font-size: 13px;
+      font-weight: 600;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    /* Viewport Frame Stage */
+    .studio-stage {
+      flex: 1;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .preview-frame {
+      width: 100%;
+      max-width: 1280px;
+      background: var(--surface-canvas);
+      border: 1px solid var(--surface-card-border);
+      border-radius: 24px;
+      box-shadow: var(--shadow-overlay);
+      overflow: hidden;
+      position: relative;
+      transition: max-width 450ms var(--ease), border-radius 450ms var(--ease);
+    }
+
+    .preview-frame.is-mobile {
+      max-width: 390px;
+      border-radius: 36px;
+      border: 6px solid #181818;
+      box-shadow: 0 32px 80px -16px rgba(18, 20, 23, 0.36);
+    }
+
+    .mobile-status-bar {
+      display: none;
+      height: 28px;
+      background: rgba(244, 246, 248, 0.92);
+      padding: 6px 18px 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      justify-content: space-between;
+      align-items: center;
+      direction: ltr;
+    }
+
+    .preview-frame.is-mobile .mobile-status-bar {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       STOREFRONT CHROME (Header, Content Stage, Fixed Bottom Nav, Glass Overlay)
+       ========================================================================== */
+    .store-shell {
+      position: relative;
+      min-height: 720px;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface-canvas);
+    }
+
+    .preview-frame.is-mobile .store-shell {
+      height: 780px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    /* Floating Glass Top Storefront Header */
+    .store-header-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      padding: 12px 16px 4px;
+    }
+
+    .preview-frame.is-mobile .store-header-wrap {
+      padding: 8px 12px 4px;
+    }
+
+    .store-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      height: 60px;
+      padding: 0 16px;
+      border-radius: 16px;
+      background: rgba(244, 246, 248, 0.84);
+      backdrop-filter: blur(22px) saturate(1.5);
+      -webkit-backdrop-filter: blur(22px) saturate(1.5);
+      border: 1px solid rgba(223, 227, 232, 0.85);
+      box-shadow: var(--shadow-card);
+    }
+
+    .store-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--ink-primary);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .store-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #121417;
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .store-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .preview-frame.is-mobile .store-nav-links {
+      display: none;
+    }
+
+    .store-nav-link {
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 240ms var(--ease);
+    }
+
+    .store-nav-link:hover,
+    .store-nav-link.active {
+      background: var(--surface-card);
+      color: var(--accent);
+    }
+
+    .store-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-pill-btn {
+      position: relative;
+      min-height: 40px;
+      min-width: 40px;
+      padding: 0 10px;
+      border-radius: 12px;
+      border: 1px solid var(--surface-card-border);
+      background: var(--surface-card);
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 240ms var(--ease);
+    }
+
+    .icon-pill-btn:hover {
+      border-color: var(--border-interactive);
+    }
+
+    .icon-pill-btn:active {
+      transform: scale(0.96);
+    }
+
+    .cart-dot-badge {
+      position: absolute;
+      top: -5px;
+      inset-inline-end: -5px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 9999px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--surface-canvas);
+    }
+
+    /* Main Content Container */
+    .store-content {
+      flex: 1;
+      padding: 16px 24px 36px;
+    }
+
+    .preview-frame.is-mobile .store-content {
+      padding: 12px 14px 104px; /* Safe bottom clearance for Fixed Bottom Nav */
+    }
+
+    /* ==========================================================================
+       SHARED STOREFRONT COMPONENTS (Bento, Pills, Buttons, Badges)
+       ========================================================================== */
+    .card {
+      background: var(--surface-card);
+      border: 1px solid var(--surface-card-border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-dark {
+      background: var(--surface-creator);
+      border: 1px solid var(--surface-creator-border);
+      border-radius: 16px;
+      color: var(--surface-creator-text);
+      box-shadow: var(--shadow-elevated);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: 12px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: var(--accent-fg);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 280ms var(--ease);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 12px;
+      border: 1px solid var(--surface-card-border);
+      background: var(--surface-card);
+      color: var(--ink-primary);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 280ms var(--ease);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-interactive);
+      background: var(--surface-canvas);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-dark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 12px;
+      border: 1px solid #313131;
+      background: #181818;
+      color: #F5F5F4;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 280ms var(--ease);
+    }
+
+    .btn-dark:hover {
+      background: #272727;
+    }
+
+    .badge-teal {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge-discount {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(15, 118, 110, 0.12);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge-phase2 {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      background: var(--semantic-warning-bg);
+      color: var(--semantic-warning);
+      border: 1px solid rgba(180, 83, 9, 0.25);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .compat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--surface-canvas);
+      border: 1px solid var(--surface-card-border);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    .compat-chip.on-dark {
+      background: var(--surface-creator-elevated);
+      border-color: var(--surface-creator-border);
+      color: var(--surface-creator-text);
+    }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .price-now {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .price-old {
+      font-size: 14px;
+      color: var(--ink-muted);
+      text-decoration: line-through;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Section Header Bar inside Prototype Views */
+    .view-intro {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .view-kicker {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .view-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.25;
+      text-wrap: balance;
+    }
+
+    .preview-frame.is-mobile .view-title {
+      font-size: 20px;
+    }
+
+    /* ==========================================================================
+       01 — PRODUCT DETAILS PAGE (PDP)
+       ========================================================================== */
+    .pdp-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .preview-frame.is-mobile .pdp-grid {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .pdp-gallery-card {
+      padding: 16px;
+    }
+
+    .pdp-main-stage {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #FFFFFF;
+      border: 1px solid var(--surface-card-border);
+    }
+
+    .pdp-main-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 500ms var(--ease);
+    }
+
+    .pdp-gallery-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 40px;
+      height: 40px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--surface-card-border);
+      color: var(--ink-primary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+      transition: all 240ms var(--ease);
+    }
+
+    .pdp-gallery-arrow:hover {
+      background: #FFFFFF;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .pdp-gallery-arrow.prev { inset-inline-start: 12px; }
+    .pdp-gallery-arrow.next { inset-inline-end: 12px; }
+
+    .pdp-thumbs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .pdp-thumb {
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      background: var(--surface-canvas);
+      padding: 0;
+      cursor: pointer;
+      transition: border-color 240ms var(--ease), transform 240ms var(--ease);
+    }
+
+    .pdp-thumb.active {
+      border-color: var(--accent);
+    }
+
+    .pdp-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .pdp-info-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .pdp-option-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .swatch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--surface-card-border);
+      background: var(--surface-card);
+      color: var(--ink-primary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 240ms var(--ease);
+    }
+
+    .swatch-btn.active {
+      border-color: var(--accent);
+      background: rgba(15, 118, 110, 0.06);
+      font-weight: 600;
+    }
+
+    .swatch-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      border: 1px solid rgba(18, 20, 23, 0.2);
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .preview-frame.is-mobile .spec-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .spec-cell {
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-canvas);
+      border: 1px solid var(--surface-card-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .spec-k { font-size: 12px; color: var(--ink-secondary); }
+    .spec-v { font-size: 13px; font-weight: 600; color: var(--ink-primary); font-family: var(--font-mono); }
+
+    .pdp-cta-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 10px;
+    }
+
+    .preview-frame.is-mobile .pdp-cta-row {
+      grid-template-columns: 1fr;
+    }
+
+    .setup-addon-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .preview-frame.is-mobile .setup-addon-grid {
+      grid-template-columns: 1fr;
+    }
+
+    /* ==========================================================================
+       02 — CART PAGE
+       ========================================================================== */
+    .cart-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .preview-frame.is-mobile .cart-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .cart-item-card {
+      display: grid;
+      grid-template-columns: 96px minmax(0, 1fr);
+      gap: 14px;
+      padding: 14px;
+      align-items: center;
+    }
+
+    .preview-frame.is-mobile .cart-item-card {
+      grid-template-columns: 78px minmax(0, 1fr);
+      gap: 12px;
+      padding: 12px;
+    }
+
+    .cart-thumb {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      border: 1px solid var(--surface-card-border);
+      overflow: hidden;
+      background: #FFFFFF;
+    }
+
+    .cart-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--surface-card-border);
+      border-radius: 10px;
+      background: var(--surface-canvas);
+      overflow: hidden;
+    }
+
+    .qty-btn {
+      width: 38px;
+      height: 38px;
+      border: none;
+      background: transparent;
+      color: var(--ink-primary);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .qty-btn:hover { background: var(--surface-card); color: var(--accent); }
+    .qty-val {
+      min-width: 32px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      color: var(--ink-secondary);
+      padding: 6px 0;
+    }
+
+    .summary-row.total {
+      border-top: 1px solid var(--surface-card-border);
+      margin-top: 8px;
+      padding-top: 12px;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    /* ==========================================================================
+       03 — CHECKOUT & FORM VALIDATION STATES
+       ========================================================================== */
+    .checkout-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .preview-frame.is-mobile .checkout-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .preview-frame.is-mobile .form-grid-2 {
+      grid-template-columns: 1fr;
+    }
+
+    .field-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-control {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-interactive);
+      background: var(--surface-card);
+      color: var(--ink-primary);
+      font-size: 14px;
+      transition: border-color 220ms var(--ease), background-color 220ms var(--ease), box-shadow 220ms var(--ease);
+    }
+
+    textarea.field-control {
+      min-height: 88px;
+      resize: vertical;
+    }
+
+    .field-control:focus,
+    .field-wrap.state-active .field-control {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.16);
+    }
+
+    .field-wrap.state-error .field-control {
+      border-color: var(--semantic-error);
+      background: var(--semantic-error-bg);
+    }
+
+    .field-wrap.state-valid .field-control {
+      border-color: var(--semantic-success);
+      background: var(--semantic-success-bg);
+    }
+
+    .field-msg {
+      font-size: 12px;
+      min-height: 18px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .field-wrap.state-error .field-msg { color: var(--semantic-error); font-weight: 500; }
+    .field-wrap.state-valid .field-msg { color: var(--semantic-success); font-weight: 500; }
+    .field-wrap.state-normal .field-msg,
+    .field-wrap.state-active .field-msg { color: var(--ink-muted); }
+
+    /* ==========================================================================
+       04 — ORDER CONFIRMATION (Success / Loading Skeleton / Error)
+       ========================================================================== */
+    .skeleton-line {
+      height: 14px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #E5E9EF 25%, #F2F5F8 50%, #E5E9EF 75%);
+      background-size: 200% 100%;
+      animation: skel-shimmer 1.6s infinite;
+    }
+
+    @keyframes skel-shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* ==========================================================================
+       05 — FIXED BOTTOM NAVIGATION & 06 — GLASS CATEGORIES OVERLAY
+       ========================================================================== */
+    .bottom-nav-bar {
+      display: none;
+      position: sticky;
+      bottom: 0;
+      z-index: 30;
+      padding: 8px 12px 14px;
+      pointer-events: none;
+    }
+
+    .preview-frame.is-mobile .bottom-nav-bar {
+      display: block;
+    }
+
+    .bottom-nav-pill {
+      pointer-events: auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: end;
+      padding: 6px 6px 8px;
+      border-radius: 20px;
+      background: rgba(244, 246, 248, 0.86);
+      backdrop-filter: blur(24px) saturate(1.6);
+      -webkit-backdrop-filter: blur(24px) saturate(1.6);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 18px 44px -10px rgba(18, 20, 23, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .bnav-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 48px;
+      border: none;
+      border-radius: 14px;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 260ms var(--ease);
+    }
+
+    .bnav-btn.active {
+      color: var(--accent);
+      background: rgba(15, 118, 110, 0.10);
+    }
+
+    .bnav-wa-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bnav-wa-btn {
+      width: 50px;
+      height: 50px;
+      margin-top: -18px;
+      border-radius: 9999px;
+      border: 4px solid var(--surface-canvas);
+      background: var(--accent);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 24px -4px rgba(15, 118, 110, 0.5);
+      cursor: pointer;
+      transition: transform 240ms var(--ease), background 240ms var(--ease);
+    }
+
+    .bnav-wa-btn:hover { background: var(--accent-hover); }
+    .bnav-wa-btn:active { transform: scale(0.94); }
+
+    .bnav-wa-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    /* Glass Categories Overlay Sheet */
+    .glass-cat-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: rgba(18, 20, 23, 0.42);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      transition: opacity 300ms var(--ease);
+    }
+
+    .glass-cat-overlay.open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .glass-cat-sheet {
+      width: 100%;
+      max-width: 760px;
+      max-height: 86%;
+      overflow-y: auto;
+      border-radius: 24px;
+      padding: 20px;
+      background: rgba(244, 246, 248, 0.86);
+      backdrop-filter: blur(30px) saturate(1.7);
+      -webkit-backdrop-filter: blur(30px) saturate(1.7);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 28px 80px rgba(18, 20, 23, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      transform: translateY(18px) scale(0.98);
+      transition: transform 380ms var(--ease);
+    }
+
+    .glass-cat-overlay.open .glass-cat-sheet {
+      transform: translateY(0) scale(1);
+    }
+
+    .glass-cat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .preview-frame.is-mobile .glass-cat-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .glass-cat-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 54px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--ink-primary);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: start;
+      cursor: pointer;
+      transition: all 260ms var(--ease);
+    }
+
+    .glass-cat-item:hover {
+      background: #FFFFFF;
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-card);
+    }
+
+    .glass-cat-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       07 & 08 — CATEGORY PRODUCT GRIDS (Watches Light Editorial vs Audio Dark Studio)
+       ========================================================================== */
+    .cat-hero-light {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      padding: 22px;
+      align-items: center;
+      background: var(--surface-card);
+      border: 1px solid var(--surface-card-border);
+      border-radius: 20px;
+      margin-bottom: 18px;
+    }
+
+    .cat-hero-dark {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      padding: 22px;
+      align-items: center;
+      background: var(--surface-creator);
+      border: 1px solid var(--surface-creator-border);
+      border-radius: 20px;
+      color: var(--surface-creator-text);
+      margin-bottom: 18px;
+    }
+
+    .preview-frame.is-mobile .cat-hero-light,
+    .preview-frame.is-mobile .cat-hero-dark {
+      grid-template-columns: 1fr;
+      padding: 16px;
+      gap: 14px;
+    }
+
+    .cat-hero-img {
+      aspect-ratio: 16 / 10;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--surface-card-border);
+      background: #FFFFFF;
+    }
+
+    .cat-hero-dark .cat-hero-img {
+      border-color: var(--surface-creator-border);
+      background: #1F1F1F;
+    }
+
+    .cat-hero-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .filter-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-pill {
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: 9999px;
+      border: 1px solid var(--surface-card-border);
+      background: var(--surface-card);
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 220ms var(--ease);
+    }
+
+    .filter-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .preview-frame.is-mobile .product-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .product-card {
+      background: var(--surface-card);
+      border: 1px solid var(--surface-card-border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 320ms var(--ease), box-shadow 320ms var(--ease), border-color 240ms var(--ease);
+    }
+
+    .product-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-elevated);
+      border-color: rgba(15, 118, 110, 0.35);
+    }
+
+    .product-img-box {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #FFFFFF;
+      border: 1px solid var(--surface-card-border);
+      cursor: pointer;
+    }
+
+    .product-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 450ms var(--ease);
+    }
+
+    .product-card:hover .product-img-box img {
+      transform: scale(1.04);
+    }
+
+    .preview-frame.is-mobile .product-card {
+      padding: 10px;
+    }
+
+    .preview-frame.is-mobile .product-card .price-now {
+      font-size: 16px;
+    }
+
+    /* ==========================================================================
+       09 & 10 — ACCOUNT (Guest & Logged-in)
+       ========================================================================== */
+    .account-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.3fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .preview-frame.is-mobile .account-grid {
+      grid-template-columns: 1fr;
+    }
+
+    /* Responsive Studio Shell below 1024px */
+    @media (max-width: 1024px) {
+      .studio-layout {
+        grid-template-columns: 1fr;
+      }
+      .studio-sidebar {
+        display: none;
+        position: fixed;
+        inset-block: 0;
+        inset-inline-start: 0;
+        width: 280px;
+        z-index: 100;
+      }
+      .studio-sidebar.open {
+        display: flex;
+      }
+      .mobile-drawer-toggle {
+        display: inline-flex;
+      }
+      .studio-stage {
+        padding: 12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="studio-layout">
+    <!-- ── Left/Start Studio Navigation Sidebar ─────────────────────────────── -->
+    <aside class="studio-sidebar" id="studioSidebar" aria-label="Design Exploration Sections">
+      <div class="studio-brand">
+        <div class="studio-logo-badge">103</div>
+        <div>
+          <div class="studio-brand-title" data-t="studioTitle">One Zero Three</div>
+          <div class="studio-brand-sub" data-t="studioSub">E-Commerce UI/UX Exploration</div>
+        </div>
+      </div>
+
+      <div class="studio-nav-label" data-t="screensHeading">الشاشات والتدفقات (10)</div>
+      <nav class="studio-nav" id="studioNav"></nav>
+
+      <div class="studio-meta-card">
+        <strong data-t="metaDirTitle">الاتجاه البصري المعتمد</strong>
+        <span data-t="metaDirDesc">Kinetic Modular — توافق الأجهزة وإبراز المنتج، مع احترام حدود المرحلة الأولى (Catalog & Order Request).</span>
+      </div>
+    </aside>
+
+    <!-- ── Main Workspace Area ──────────────────────────────────────────────── -->
+    <div class="studio-main">
+      <header class="studio-topbar">
+        <div class="studio-topbar-left">
+          <button type="button" class="mobile-drawer-toggle" id="sidebarToggleBtn">
+            <span id="sidebarToggleIcon"></span>
+            <span data-t="menuBtn">الأقسام</span>
+          </button>
+          <div class="studio-section-chip">
+            <span class="mono" id="activeSectionCode" style="color:var(--accent);font-weight:700;">01</span>
+            <span id="activeSectionTitle">Product Details</span>
+          </div>
+        </div>
+
+        <div class="studio-controls">
+          <div class="seg-group" role="group" aria-label="Viewport Mode">
+            <button type="button" class="seg-btn active" data-viewport="desktop" id="vpDesktopBtn">Desktop</button>
+            <button type="button" class="seg-btn" data-viewport="mobile" id="vpMobileBtn">Mobile 390px</button>
+          </div>
+
+          <div class="seg-group" role="group" aria-label="Language Direction">
+            <button type="button" class="seg-btn active" data-lang="ar" id="langArBtn">العربية RTL</button>
+            <button type="button" class="seg-btn" data-lang="en" id="langEnBtn">English LTR</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="studio-stage">
+        <div class="preview-frame" id="previewFrame">
+          <div class="mobile-status-bar">
+            <span>9:41</span>
+            <span>One Zero Three · 5G</span>
+          </div>
+
+          <div class="store-shell" id="storeShell">
+            <!-- Persistent Storefront Floating Glass Header -->
+            <div class="store-header-wrap">
+              <header class="store-header">
+                <button type="button" class="store-brand" onclick="navigateTo('01')">
+                  <span class="store-mark">103</span>
+                  <span>One Zero Three</span>
+                </button>
+
+                <nav class="store-nav-links" aria-label="Storefront Navigation">
+                  <button type="button" class="store-nav-link" data-nav="07" onclick="navigateTo('07')" data-t="navWatches">الساعات الذكية</button>
+                  <button type="button" class="store-nav-link" data-nav="08" onclick="navigateTo('08')" data-t="navAudio">الإيربودز والصوت</button>
+                  <button type="button" class="store-nav-link" data-nav="06" onclick="toggleGlassCategories(true)" data-t="navAllCats">كل الفئات</button>
+                  <button type="button" class="store-nav-link" data-nav="09" onclick="navigateTo('09')" data-t="navAccount">الحساب</button>
+                </nav>
+
+                <div class="store-header-actions">
+                  <button type="button" class="icon-pill-btn" onclick="toggleLang()" id="storeLangQuickBtn" title="Switch Language"></button>
+                  <button type="button" class="icon-pill-btn" onclick="navigateTo('02')" aria-label="Cart">
+                    <span id="hdrCartIcon"></span>
+                    <span class="cart-dot-badge" id="hdrCartCount">2</span>
+                  </button>
+                </div>
+              </header>
+            </div>
+
+            <!-- Dynamic Storefront Screen Content -->
+            <main class="store-content" id="storeContent"></main>
+
+            <!-- Fixed Mobile Bottom Navigation (Active in Mobile 390px mode & Section 05) -->
+            <div class="bottom-nav-bar" id="liveBottomNavBar">
+              <nav class="bottom-nav-pill" aria-label="Mobile Bottom Navigation" id="liveBottomNavInner"></nav>
+            </div>
+
+            <!-- Interactive Glass Categories Overlay Menu (Section 06) -->
+            <div class="glass-cat-overlay" id="glassCatOverlay" role="dialog" aria-modal="true" aria-label="Categories Menu">
+              <div class="glass-cat-sheet" id="glassCatSheet"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    /* ==========================================================================
+       PHOSPHOR-STYLE VECTOR ICONS (Uniform 1.75px stroke, crisp RTL/LTR)
+       ========================================================================== */
+    const ICONS = {
+      menu: `<svg width="18" height="18" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round"><line x1="40" y1="64" x2="216" y2="64"/><line x1="40" y1="128" x2="216" y2="128"/><line x1="40" y1="192" x2="216" y2="192"/></svg>`,
+      cart: `<svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><path d="M216,72H40L52,208a8,8,0,0,0,8,8H196a8,8,0,0,0,8-8Z"/><path d="M88,72V56a40,40,0,0,1,80,0V72"/></svg>`,
+      home: `<svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><path d="M152,208V160a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8v48a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V115.5a8,8,0,0,1,2.6-5.9l80-72.7a8,8,0,0,1,10.8,0l80,72.7a8,8,0,0,1,2.6,5.9V208a8,8,0,0,1-8,8H160A8,8,0,0,1,152,208Z"/></svg>`,
+      grid: `<svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><rect x="48" y="48" width="64" height="64" rx="12"/><rect x="144" y="48" width="64" height="64" rx="12"/><rect x="48" y="144" width="64" height="64" rx="12"/><rect x="144" y="144" width="64" height="64" rx="12"/></svg>`,
+      whatsapp: `<svg width="22" height="22" viewBox="0 0 256 256" fill="currentColor"><path d="M187.58,144.84l-32-16a8,8,0,0,0-8,.5l-14.69,9.8a40.55,40.55,0,0,1-16-16l9.8-14.69a8,8,0,0,0,.5-8l-16-32A8,8,0,0,0,104,64a40,40,0,0,0-40,40,88.1,88.1,0,0,0,88,88,40,40,0,0,0,40-40A8,8,0,0,0,187.58,144.84ZM152,176a72.08,72.08,0,0,1-72-72A24,24,0,0,1,99.29,80.46l11.48,23L101,118a8,8,0,0,0-.73,7.51,56.47,56.47,0,0,0,30.15,30.15A8,8,0,0,0,138,155l14.61-9.74,23,11.48A24,24,0,0,1,152,176ZM128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-6.54-.67L40,216,52.47,178.6a8,8,0,0,0-.66-6.54A88,88,0,1,1,128,216Z"/></svg>`,
+      user: `<svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><circle cx="128" cy="96" r="44"/><path d="M40,216c18-36,50-52,88-52s70,16,88,52"/></svg>`,
+      chevLeft: `<svg width="18" height="18" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><polyline points="160 208 80 128 160 48"/></svg>`,
+      chevRight: `<svg width="18" height="18" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><polyline points="96 48 176 128 96 208"/></svg>`,
+      check: `<svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><polyline points="40 144 96 200 224 72"/></svg>`,
+      star: `<svg width="15" height="15" viewBox="0 0 256 256" fill="#D97706"><path d="M234.5,114.38l-45.1,39.36,13.51,58.6a16,16,0,0,1-23.84,17.34l-51.11-31-51,31a16,16,0,0,1-23.84-17.34L66.61,153.8,21.5,114.38a16,16,0,0,1,9.11-28.06l59.46-5.15,23.21-55.36a15.95,15.95,0,0,1,29.44,0L166,81.17l59.44,5.15A16,16,0,0,1,234.5,114.38Z"/></svg>`,
+      trash: `<svg width="17" height="17" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><line x1="216" y1="56" x2="40" y2="56"/><line x1="104" y1="104" x2="104" y2="168"/><line x1="152" y1="104" x2="152" y2="168"/><path d="M200,56V208a8,8,0,0,1-8,8H64a8,8,0,0,1-8-8V56"/><path d="M168,56V40a16,16,0,0,0-16-16H104A16,16,0,0,0,88,40V56"/></svg>`,
+      close: `<svg width="18" height="18" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round"><line x1="200" y1="56" x2="56" y2="200"/><line x1="200" y1="200" x2="56" y2="56"/></svg>`,
+      shield: `<svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><path d="M40,114.7V56a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8v58.7c0,84-71.3,111.8-85.5,116.5a7.2,7.2,0,0,1-5,0C111.3,226.5,40,198.7,40,114.7Z"/><polyline points="88 136 112 160 168 104"/></svg>`,
+      filter: `<svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><polygon points="32 48 224 48 152 136 152 208 104 224 104 136 32 48"/></svg>`,
+      watch: `<svg width="18" height="18" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><circle cx="128" cy="128" r="64"/><path d="M88,76l8-44h64l8,44"/><path d="M88,180l8,44h64l8-44"/><polyline points="128 96 128 128 152 144"/></svg>`,
+      earbuds: `<svg width="18" height="18" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><rect x="32" y="48" width="192" height="160" rx="48"/><line x1="32" y1="120" x2="224" y2="120"/><circle cx="96" cy="92" r="10"/><circle cx="160" cy="92" r="10"/></svg>`,
+      headphones: `<svg width="18" height="18" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><path d="M224,128a96,96,0,0,0-192,0v56a24,24,0,0,0,24,24H72a16,16,0,0,0,16-16V144a16,16,0,0,0-16-16H32"/><path d="M224,128v56a24,24,0,0,1-24,24H184a16,16,0,0,1-16-16V144a16,16,0,0,1,16-16h40"/></svg>`,
+      charger: `<svg width="18" height="18" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><path d="M128,176v48"/><path d="M96,32V64"/><path d="M160,32V64"/><path d="M64,64H192v56a64,64,0,0,1-128,0Z"/></svg>`,
+      caseIcon: `<svg width="18" height="18" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><rect x="64" y="24" width="128" height="208" rx="20"/><line x1="112" y1="56" x2="144" y2="56"/></svg>`,
+      battery: `<svg width="18" height="18" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><rect x="56" y="48" width="144" height="176" rx="16"/><line x1="104" y1="24" x2="152" y2="24"/><polyline points="136 96 112 136 144 136 120 176"/></svg>`,
+      mic: `<svg width="18" height="18" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><rect x="96" y="32" width="64" height="112" rx="32"/><path d="M192,112a64,64,0,0,1-128,0"/><line x1="128" y1="176" x2="128" y2="224"/></svg>`,
+      light: `<svg width="18" height="18" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><circle cx="128" cy="128" r="48"/><line x1="128" y1="32" x2="128" y2="56"/><line x1="128" y1="200" x2="128" y2="224"/><line x1="32" y1="128" x2="56" y2="128"/><line x1="200" y1="128" x2="224" y2="128"/></svg>`,
+      tripod: `<svg width="18" height="18" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><circle cx="128" cy="56" r="24"/><line x1="128" y1="80" x2="128" y2="224"/><line x1="128" y1="104" x2="64" y2="216"/><line x1="128" y1="104" x2="192" y2="216"/></svg>`,
+      lock: `<svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><rect x="48" y="96" width="160" height="120" rx="12"/><path d="M88,96V64a40,40,0,0,1,80,0V96"/></svg>`,
+      heart: `<svg width="18" height="18" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><path d="M128,216S28,160,28,92A52,52,0,0,1,128,72h0A52,52,0,0,1,228,92C228,160,128,216,128,216Z"/></svg>`,
+      mapPin: `<svg width="18" height="18" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><circle cx="128" cy="104" r="32"/><path d="M208,104c0,72-80,128-80,128S48,176,48,104a80,80,0,0,1,160,0Z"/></svg>`,
+      package: `<svg width="18" height="18" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><path d="M224,177.3V78.7a8,8,0,0,0-4.1-7L131.9,22a8,8,0,0,0-7.8,0L36.1,71.7a8,8,0,0,0-4.1,7v98.6a8,8,0,0,0,4.1,7l88,49.7a8,8,0,0,0,7.8,0l88-49.7A8,8,0,0,0,224,177.3Z"/><polyline points="33 75 128 129 223 75"/><line x1="128" y1="129" x2="128" y2="233"/></svg>`,
+      globe: `<svg width="17" height="17" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18"><circle cx="128" cy="128" r="96"/><ellipse cx="128" cy="128" rx="40" ry="96"/><line x1="36" y1="96" x2="220" y2="96"/><line x1="36" y1="160" x2="220" y2="160"/></svg>`,
+    };
+
+    /* ==========================================================================
+       SECTIONS METADATA (Exact 01–10 Taxonomy)
+       ========================================================================== */
+    const SECTIONS = [
+      { id: "01", ar: "تفاصيل المنتج", en: "Product Details" },
+      { id: "02", ar: "السلة", en: "Cart" },
+      { id: "03", ar: "إتمام الطلب", en: "Checkout" },
+      { id: "04", ar: "تأكيد الطلب", en: "Order Confirmation" },
+      { id: "05", ar: "شريط التنقل السفلي", en: "Fixed Bottom Navigation" },
+      { id: "06", ar: "قائمة الفئات الزجاجية", en: "Glass Categories Menu" },
+      { id: "07", ar: "منتجات الساعات الذكية", en: "Category Products — Smart Watches" },
+      { id: "08", ar: "منتجات الإيربودز والصوت", en: "Category Products — AirPods & Earbuds" },
+      { id: "09", ar: "الحساب — زائر", en: "Account — Guest User" },
+      { id: "10", ar: "الحساب — مستخدم مسجل", en: "Account — Logged-in User" },
+    ];
+
+    /* ==========================================================================
+       REALISTIC ONE ZERO THREE PRODUCT CATALOG (EGP)
+       ========================================================================== */
+    const PRODUCTS = [
+      {
+        id: "watch-titanium-ultra",
+        category: "watches",
+        sku: "OZT-SW-49T",
+        arTitle: "ساعة One Zero Three Titanium Pro",
+        enTitle: "One Zero Three Titanium Pro Watch",
+        arSub: "هيكل تيتانيوم خفيف، شاشة AMOLED ساطعة 2000nits وتوافق كامل مع iOS وأندرويد.",
+        enSub: "Lightweight titanium chassis, 2000nits AMOLED display, seamless iOS & Android pairing.",
+        price: 3890,
+        compareAt: 4990,
+        rating: 4.9,
+        reviews: 128,
+        stock: { ar: "متوفر في المخزون · شحن خلال 24 ساعة", en: "In Stock · Ships within 24h" },
+        badge: { ar: "49mm Titanium", en: "49mm Titanium" },
+        metricChip: "AMOLED · IP68 · 10d",
+        series: "49mm",
+        compat: ["iOS & Android", "Magnetic Charge", "IP68 Waterproof", "Bluetooth 5.3"],
+        images: [
+          "../public/images/smartwatch-pro.jpg",
+          "../public/images/hero-setup.jpg",
+          "../public/images/powerbank-magsafe.jpg",
+          "../public/images/smartwatch-pro.jpg",
+        ],
+        colors: [
+          { id: "ti-gray", hex: "#7C7F7A", ar: "تيتانيوم طبيعي", en: "Natural Titanium" },
+          { id: "obsidian", hex: "#1C1E22", ar: "أسود مطفي", en: "Obsidian Matte" },
+          { id: "teal", hex: "#0F766E", ar: "أخضر معدني", en: "Mineral Teal" },
+        ],
+        editions: [
+          { id: "49mm", ar: "49mm الترا", en: "49mm Ultra" },
+          { id: "44mm", ar: "44mm كلاسيك", en: "44mm Classic" },
+        ],
+        features: {
+          ar: [
+            "شاشة LTPO AMOLED بسطوع 2000 شمعة واضحة تحت شمس مصر",
+            "بطارية تدوم حتى 10 أيام بشحنة مغناطيسية سريعة خلال 55 دقيقة",
+            "مقاومة للماء بمعيار IP68 مع دعم مكالمات Bluetooth عالية النقاء",
+            "حساسات دقيقة لنبض القلب، الأكسجين SpO2، وتتبع التمارين",
+          ],
+          en: [
+            "2000-nit LTPO AMOLED display readable in direct daylight",
+            "Up to 10-day battery with 55-minute magnetic fast charge",
+            "IP68 water resistance and crisp dual-mic Bluetooth calling",
+            "24/7 heart rate, SpO2, and multi-sport activity tracking",
+          ],
+        },
+        specs: [
+          { kAr: "الشاشة", kEn: "Display", v: '1.96" AMOLED 60Hz' },
+          { kAr: "الخامة", kEn: "Chassis", v: "Grade-2 Titanium" },
+          { kAr: "البطارية", kEn: "Battery", v: "460mAh / 10 Days" },
+          { kAr: "المقاومة", kEn: "Rating", v: "IP68 + 5ATM" },
+          { kAr: "الاتصال", kEn: "Connectivity", v: "BT 5.3 + NFC" },
+          { kAr: "الضمان", kEn: "Warranty", v: "12 Months OZT" },
+        ],
+      },
+      {
+        id: "watch-sport-44",
+        category: "watches",
+        sku: "OZT-SW-44S",
+        arTitle: "ساعة Pulse Active 44mm",
+        enTitle: "Pulse Active 44mm Smartwatch",
+        arSub: "ساعة رياضية نحيفة بسوار سيليكون مرن ومراقبة نوم متقدمة.",
+        enSub: "Slim fitness watch with fluoroelastomer band and sleep recovery tracking.",
+        price: 2650,
+        compareAt: 3150,
+        rating: 4.8,
+        reviews: 74,
+        stock: { ar: "متوفر في المخزون", en: "In Stock" },
+        badge: { ar: "44mm Sport", en: "44mm Sport" },
+        metricChip: "44mm · GPS · 7d",
+        series: "44mm",
+        compat: ["iOS & Android", "IP68 Waterproof"],
+        images: ["../public/images/smartwatch-pro.jpg", "../public/images/powerbank-magsafe.jpg"],
+        colors: [
+          { id: "obsidian", hex: "#1C1E22", ar: "أسود رياضي", en: "Sport Black" },
+          { id: "slate", hex: "#64748B", ar: "رمادي معدني", en: "Slate Gray" },
+        ],
+        editions: [{ id: "44mm", ar: "44mm قياسي", en: "44mm Standard" }],
+        features: {
+          ar: ["هيكل ألومنيوم خفيف الوزن 34 جرام", "توافق فوري مع إشعارات العربية بدون تقطيع حروف"],
+          en: ["Ultra-light 34g aluminum body", "Full Arabic & English notification rendering"],
+        },
+        specs: [
+          { kAr: "الشاشة", kEn: "Display", v: '1.78" AMOLED' },
+          { kAr: "الوزن", kEn: "Weight", v: "34g" },
+        ],
+      },
+      {
+        id: "watch-band-pack",
+        category: "watches",
+        sku: "OZT-BD-02",
+        arTitle: "طقم أساور وشاحن مغناطيسي للساعات",
+        enTitle: "Alpine Band & Magnetic Dock Kit",
+        arSub: "سواران مقاومان للتعرق مع قاعدة شحن USB-C سريعة.",
+        enSub: "Dual sweat-proof bands paired with braided USB-C magnetic puck.",
+        price: 790,
+        compareAt: 990,
+        rating: 4.7,
+        reviews: 41,
+        stock: { ar: "متوفر", en: "In Stock" },
+        badge: { ar: "Bands & Dock", en: "Bands & Dock" },
+        metricChip: "44/49mm · USB-C",
+        series: "bands",
+        compat: ["iOS & Android", "USB-C"],
+        images: ["../public/images/powerbank-magsafe.jpg", "../public/images/smartwatch-pro.jpg"],
+        colors: [{ id: "graphite", hex: "#2A2E35", ar: "جرافيت", en: "Graphite" }],
+        editions: [{ id: "44-49", ar: "مقاس 44/49mm", en: "Fits 44/49mm" }],
+        features: {
+          ar: ["قفل تيتانيوم آمن للتمارين", "شاحن USB-C مضفر بطول 1.2 متر"],
+          en: ["Secure titanium clasp", "1.2m braided USB-C magnetic charger"],
+        },
+        specs: [
+          { kAr: "المنفذ", kEn: "Connector", v: "USB-C 5W" },
+          { kAr: "التوافق", kEn: "Fit", v: "44mm / 45mm / 49mm" },
+        ],
+      },
+      {
+        id: "earbuds-anc-pro",
+        category: "earbuds",
+        sku: "OZT-EB-48A",
+        arTitle: "سماعة Apex ANC Pro اللاسلكية",
+        enTitle: "Apex ANC Pro Wireless Earbuds",
+        arSub: "عزل ضوضاء نشط حتى 48dB وبطارية 36 ساعة مع شحن لاسلكي MagSafe.",
+        enSub: "48dB Hybrid ANC, 36h total playback, and MagSafe wireless charging case.",
+        price: 2190,
+        compareAt: 3150,
+        rating: 4.9,
+        reviews: 214,
+        stock: { ar: "متوفر في المخزون · الأكثر مبيعاً", en: "In Stock · Best Seller" },
+        badge: { ar: "48dB ANC", en: "48dB ANC" },
+        metricChip: "48dB ANC · 36h · LDAC",
+        audioUse: "anc",
+        compat: ["iPhone & Android", "USB-C", "MagSafe", "Bluetooth 5.4"],
+        images: [
+          "../public/images/earbuds-pro.jpg",
+          "../public/images/hero-setup.jpg",
+          "../public/images/powerbank-magsafe.jpg",
+        ],
+        colors: [
+          { id: "matte-black", hex: "#1F2328", ar: "أسود مطفي", en: "Matte Graphite" },
+          { id: "titanium", hex: "#8B919D", ar: "فضي تيتانيوم", en: "Titanium Silver" },
+        ],
+        editions: [
+          { id: "anc-pro", ar: "إصدار ANC Pro", en: "ANC Pro Edition" },
+          { id: "anc-studio", ar: "إصدار Studio + جراب", en: "Studio + Armor Case" },
+        ],
+        features: {
+          ar: [
+            "عزل ضوضاء هجين 48dB مع وضع الشفافية الذكي للمكالمات",
+            "6 ميكروفونات بتقنية ENC لعزل ضوضاء الشارع والرياح",
+            "شحن سريع: 10 دقائق تمنحك 4 ساعات استماع متواصل",
+            "زمن استجابة منخفض 55ms للألعاب والمونتاج على الموبايل",
+          ],
+          en: [
+            "48dB Hybrid ANC with natural transparency mode",
+            "6-mic ENC wind & traffic noise isolation for clear calls",
+            "Fast charge: 10 mins delivers 4 hours playback",
+            "55ms low-latency mode for gaming and mobile editing",
+          ],
+        },
+        specs: [
+          { kAr: "العزل", kEn: "ANC Depth", v: "48dB Hybrid" },
+          { kAr: "البطارية", kEn: "Total Battery", v: "36 Hours" },
+          { kAr: "المحرك", kEn: "Driver", v: "11mm Dynamic" },
+          { kAr: "الحماية", kEn: "Waterproof", v: "IPX5" },
+          { kAr: "الشحن", kEn: "Charging", v: "USB-C + Qi/MagSafe" },
+          { kAr: "التأخير", kEn: "Latency", v: "55ms Game Mode" },
+        ],
+      },
+      {
+        id: "earbuds-air-fit",
+        category: "earbuds",
+        sku: "OZT-EB-24S",
+        arTitle: "سماعة Flow AirFit الرياضية",
+        enTitle: "Flow AirFit Sport Earbuds",
+        arSub: "خفيفة للغاية ومقاومة للتعرق IPX6 للمكالمات والجيم طوال اليوم.",
+        enSub: "Featherweight IPX6 sweatproof earbuds tuned for workouts and daily calls.",
+        price: 1490,
+        compareAt: 1890,
+        rating: 4.8,
+        reviews: 92,
+        stock: { ar: "متوفر في المخزون", en: "In Stock" },
+        badge: { ar: "IPX6 Sport", en: "IPX6 Sport" },
+        metricChip: "IPX6 · 28h · Dual Mic",
+        audioUse: "sport",
+        compat: ["iPhone & Android", "USB-C"],
+        images: ["../public/images/hero-setup.jpg", "../public/images/earbuds-pro.jpg"],
+        colors: [{ id: "obsidian", hex: "#181818", ar: "أسود", en: "Obsidian" }],
+        editions: [{ id: "standard", ar: "الإصدار القياسي", en: "Standard" }],
+        features: {
+          ar: ["ثبات مريح أثناء الجري والتمرين", "دعم الاتصال بجهازين في نفس الوقت"],
+          en: ["Locked-in ergonomic fit", "Dual-device multipoint Bluetooth 5.3"],
+        },
+        specs: [
+          { kAr: "البطارية", kEn: "Battery", v: "28 Hours" },
+          { kAr: "الحماية", kEn: "Rating", v: "IPX6" },
+        ],
+      },
+      {
+        id: "headphones-studio-one",
+        category: "earbuds",
+        sku: "OZT-HP-60S",
+        arTitle: "سماعة Studio One Over-Ear ANC",
+        enTitle: "Studio One Over-Ear ANC Headphones",
+        arSub: "صوت استوديو متوازن للمونتاج والاستماع مع وسائد ميموري فوم.",
+        enSub: "Balanced studio-grade over-ear headphones with 50h ANC battery.",
+        price: 3450,
+        compareAt: 4200,
+        rating: 4.9,
+        reviews: 63,
+        stock: { ar: "كمية محدودة (5 قطع)", en: "Low Stock (5 left)" },
+        badge: { ar: "50h Studio", en: "50h Studio" },
+        metricChip: "40mm · 50h · USB-C Audio",
+        audioUse: "calls",
+        compat: ["iOS & Android", "USB-C Lossless", "3.5mm Aux"],
+        images: ["../public/images/headphones-studio.jpg", "../public/images/earbuds-pro.jpg"],
+        colors: [{ id: "titanium", hex: "#6B7280", ar: "رمادي تيتانيوم", en: "Brushed Titanium" }],
+        editions: [{ id: "studio", ar: "نسخة الاستوديو + حافظة", en: "Studio + Hard Case" }],
+        features: {
+          ar: ["دعم تشغيل صوت Lossless عبر كابل USB-C", "مفصلات معدن مصقول قابلة للطي"],
+          en: ["USB-C lossless wired audio mode", "Brushed alloy folding hinges"],
+        },
+        specs: [
+          { kAr: "البطارية", kEn: "Battery", v: "50h ANC" },
+          { kAr: "المحرك", kEn: "Drivers", v: "40mm Neodymium" },
+        ],
+      },
+      {
+        id: "powerbank-magsafe-10k",
+        category: "addons",
+        sku: "OZT-PB-10M",
+        arTitle: "باور بانك MagSafe 10,000mAh + كابل",
+        enTitle: "MagSafe 10,000mAh Power Bank + Cable",
+        arSub: "تثبيت مغناطيسي قوي وشحن سريع 22.5W مع كابل مضفر.",
+        enSub: "Strong magnetic snap-on 22.5W PD battery with braided USB-C cable.",
+        price: 1650,
+        compareAt: 2050,
+        rating: 4.9,
+        reviews: 109,
+        stock: { ar: "متوفر في المخزون", en: "In Stock" },
+        badge: { ar: "MagSafe 22.5W", en: "MagSafe 22.5W" },
+        metricChip: "10,000mAh · PD 22.5W",
+        compat: ["MagSafe", "USB-C", "iPhone & Android"],
+        images: ["../public/images/powerbank-magsafe.jpg"],
+        colors: [{ id: "space-gray", hex: "#374151", ar: "رمادي فلكي", en: "Space Gray" }],
+        editions: [{ id: "10k", ar: "سعة 10,000mAh", en: "10,000mAh" }],
+        features: {
+          ar: ["حماية حرارية ذكية للحفاظ على صحة بطارية الآيفون", "مؤشر LED دقيق لنسبة الشحن"],
+          en: ["Smart thermal guard for battery health", "Precision LED charge indicators"],
+        },
+        specs: [
+          { kAr: "السعة", kEn: "Capacity", v: "10,000mAh" },
+          { kAr: "القدرة", kEn: "Output", v: "22.5W PD + 15W MagSafe" },
+        ],
+      },
+      {
+        id: "gan-charger-65w",
+        category: "addons",
+        sku: "OZT-CH-65G",
+        arTitle: "شاحن GaN 65W ثنائي المنافذ + كابل",
+        enTitle: "65W Dual USB-C GaN Charger + Cable",
+        arSub: "شحن لابتوب وموبايل وساعة في نفس الوقت بحجم فائق الصغر.",
+        enSub: "Compact GaN fast charger for phone, earbuds, and tablet simultaneously.",
+        price: 1180,
+        compareAt: 1450,
+        rating: 4.8,
+        reviews: 87,
+        stock: { ar: "متوفر", en: "In Stock" },
+        badge: { ar: "65W GaN", en: "65W GaN" },
+        metricChip: "65W · Dual USB-C",
+        compat: ["USB-C", "iPhone 15/16", "MacBook / iPad", "Android PPS"],
+        images: ["../public/images/hero-setup.jpg"],
+        colors: [{ id: "alloy", hex: "#6B7280", ar: "رمادي معدن", en: "Alloy Gray" }],
+        editions: [{ id: "65w", ar: "65W GaN", en: "65W GaN" }],
+        features: {
+          ar: ["توزيع ذكي للطاقة بين المنفذين", "يأتي مع كابل USB-C مضفر 100W"],
+          en: ["Dynamic dual-port power allocation", "Includes 100W braided USB-C cable"],
+        },
+        specs: [
+          { kAr: "القدرة", kEn: "Max Power", v: "65W GaN" },
+          { kAr: "المنافذ", kEn: "Ports", v: "2× USB-C PD 3.0" },
+        ],
+      },
+      {
+        id: "creator-rig-kit",
+        category: "addons",
+        sku: "OZT-CR-01",
+        arTitle: "طقم صناعة المحتوى (مايك + إضاءة + ترايبود)",
+        enTitle: "Creator Rig Kit (Mic + LED + Carbon Tripod)",
+        arSub: "استوديو تصوير متنقل لصناع الريلز والبودكاست بجودة احترافية.",
+        enSub: "Complete mobile studio kit for Reels, YouTube, and podcasts.",
+        price: 3250,
+        compareAt: 3900,
+        rating: 4.9,
+        reviews: 56,
+        stock: { ar: "متوفر", en: "In Stock" },
+        badge: { ar: "Creator Pro", en: "Creator Pro" },
+        metricChip: "48kHz Mic · Bi-Color LED",
+        compat: ["iPhone & Android", "USB-C", "Universal 1/4\""],
+        images: ["../public/images/creator-rig.jpg"],
+        colors: [{ id: "carbon", hex: "#1F1F1F", ar: "كاربون أسود", en: "Carbon Black" }],
+        editions: [{ id: "full-kit", ar: "الطقم الكامل", en: "Full 3-Piece Kit" }],
+        features: {
+          ar: ["مايك لاسلكي نقي 48kHz", "إضاءة LED ثنائية اللون مع ترايبود كاربون فايبر"],
+          en: ["48kHz wireless lavalier mic", "Bi-color LED panel + carbon fiber tripod"],
+        },
+        specs: [
+          { kAr: "الصوت", kEn: "Sample Rate", v: "48kHz / 24-bit" },
+          { kAr: "الإضاءة", kEn: "CRI", v: "CRI 96+ 2700-6500K" },
+        ],
+      },
+    ];
+
+    /* 10 Categories for Glass Categories Menu (Section 06) */
+    const GLASS_CATEGORIES = [
+      { id: "airpods", icon: "earbuds", group: "core", target: "08", ar: "إيربودز وسماعات الأذن", en: "AirPods & Earbuds", count: 14 },
+      { id: "watches", icon: "watch", group: "core", target: "07", ar: "الساعات الذكية", en: "Smart Watches", count: 9 },
+      { id: "headphones", icon: "headphones", group: "core", target: "08", ar: "سماعات الرأس", en: "Headphones", count: 7 },
+      { id: "chargers", icon: "charger", group: "core", target: "01", pid: "gan-charger-65w", ar: "الشواحن والكابلات", en: "Chargers & Cables", count: 18 },
+      { id: "cases", icon: "caseIcon", group: "core", target: "07", ar: "جرابات الموبايل", en: "Mobile Cases", count: 22 },
+      { id: "powerbanks", icon: "battery", group: "core", target: "01", pid: "powerbank-magsafe-10k", ar: "باور بانك", en: "Power Banks", count: 8 },
+      { id: "creator", icon: "tripod", group: "creator", target: "01", pid: "creator-rig-kit", ar: "معدات صُنّاع المحتوى", en: "Creator Equipment", count: 16 },
+      { id: "mics", icon: "mic", group: "creator", target: "01", pid: "creator-rig-kit", ar: "الميكروفونات", en: "Microphones", count: 6 },
+      { id: "lighting", icon: "light", group: "creator", target: "01", pid: "creator-rig-kit", ar: "الإضاءة الاحترافية", en: "Lighting", count: 5 },
+      { id: "tripods", icon: "tripod", group: "creator", target: "01", pid: "creator-rig-kit", ar: "الحوامل والترايبود", en: "Tripods & Stands", count: 5 },
+    ];
+
+    /* ==========================================================================
+       BILINGUAL UI DICTIONARY (AR RTL Primary / EN LTR Secondary)
+       ========================================================================== */
+    const T = {
+      ar: {
+        studioTitle: "One Zero Three",
+        studioSub: "استكشاف تجربة المتجر الكاملة",
+        screensHeading: "الشاشات والتدفقات (10)",
+        metaDirTitle: "الاتجاه البصري المعتمد",
+        metaDirDesc: "Kinetic Modular — توافق الأجهزة وإبراز المنتج، مع التزام المرحلة الأولى (Catalog & Order Request).",
+        menuBtn: "الأقسام",
+        navWatches: "الساعات الذكية",
+        navAudio: "الإيربودز والصوت",
+        navAllCats: "كل الفئات",
+        navAccount: "الحساب",
+        currency: "ج.م",
+        addToCart: "أضف إلى السلة",
+        addedToast: "تمت الإضافة إلى السلة",
+        buyNow: "اشترِ الآن",
+        compatLabel: "توافق الأجهزة الموثق",
+        colorLabel: "اختر اللون",
+        editionLabel: "الإصدار / المقاس",
+        featuresTitle: "أبرز المميزات",
+        specsTitle: "المواصفات الفنية",
+        setupTitle: "أكمل نفس الـ Setup",
+        setupSub: "إكسسوارات متوافقة يمكنك إضافتها مع هذا المنتج",
+        addSetup: "+ أضف للـ Setup",
+        cartTitle: "سلة التسوق",
+        cartFilledMode: "سلة بها منتجات",
+        cartEmptyMode: "سلة فارغة",
+        orderSummary: "ملخص الطلب",
+        subtotal: "إجمالي المنتجات",
+        shipping: "الشحن المقدر",
+        freeShipping: "مجاني",
+        freeShipHint: "شحن مجاني للطلبات فوق 3,000 ج.م",
+        total: "الإجمالي النهائي",
+        proceedCheckout: "المتابعة لإتمام الطلب",
+        emptyCartTitle: "سلتك فارغة حالياً",
+        emptyCartDesc: "ابدأ باستكشاف الساعات الذكية أو الإيربودز ومعدات صناعة المحتوى لإضافتها لطلبك.",
+        browseWatches: "تصفح الساعات الذكية",
+        browseAudio: "تصفح الإيربودز",
+        remove: "حذف",
+        checkoutTitle: "إتمام الطلب",
+        checkoutSub: "أدخل بيانات التوصيل — لن نطلب منك بطاقة بنكية في المرحلة الأولى",
+        fillDemo: "تعبئة بيانات تجريبية",
+        previewStates: "معاينة حالات الحقول",
+        fullName: "الاسم بالكامل",
+        phone: "رقم الهاتف",
+        altPhone: "رقم هاتف إضافي (اختياري)",
+        governorate: "المحافظة",
+        city: "المدينة أو المنطقة",
+        address: "العنوان بالتفصيل",
+        landmark: "علامة مميزة للعنوان (اختياري)",
+        notes: "ملاحظات إضافية للطلب (اختياري)",
+        paymentTitle: "طريقة الدفع (المرحلة الأولى)",
+        paymentDesc: "طلب طلبات مباشر — الدفع عند الاستلام (COD) بعد تأكيد الطلب، بدون بوابة دفع إلكتروني مباشرة.",
+        submitOrder: "تأكيد وإرسال الطلب",
+        confSuccessBtn: "حالة النجاح",
+        confLoadBtn: "حالة التحميل",
+        confErrBtn: "حالة الخطأ",
+        confTitle: "تم استلام طلبك بنجاح",
+        confSub: "شكراً لتسوقك من One Zero Three. سيتواصل معك فريقنا لتأكيد موعد التوصيل.",
+        orderNo: "رقم الطلب التجريبي",
+        deliveryTo: "بيانات التوصيل",
+        backHome: "العودة للرئيسية",
+        continueShop: "متابعة التسوق",
+        retryBtn: "إعادة المحاولة",
+        bnavHome: "الرئيسية",
+        bnavCats: "الفئات",
+        bnavWa: "واتساب",
+        bnavCart: "السلة",
+        bnavAccount: "الحساب",
+        catClose: "إغلاق",
+        coreCats: "إكسسوارات الموبايل والصوت",
+        creatorCats: "منظومة صُنّاع المحتوى",
+        sortPopular: "الأكثر مبيعاً",
+        sortPriceAsc: "السعر: من الأقل للأعلى",
+        sortPriceDesc: "السعر: من الأعلى للأقل",
+        sortNew: "الأحدث",
+        filtersBtn: "الفلاتر",
+        simulateEmpty: "عرض حالة عدم وجود منتجات",
+        resetFilters: "إعادة ضبط الفلاتر",
+        emptyCatTitle: "لا توجد منتجات مطابقة لاختيارك",
+        emptyCatDesc: "جرّب إزالة بعض الفلاتر أو العودة لعرض جميع منتجات الفئة.",
+        guestPhaseNotice: "المرحلة الأولى تدعم الطلب كزائر مباشرة بدون إنشاء حساب. تسجيل الدخول والمفضلة وسجل الطلبات ضمن خطة المرحلة الثانية.",
+        phase2Badge: "معاينة · المرحلة ٢",
+        signInPreview: "تسجيل الدخول (قريباً)",
+        createAccPreview: "إنشاء حساب (قريباً)",
+        switchToLoggedIn: "معاينة حساب المستخدم المسجل (10)",
+        switchToGuest: "تسجيل الخروج (العودة للزائر 09)",
+        supportWa: "تواصل عبر واتساب الرسمي",
+        languageSetting: "لغة الواجهة (AR / EN)",
+      },
+      en: {
+        studioTitle: "One Zero Three",
+        studioSub: "Storefront UX Exploration",
+        screensHeading: "Screens & Flows (10)",
+        metaDirTitle: "Locked Visual Direction",
+        metaDirDesc: "Kinetic Modular — device compatibility bento, aligned with Phase 1 Catalog & Order Request.",
+        menuBtn: "Screens",
+        navWatches: "Smart Watches",
+        navAudio: "AirPods & Audio",
+        navAllCats: "All Categories",
+        navAccount: "Account",
+        currency: "EGP",
+        addToCart: "Add to Cart",
+        addedToast: "Added to cart",
+        buyNow: "Buy Now",
+        compatLabel: "Verified Device Compatibility",
+        colorLabel: "Select Finish",
+        editionLabel: "Edition / Size",
+        featuresTitle: "Key Highlights",
+        specsTitle: "Technical Specifications",
+        setupTitle: "Add to Your Setup",
+        setupSub: "Verified companion gear that pairs with this item",
+        addSetup: "+ Add to Setup",
+        cartTitle: "Shopping Cart",
+        cartFilledMode: "Filled Cart",
+        cartEmptyMode: "Empty Cart",
+        orderSummary: "Order Summary",
+        subtotal: "Items Subtotal",
+        shipping: "Estimated Shipping",
+        freeShipping: "Free",
+        freeShipHint: "Free shipping on orders above 3,000 EGP",
+        total: "Order Total",
+        proceedCheckout: "Proceed to Checkout",
+        emptyCartTitle: "Your cart is currently empty",
+        emptyCartDesc: "Explore Smart Watches or AirPods & Earbuds to build your everyday setup.",
+        browseWatches: "Browse Smart Watches",
+        browseAudio: "Browse AirPods & Audio",
+        remove: "Remove",
+        checkoutTitle: "Guest Checkout",
+        checkoutSub: "Enter delivery details — no online card payment required in Phase 1",
+        fillDemo: "Fill Demo Data",
+        previewStates: "Preview Field States",
+        fullName: "Full Name",
+        phone: "Phone Number",
+        altPhone: "Secondary Phone (Optional)",
+        governorate: "Governorate",
+        city: "City / District",
+        address: "Detailed Street Address",
+        landmark: "Address Landmark (Optional)",
+        notes: "Additional Order Notes (Optional)",
+        paymentTitle: "Payment Method (Phase 1 Scope)",
+        paymentDesc: "Direct Order Request — Cash on Delivery (COD) confirmed by our team. No live payment gateway yet.",
+        submitOrder: "Confirm Order Request",
+        confSuccessBtn: "Success State",
+        confLoadBtn: "Loading Skeleton",
+        confErrBtn: "Error State",
+        confTitle: "Order Request Received",
+        confSub: "Thank you for choosing One Zero Three. Our team will contact you to confirm delivery timing.",
+        orderNo: "Sample Order Reference",
+        deliveryTo: "Delivery Details",
+        backHome: "Back to Home",
+        continueShop: "Continue Shopping",
+        retryBtn: "Try Again",
+        bnavHome: "Home",
+        bnavCats: "Categories",
+        bnavWa: "WhatsApp",
+        bnavCart: "Cart",
+        bnavAccount: "Account",
+        catClose: "Close",
+        coreCats: "Core Mobile & Audio",
+        creatorCats: "Creator Studio Ecosystem",
+        sortPopular: "Best Selling",
+        sortPriceAsc: "Price: Low to High",
+        sortPriceDesc: "Price: High to Low",
+        sortNew: "Newest",
+        filtersBtn: "Filters",
+        simulateEmpty: "Preview Empty State",
+        resetFilters: "Reset Filters",
+        emptyCatTitle: "No matching products found",
+        emptyCatDesc: "Try clearing active filters to view all items in this category.",
+        guestPhaseNotice: "Phase 1 supports instant guest order requests without an account. Sign-in, order history, and wishlists arrive in Phase 2.",
+        phase2Badge: "Phase 2 Preview",
+        signInPreview: "Sign In (Coming Soon)",
+        createAccPreview: "Create Account (Soon)",
+        switchToLoggedIn: "Preview Logged-in User (10)",
+        switchToGuest: "Sign Out (Return to Guest 09)",
+        supportWa: "Official WhatsApp Support",
+        languageSetting: "Interface Language (AR / EN)",
+      },
+    };
+
+    /* ==========================================================================
+       CENTRAL INTERACTIVE APPLICATION STATE
+       ========================================================================== */
+    const state = {
+      lang: "ar",
+      viewport: "desktop", // 'desktop' | 'mobile'
+      section: "01",
+      pdpProductId: "watch-titanium-ultra",
+      pdpImgIdx: 0,
+      pdpColorIdx: 0,
+      pdpEditionIdx: 0,
+      cartForceEmpty: false,
+      cart: [
+        { productId: "watch-titanium-ultra", colorIdx: 0, editionIdx: 0, qty: 1 },
+        { productId: "earbuds-anc-pro", colorIdx: 0, editionIdx: 0, qty: 1 },
+      ],
+      checkout: {
+        fullName: "",
+        phone: "",
+        altPhone: "",
+        governorate: "",
+        city: "",
+        address: "",
+        landmark: "",
+        notes: "",
+        touched: {},
+        showStateShowcase: false,
+      },
+      confMode: "success", // 'success' | 'loading' | 'error'
+      lastOrder: null,
+      bnavActive: "home",
+      glassCatsOpen: false,
+      watchesFilter: "all",
+      watchesSort: "popular",
+      watchesEmpty: false,
+      watchesMobileFiltersOpen: false,
+      audioFilter: "all",
+      audioSort: "popular",
+      audioEmpty: false,
+      audioMobileFiltersOpen: false,
+      accountTab: "orders", // 'orders' | 'addresses' | 'wishlist' | 'settings'
+    };
+
+    function t(key) {
+      return T[state.lang][key] || key;
+    }
+
+    function fmtPrice(num) {
+      const formatted = Number(num).toLocaleString("en-US");
+      return state.lang === "ar"
+        ? `<span class="ltr-isolate">${formatted}</span> ${t("currency")}`
+        : `${t("currency")} <span class="ltr-isolate">${formatted}</span>`;
+    }
+
+    function getCartCount() {
+      if (state.cartForceEmpty) return 0;
+      return state.cart.reduce((sum, item) => sum + item.qty, 0);
+    }
+
+    function getCartTotals() {
+      const items = state.cartForceEmpty ? [] : state.cart;
+      let subtotal = 0;
+      let savings = 0;
+      items.forEach((entry) => {
+        const p = PRODUCTS.find((x) => x.id === entry.productId);
+        if (!p) return;
+        subtotal += p.price * entry.qty;
+        if (p.compareAt && p.compareAt > p.price) {
+          savings += (p.compareAt - p.price) * entry.qty;
+        }
+      });
+      const shipping = subtotal === 0 ? 0 : subtotal >= 3000 ? 0 : 75;
+      return { subtotal, savings, shipping, total: subtotal + shipping };
+    }
+
+    function showToast(msg) {
+      let toast = document.getElementById("oztToast");
+      if (!toast) {
+        toast = document.createElement("div");
+        toast.id = "oztToast";
+        toast.style.cssText =
+          "position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(12px);z-index:999;background:#121417;color:#fff;padding:10px 18px;border-radius:9999px;font-size:13px;font-weight:600;box-shadow:0 12px 32px rgba(0,0,0,0.28);opacity:0;transition:all 260ms cubic-bezier(0.22,1,0.36,1);pointer-events:none;";
+        document.body.appendChild(toast);
+      }
+      toast.textContent = msg;
+      requestAnimationFrame(() => {
+        toast.style.opacity = "1";
+        toast.style.transform = "translateX(-50%) translateY(0)";
+      });
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateX(-50%) translateY(12px)";
+      }, 2200);
+    }
+
+    /* ==========================================================================
+       NAVIGATION & ACTIONS
+       ========================================================================== */
+    function navigateTo(sectionId, opts = {}) {
+      state.section = sectionId;
+      state.glassCatsOpen = false;
+      if (opts.productId) {
+        state.pdpProductId = opts.productId;
+        state.pdpImgIdx = 0;
+        state.pdpColorIdx = 0;
+        state.pdpEditionIdx = 0;
+      }
+      if (sectionId === "01" || sectionId === "05") state.bnavActive = "home";
+      if (sectionId === "06" || sectionId === "07" || sectionId === "08") state.bnavActive = "categories";
+      if (sectionId === "02" || sectionId === "03" || sectionId === "04") state.bnavActive = "cart";
+      if (sectionId === "09" || sectionId === "10") state.bnavActive = "account";
+
+      document.getElementById("studioSidebar").classList.remove("open");
+      renderAll();
+      document.getElementById("storeShell").scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openProduct(productId) {
+      navigateTo("01", { productId });
+    }
+
+    function addToCart(productId, colorIdx = 0, editionIdx = 0) {
+      state.cartForceEmpty = false;
+      const existing = state.cart.find(
+        (c) => c.productId === productId && c.colorIdx === colorIdx && c.editionIdx === editionIdx
+      );
+      if (existing) existing.qty += 1;
+      else state.cart.push({ productId, colorIdx, editionIdx, qty: 1 });
+      const p = PRODUCTS.find((x) => x.id === productId);
+      renderChrome();
+      if (state.section === "02" || state.section === "03") renderSection();
+      showToast(`${t("addedToast")}: ${state.lang === "ar" ? p.arTitle : p.enTitle}`);
+    }
+
+    function updateQty(idx, delta) {
+      const item = state.cart[idx];
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) state.cart.splice(idx, 1);
+      renderChrome();
+      renderSection();
+    }
+
+    function removeCartItem(idx) {
+      state.cart.splice(idx, 1);
+      renderChrome();
+      renderSection();
+    }
+
+    function toggleGlassCategories(force) {
+      state.glassCatsOpen = typeof force === "boolean" ? force : !state.glassCatsOpen;
+      if (state.glassCatsOpen) state.bnavActive = "categories";
+      renderGlassCategoriesOverlay();
+      renderBottomNav();
+    }
+
+    function setLang(lang) {
+      state.lang = lang;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      renderAll();
+    }
+
+    function toggleLang() {
+      setLang(state.lang === "ar" ? "en" : "ar");
+    }
+
+    function setViewport(vp) {
+      state.viewport = vp;
+      renderChrome();
+    }
+
+    /* ==========================================================================
+       01 — PRODUCT DETAILS RENDERER
+       ========================================================================== */
+    function renderPDP() {
+      const p = PRODUCTS.find((x) => x.id === state.pdpProductId) || PRODUCTS[0];
+      const title = state.lang === "ar" ? p.arTitle : p.enTitle;
+      const sub = state.lang === "ar" ? p.arSub : p.enSub;
+      const discountPct = p.compareAt ? Math.round(((p.compareAt - p.price) / p.compareAt) * 100) : 0;
+      const mainImg = p.images[state.pdpImgIdx] || p.images[0];
+      const addons = PRODUCTS.filter((x) => x.id !== p.id && x.category === "addons").slice(0, 3);
+      const prevIcon = state.lang === "ar" ? ICONS.chevRight : ICONS.chevLeft;
+      const nextIcon = state.lang === "ar" ? ICONS.chevLeft : ICONS.chevRight;
+
+      return `
+        <div class="view-intro">
+          <div>
+            <div class="view-kicker mono">${p.sku} · One Zero Three</div>
+            <h1 class="view-title">${title}</h1>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${["watch-titanium-ultra", "earbuds-anc-pro", "creator-rig-kit"].map((pid) => {
+              const item = PRODUCTS.find((x) => x.id === pid);
+              const active = item.id === p.id;
+              return `<button type="button" class="filter-pill ${active ? "active" : ""}" onclick="openProduct('${pid}')">${state.lang === "ar" ? item.arTitle.split(" ").slice(0, 3).join(" ") : item.enTitle.split(" ").slice(0, 3).join(" ")}</button>`;
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="pdp-grid">
+          <!-- Multi-angle Product Gallery -->
+          <div class="card pdp-gallery-card">
+            <div class="pdp-main-stage">
+              <img src="${mainImg}" alt="${title}" />
+              ${discountPct > 0 ? `<span class="badge-discount" style="position:absolute;top:12px;inset-inline-start:12px;background:rgba(255,255,255,0.92);backdrop-filter:blur(8px);border:1px solid var(--surface-card-border);">-${discountPct}%</span>` : ""}
+              ${p.images.length > 1 ? `
+                <button type="button" class="pdp-gallery-arrow prev" aria-label="Previous image" onclick="stepPdpImg(-1)">${prevIcon}</button>
+                <button type="button" class="pdp-gallery-arrow next" aria-label="Next image" onclick="stepPdpImg(1)">${nextIcon}</button>
+              ` : ""}
+            </div>
+            <div class="pdp-thumbs">
+              ${p.images.map((img, i) => `
+                <button type="button" class="pdp-thumb ${i === state.pdpImgIdx ? "active" : ""}" onclick="state.pdpImgIdx=${i};renderSection();">
+                  <img src="${img}" alt="${title} ${i + 1}" />
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <!-- Purchase, Variants, Compatibility & Specs -->
+          <div class="pdp-info-panel">
+            <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:14px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                <span class="badge-teal">${ICONS.shield} <span>${p.stock[state.lang]}</span></span>
+                <span style="display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;">
+                  ${ICONS.star}
+                  <span class="mono">${p.rating}</span>
+                  <span style="color:var(--ink-muted);font-weight:400;">(${p.reviews} ${state.lang === "ar" ? "تقييم" : "reviews"})</span>
+                </span>
+              </div>
+
+              <p style="margin:0;color:var(--ink-secondary);font-size:14px;">${sub}</p>
+
+              <div class="price-row">
+                <span class="price-now">${fmtPrice(p.price)}</span>
+                ${p.compareAt ? `<span class="price-old">${fmtPrice(p.compareAt)}</span>` : ""}
+                ${discountPct > 0 ? `<span class="badge-discount">${state.lang === "ar" ? `وفّر ${discountPct}%` : `Save ${discountPct}%`}</span>` : ""}
+              </div>
+
+              <!-- Color Selector -->
+              <div>
+                <div class="pdp-option-label">
+                  <span>${t("colorLabel")}</span>
+                  <span style="color:var(--accent);font-size:12px;">${p.colors[state.pdpColorIdx]?.[state.lang] || ""}</span>
+                </div>
+                <div class="swatch-row">
+                  ${p.colors.map((c, idx) => `
+                    <button type="button" class="swatch-btn ${idx === state.pdpColorIdx ? "active" : ""}" onclick="state.pdpColorIdx=${idx};renderSection();">
+                      <span class="swatch-dot" style="background:${c.hex};"></span>
+                      <span>${c[state.lang]}</span>
+                    </button>
+                  `).join("")}
+                </div>
+              </div>
+
+              <!-- Edition / Size Selector -->
+              <div>
+                <div class="pdp-option-label"><span>${t("editionLabel")}</span></div>
+                <div class="swatch-row">
+                  ${p.editions.map((ed, idx) => `
+                    <button type="button" class="swatch-btn ${idx === state.pdpEditionIdx ? "active" : ""}" onclick="state.pdpEditionIdx=${idx};renderSection();">
+                      <span>${ed[state.lang]}</span>
+                    </button>
+                  `).join("")}
+                </div>
+              </div>
+
+              <!-- Compatibility Bento Chips -->
+              <div>
+                <div class="pdp-option-label"><span>${t("compatLabel")}</span></div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                  ${p.compat.map((tag) => `<span class="compat-chip">${ICONS.check} <span class="ltr-isolate">${tag}</span></span>`).join("")}
+                </div>
+              </div>
+
+              <!-- Primary Purchase CTAs -->
+              <div class="pdp-cta-row">
+                <button type="button" class="btn-primary" onclick="addToCart('${p.id}', ${state.pdpColorIdx}, ${state.pdpEditionIdx})">
+                  ${ICONS.cart}
+                  <span>${t("addToCart")}</span>
+                </button>
+                <button type="button" class="btn-dark" onclick="addToCart('${p.id}', ${state.pdpColorIdx}, ${state.pdpEditionIdx});navigateTo('03');">
+                  <span>${t("buyNow")}</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Features & Technical Specs -->
+            <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:14px;">
+              <div>
+                <h2 style="margin:0 0 8px;font-size:16px;font-weight:700;">${t("featuresTitle")}</h2>
+                <ul style="margin:0;padding-inline-start:18px;color:var(--ink-secondary);font-size:14px;display:flex;flex-direction:column;gap:6px;">
+                  ${p.features[state.lang].map((f) => `<li>${f}</li>`).join("")}
+                </ul>
+              </div>
+              <div>
+                <h2 style="margin:0 0 10px;font-size:16px;font-weight:700;">${t("specsTitle")}</h2>
+                <div class="spec-grid">
+                  ${p.specs.map((s) => `
+                    <div class="spec-cell">
+                      <span class="spec-k">${state.lang === "ar" ? s.kAr : s.kEn}</span>
+                      <span class="spec-v">${s.v}</span>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Complete Your Setup Cross-Sell Bento -->
+        <section style="margin-top:24px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+            <div>
+              <h2 style="margin:0;font-size:18px;font-weight:700;">${t("setupTitle")}</h2>
+              <p style="margin:2px 0 0;font-size:13px;color:var(--ink-secondary);">${t("setupSub")}</p>
+            </div>
+          </div>
+          <div class="setup-addon-grid">
+            ${addons.map((a) => `
+              <div class="card" style="padding:12px;display:flex;gap:12px;align-items:center;">
+                <img src="${a.images[0]}" alt="${state.lang === "ar" ? a.arTitle : a.enTitle}" style="width:68px;height:68px;border-radius:10px;object-fit:cover;border:1px solid var(--surface-card-border);flex-shrink:0;cursor:pointer;" onclick="openProduct('${a.id}')" />
+                <div style="min-width:0;flex:1;">
+                  <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;" onclick="openProduct('${a.id}')">${state.lang === "ar" ? a.arTitle : a.enTitle}</div>
+                  <div style="font-size:13px;font-weight:700;color:var(--accent);margin:3px 0 6px;">${fmtPrice(a.price)}</div>
+                  <button type="button" class="btn-secondary" style="min-height:34px;padding:0 12px;font-size:12px;border-radius:8px;" onclick="addToCart('${a.id}',0,0)">${t("addSetup")}</button>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </section>
+      `;
+    }
+
+    function stepPdpImg(dir) {
+      const p = PRODUCTS.find((x) => x.id === state.pdpProductId) || PRODUCTS[0];
+      state.pdpImgIdx = (state.pdpImgIdx + dir + p.images.length) % p.images.length;
+      renderSection();
+    }
+
+    /* ==========================================================================
+       02 — CART PAGE RENDERER (Filled & Empty States)
+       ========================================================================== */
+    function renderCart() {
+      const totals = getCartTotals();
+      const isEmpty = state.cartForceEmpty || state.cart.length === 0;
+
+      const headerToggle = `
+        <div class="view-intro">
+          <div>
+            <div class="view-kicker">One Zero Three · ${state.lang === "ar" ? "المرحلة الأولى" : "Phase 1 Cart"}</div>
+            <h1 class="view-title">${t("cartTitle")} (${getCartCount()})</h1>
+          </div>
+          <div class="seg-group">
+            <button type="button" class="seg-btn ${!isEmpty ? "active" : ""}" onclick="state.cartForceEmpty=false;if(state.cart.length===0)state.cart=[{productId:'watch-titanium-ultra',colorIdx:0,editionIdx:0,qty:1}];renderAll();">${t("cartFilledMode")}</button>
+            <button type="button" class="seg-btn ${isEmpty ? "active" : ""}" onclick="state.cartForceEmpty=true;renderAll();">${t("cartEmptyMode")}</button>
+          </div>
+        </div>
+      `;
+
+      if (isEmpty) {
+        return `
+          ${headerToggle}
+          <div class="card" style="padding:48px 24px;text-align:center;max-width:560px;margin:16px auto;">
+            <div style="width:64px;height:64px;border-radius:9999px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;margin:0 auto 16px;">
+              ${ICONS.cart}
+            </div>
+            <h2 style="margin:0 0 8px;font-size:20px;font-weight:700;">${t("emptyCartTitle")}</h2>
+            <p style="margin:0 auto 22px;max-width:400px;font-size:14px;color:var(--ink-secondary);">${t("emptyCartDesc")}</p>
+            <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn-primary" onclick="navigateTo('07')">${t("browseWatches")}</button>
+              <button type="button" class="btn-secondary" onclick="navigateTo('08')">${t("browseAudio")}</button>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        ${headerToggle}
+        <div class="cart-grid">
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            ${state.cart.map((entry, idx) => {
+              const p = PRODUCTS.find((x) => x.id === entry.productId) || PRODUCTS[0];
+              const color = p.colors[entry.colorIdx]?.[state.lang] || p.colors[0][state.lang];
+              const edition = p.editions[entry.editionIdx]?.[state.lang] || p.editions[0][state.lang];
+              const lineTotal = p.price * entry.qty;
+              return `
+                <div class="card cart-item-card">
+                  <div class="cart-thumb" style="cursor:pointer;" onclick="openProduct('${p.id}')">
+                    <img src="${p.images[0]}" alt="${state.lang === "ar" ? p.arTitle : p.enTitle}" />
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:8px;min-width:0;">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+                      <div style="min-width:0;">
+                        <div style="font-size:15px;font-weight:700;cursor:pointer;" onclick="openProduct('${p.id}')">${state.lang === "ar" ? p.arTitle : p.enTitle}</div>
+                        <div style="font-size:12px;color:var(--ink-secondary);margin-top:2px;">${color} · ${edition}</div>
+                      </div>
+                      <button type="button" class="icon-pill-btn" style="min-height:36px;min-width:36px;color:var(--semantic-error);" aria-label="${t("remove")}" onclick="removeCartItem(${idx})">
+                        ${ICONS.trash}
+                      </button>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                      <div class="qty-stepper">
+                        <button type="button" class="qty-btn" aria-label="Decrease" onclick="updateQty(${idx},-1)">−</button>
+                        <span class="qty-val">${entry.qty}</span>
+                        <button type="button" class="qty-btn" aria-label="Increase" onclick="updateQty(${idx},1)">+</button>
+                      </div>
+                      <div style="text-align:end;">
+                        <div style="font-size:16px;font-weight:700;">${fmtPrice(lineTotal)}</div>
+                        ${entry.qty > 1 ? `<div style="font-size:11px;color:var(--ink-muted);">${fmtPrice(p.price)} × ${entry.qty}</div>` : ""}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <aside class="card" style="padding:18px;">
+            <h2 style="margin:0 0 12px;font-size:17px;font-weight:700;">${t("orderSummary")}</h2>
+            <div class="summary-row">
+              <span>${t("subtotal")}</span>
+              <strong>${fmtPrice(totals.subtotal)}</strong>
+            </div>
+            <div class="summary-row">
+              <span>${t("shipping")}</span>
+              <strong style="color:${totals.shipping === 0 ? "var(--semantic-success)" : "inherit"};">${totals.shipping === 0 ? t("freeShipping") : fmtPrice(totals.shipping)}</strong>
+            </div>
+            <div style="margin:8px 0 4px;padding:8px 10px;border-radius:10px;background:var(--surface-canvas);font-size:12px;color:var(--ink-secondary);">
+              ${t("freeShipHint")}
+            </div>
+            <div class="summary-row total">
+              <span>${t("total")}</span>
+              <span style="color:var(--accent);">${fmtPrice(totals.total)}</span>
+            </div>
+            <button type="button" class="btn-primary" style="width:100%;margin-top:14px;" onclick="navigateTo('03')">
+              <span>${t("proceedCheckout")}</span>
+            </button>
+          </aside>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       03 — CHECKOUT PAGE RENDERER (All 8 Fields + 4 Validation States)
+       ========================================================================== */
+    function validateField(name, val) {
+      const v = (val || "").trim();
+      if (name === "fullName") {
+        if (!v) return { ok: false, msg: state.lang === "ar" ? "الاسم بالكامل مطلوب." : "Full name is required." };
+        if (v.length < 4) return { ok: false, msg: state.lang === "ar" ? "يرجى كتابة الاسم ثنائياً على الأقل." : "Please enter at least 4 characters." };
+        return { ok: true, msg: state.lang === "ar" ? "الاسم صحيح" : "Looks good" };
+      }
+      if (name === "phone") {
+        const clean = v.replace(/\s+/g, "");
+        if (!clean) return { ok: false, msg: state.lang === "ar" ? "رقم الهاتف مطلوب للتواصل." : "Phone number is required." };
+        if (!/^01[0125][0-9]{8}$/.test(clean)) return { ok: false, msg: state.lang === "ar" ? "أدخل رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01)." : "Enter a valid 11-digit Egyptian number (01xxxxxxxxx)." };
+        return { ok: true, msg: state.lang === "ar" ? "رقم هاتف صحيح" : "Valid mobile number" };
+      }
+      if (name === "governorate") {
+        if (!v) return { ok: false, msg: state.lang === "ar" ? "اختر المحافظة." : "Select a governorate." };
+        return { ok: true, msg: "" };
+      }
+      if (name === "city") {
+        if (!v) return { ok: false, msg: state.lang === "ar" ? "أدخل المدينة أو المنطقة." : "City or district is required." };
+        return { ok: true, msg: "" };
+      }
+      if (name === "address") {
+        if (!v || v.length < 8) return { ok: false, msg: state.lang === "ar" ? "أدخل اسم الشارع ورقم العمارة بالتفصيل." : "Enter street name & building details." };
+        return { ok: true, msg: state.lang === "ar" ? "عنوان واضح" : "Clear address" };
+      }
+      return { ok: true, msg: "" };
+    }
+
+    function getFieldStateClass(name) {
+      if (!state.checkout.touched[name]) return "state-normal";
+      const res = validateField(name, state.checkout[name]);
+      return res.ok ? "state-valid" : "state-error";
+    }
+
+    function fillCheckoutDemo() {
+      state.checkout.fullName = state.lang === "ar" ? "أحمد محمود عبد الرحمن" : "Ahmed Mahmoud";
+      state.checkout.phone = "01012345678";
+      state.checkout.altPhone = "01198765432";
+      state.checkout.governorate = "cairo";
+      state.checkout.city = state.lang === "ar" ? "المعادي — دجلة" : "Maadi, Degla";
+      state.checkout.address = state.lang === "ar" ? "شارع 206 عمارة 14 الدور الثالث شقة 6" : "206 St, Building 14, Floor 3, Apt 6";
+      state.checkout.landmark = state.lang === "ar" ? "بجوار محطة مترو المعادي" : "Near Maadi Metro Station";
+      state.checkout.notes = state.lang === "ar" ? "الاتصال قبل الوصول بـ 30 دقيقة" : "Call 30 minutes before arrival";
+      ["fullName", "phone", "governorate", "city", "address"].forEach((k) => (state.checkout.touched[k] = true));
+      renderSection();
+    }
+
+    function submitCheckoutForm(e) {
+      e.preventDefault();
+      const req = ["fullName", "phone", "governorate", "city", "address"];
+      let allValid = true;
+      req.forEach((k) => {
+        state.checkout.touched[k] = true;
+        if (!validateField(k, state.checkout[k]).ok) allValid = false;
+      });
+      if (!allValid) {
+        renderSection();
+        showToast(state.lang === "ar" ? "يرجى مراجعة الحقول المميزة بالأحمر" : "Please fix highlighted fields");
+        return;
+      }
+      const totals = getCartTotals();
+      state.lastOrder = {
+        orderNumber: "OZT-261130-408",
+        customer: { ...state.checkout },
+        items: state.cart.map((x) => ({ ...x })),
+        totals,
+      };
+      state.confMode = "loading";
+      navigateTo("04");
+      setTimeout(() => {
+        if (state.section === "04" && state.confMode === "loading") {
+          state.confMode = "success";
+          renderSection();
+        }
+      }, 950);
+    }
+
+    function renderCheckout() {
+      const totals = getCartTotals();
+      const activeItems = state.cartForceEmpty || state.cart.length === 0
+        ? [{ productId: "watch-titanium-ultra", colorIdx: 0, editionIdx: 0, qty: 1 }]
+        : state.cart;
+
+      const govs = [
+        { v: "", ar: "اختر المحافظة...", en: "Select Governorate..." },
+        { v: "cairo", ar: "القاهرة", en: "Cairo" },
+        { v: "giza", ar: "الجيزة", en: "Giza" },
+        { v: "alex", ar: "الإسكندرية", en: "Alexandria" },
+        { v: "dakahlia", ar: "الدقهلية", en: "Dakahlia" },
+        { v: "sharqia", ar: "الشرقية", en: "Sharqia" },
+      ];
+
+      const renderMsg = (name, defaultHint) => {
+        if (!state.checkout.touched[name]) return defaultHint || "";
+        const res = validateField(name, state.checkout[name]);
+        return res.msg ? `${res.ok ? ICONS.check : ""} <span>${res.msg}</span>` : "";
+      };
+
+      return `
+        <div class="view-intro">
+          <div>
+            <div class="view-kicker">One Zero Three · ${state.lang === "ar" ? "طلب مباشر بدون تعقيد" : "Streamlined Order Request"}</div>
+            <h1 class="view-title">${t("checkoutTitle")}</h1>
+            <p style="margin:4px 0 0;font-size:13px;color:var(--ink-secondary);">${t("checkoutSub")}</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-secondary" style="min-height:38px;padding:0 12px;font-size:12px;" onclick="fillCheckoutDemo()">${t("fillDemo")}</button>
+            <button type="button" class="filter-pill ${state.checkout.showStateShowcase ? "active" : ""}" onclick="state.checkout.showStateShowcase=!state.checkout.showStateShowcase;renderSection();">${t("previewStates")}</button>
+          </div>
+        </div>
+
+        ${state.checkout.showStateShowcase ? `
+          <div class="card" style="padding:16px;margin-bottom:18px;">
+            <div style="font-size:13px;font-weight:700;margin-bottom:10px;">${state.lang === "ar" ? "حالات الحقول البصرية الـ 4 (Normal · Active · Error · Valid)" : "4 Visual Input States (Normal · Active · Error · Valid)"}</div>
+            <div class="form-grid-2">
+              <div class="field-wrap state-normal">
+                <span class="field-label">1. ${state.lang === "ar" ? "الحالة الطبيعية Normal" : "Normal State"}</span>
+                <input class="field-control" value="" placeholder="${state.lang === "ar" ? "مثال: اسم العميل" : "Example placeholder"}" readonly />
+                <span class="field-msg">${state.lang === "ar" ? "حدود واضحة متباينة ≥ 3.8:1" : "Clear border contrast ≥ 3.8:1"}</span>
+              </div>
+              <div class="field-wrap state-active">
+                <span class="field-label">2. ${state.lang === "ar" ? "الحالة النشطة Active / Focus" : "Active / Focus State"}</span>
+                <input class="field-control" value="${state.lang === "ar" ? "أحمد محمد" : "Ahmed Mohamed"}" readonly />
+                <span class="field-msg">${state.lang === "ar" ? "حلقة تركيز بلون Deep Mineral Teal" : "Deep Mineral Teal focus ring"}</span>
+              </div>
+              <div class="field-wrap state-error">
+                <span class="field-label">3. ${state.lang === "ar" ? "حالة الخطأ Error" : "Error State"}</span>
+                <input class="field-control" value="010123" readonly />
+                <span class="field-msg">${state.lang === "ar" ? "أدخل رقم موبايل مصري صحيح (11 رقم)" : "Enter a valid 11-digit Egyptian mobile"}</span>
+              </div>
+              <div class="field-wrap state-valid">
+                <span class="field-label">4. ${state.lang === "ar" ? "حالة الصحة Valid" : "Valid State"}</span>
+                <input class="field-control" value="01012345678" readonly />
+                <span class="field-msg">${ICONS.check} <span>${state.lang === "ar" ? "تم التحقق من صحة الرقم" : "Verified valid number"}</span></span>
+              </div>
+            </div>
+          </div>
+        ` : ""}
+
+        <div class="checkout-grid">
+          <form class="card" style="padding:18px;display:flex;flex-direction:column;gap:14px;" onsubmit="submitCheckoutForm(event)">
+            <div class="form-grid-2">
+              <div class="field-wrap ${getFieldStateClass("fullName")}">
+                <label class="field-label" for="coName">${t("fullName")} <span style="color:var(--semantic-error)">*</span></label>
+                <input id="coName" class="field-control" value="${state.checkout.fullName}" placeholder="${state.lang === "ar" ? "الاسم ثلاثي" : "Your full name"}"
+                  oninput="state.checkout.fullName=this.value" onblur="state.checkout.touched.fullName=true;renderSection()" />
+                <span class="field-msg">${renderMsg("fullName")}</span>
+              </div>
+
+              <div class="field-wrap ${getFieldStateClass("phone")}">
+                <label class="field-label" for="coPhone">${t("phone")} <span style="color:var(--semantic-error)">*</span></label>
+                <input id="coPhone" dir="ltr" class="field-control" value="${state.checkout.phone}" placeholder="01012345678"
+                  oninput="state.checkout.phone=this.value" onblur="state.checkout.touched.phone=true;renderSection()" />
+                <span class="field-msg">${renderMsg("phone")}</span>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field-wrap state-normal">
+                <label class="field-label" for="coAltPhone">${t("altPhone")}</label>
+                <input id="coAltPhone" dir="ltr" class="field-control" value="${state.checkout.altPhone}" placeholder="011xxxxxxxx"
+                  oninput="state.checkout.altPhone=this.value" />
+                <span class="field-msg"></span>
+              </div>
+
+              <div class="field-wrap ${getFieldStateClass("governorate")}">
+                <label class="field-label" for="coGov">${t("governorate")} <span style="color:var(--semantic-error)">*</span></label>
+                <select id="coGov" class="field-control" onchange="state.checkout.governorate=this.value;state.checkout.touched.governorate=true;renderSection()">
+                  ${govs.map((g) => `<option value="${g.v}" ${state.checkout.governorate === g.v ? "selected" : ""}>${g[state.lang]}</option>`).join("")}
+                </select>
+                <span class="field-msg">${renderMsg("governorate")}</span>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field-wrap ${getFieldStateClass("city")}">
+                <label class="field-label" for="coCity">${t("city")} <span style="color:var(--semantic-error)">*</span></label>
+                <input id="coCity" class="field-control" value="${state.checkout.city}" placeholder="${state.lang === "ar" ? "مثال: مدينة نصر، المعادي" : "e.g. Maadi, Nasr City"}"
+                  oninput="state.checkout.city=this.value" onblur="state.checkout.touched.city=true;renderSection()" />
+                <span class="field-msg">${renderMsg("city")}</span>
+              </div>
+
+              <div class="field-wrap state-normal">
+                <label class="field-label" for="coLandmark">${t("landmark")}</label>
+                <input id="coLandmark" class="field-control" value="${state.checkout.landmark}" placeholder="${state.lang === "ar" ? "أمام / بجوار..." : "Near..."}"
+                  oninput="state.checkout.landmark=this.value" />
+                <span class="field-msg"></span>
+              </div>
+            </div>
+
+            <div class="field-wrap ${getFieldStateClass("address")}">
+              <label class="field-label" for="coAddr">${t("address")} <span style="color:var(--semantic-error)">*</span></label>
+              <input id="coAddr" class="field-control" value="${state.checkout.address}" placeholder="${state.lang === "ar" ? "اسم الشارع، رقم العمارة، الدور، الشقة" : "Street, building, floor, apartment"}"
+                oninput="state.checkout.address=this.value" onblur="state.checkout.touched.address=true;renderSection()" />
+              <span class="field-msg">${renderMsg("address")}</span>
+            </div>
+
+            <div class="field-wrap state-normal">
+              <label class="field-label" for="coNotes">${t("notes")}</label>
+              <textarea id="coNotes" class="field-control" placeholder="${state.lang === "ar" ? "مواعيد مناسبة للاستلام أو أي تفاصيل إضافية..." : "Preferred delivery window or notes..."}"
+                oninput="state.checkout.notes=this.value">${state.checkout.notes}</textarea>
+            </div>
+
+            <!-- Phase 1 Payment Scope Box -->
+            <div style="padding:14px;border-radius:12px;background:var(--surface-canvas);border:1px solid var(--surface-card-border);display:flex;gap:12px;align-items:flex-start;">
+              <div style="width:36px;height:36px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex-shrink:0;">
+                ${ICONS.shield}
+              </div>
+              <div>
+                <div style="font-size:14px;font-weight:700;">${t("paymentTitle")}</div>
+                <div style="font-size:12px;color:var(--ink-secondary);margin-top:2px;">${t("paymentDesc")}</div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary" style="width:100%;">
+              ${ICONS.check}
+              <span>${t("submitOrder")}</span>
+            </button>
+          </form>
+
+          <!-- Live Order Summary -->
+          <aside class="card" style="padding:18px;">
+            <h2 style="margin:0 0 12px;font-size:16px;font-weight:700;">${t("orderSummary")}</h2>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:12px;">
+              ${activeItems.map((entry) => {
+                const p = PRODUCTS.find((x) => x.id === entry.productId) || PRODUCTS[0];
+                return `
+                  <div style="display:flex;gap:10px;align-items:center;">
+                    <img src="${p.images[0]}" alt="" style="width:48px;height:48px;border-radius:8px;object-fit:cover;border:1px solid var(--surface-card-border);flex-shrink:0;" />
+                    <div style="min-width:0;flex:1;">
+                      <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${state.lang === "ar" ? p.arTitle : p.enTitle}</div>
+                      <div style="font-size:12px;color:var(--ink-muted);"><span class="mono">×${entry.qty}</span> · ${fmtPrice(p.price * entry.qty)}</div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+            <div class="summary-row"><span>${t("subtotal")}</span><strong>${fmtPrice(totals.subtotal || 3890)}</strong></div>
+            <div class="summary-row"><span>${t("shipping")}</span><strong style="color:var(--semantic-success);">${totals.shipping === 0 ? t("freeShipping") : fmtPrice(totals.shipping)}</strong></div>
+            <div class="summary-row total"><span>${t("total")}</span><span style="color:var(--accent);">${fmtPrice(totals.total || 3890)}</span></div>
+          </aside>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       04 — ORDER CONFIRMATION RENDERER (Success / Loading Skeleton / Error)
+       ========================================================================== */
+    function renderConfirmation() {
+      const order = state.lastOrder || {
+        orderNumber: "OZT-261130-408",
+        customer: {
+          fullName: state.lang === "ar" ? "أحمد محمود عبد الرحمن" : "Ahmed Mahmoud",
+          phone: "01012345678",
+          city: state.lang === "ar" ? "المعادي — القاهرة" : "Maadi, Cairo",
+          address: state.lang === "ar" ? "شارع 206 عمارة 14 الدور الثالث" : "206 St, Building 14, Floor 3",
+        },
+        items: state.cart.length ? state.cart : [{ productId: "watch-titanium-ultra", qty: 1 }],
+        totals: getCartTotals().total ? getCartTotals() : { total: 3890 },
+      };
+
+      const switcher = `
+        <div class="view-intro">
+          <div>
+            <div class="view-kicker">One Zero Three · ${state.lang === "ar" ? "تأكيد الطلب" : "Confirmation Flow"}</div>
+            <h1 class="view-title">${state.lang === "ar" ? "حالة إرسال وتأكيد الطلب" : "Order Request Status"}</h1>
+          </div>
+          <div class="seg-group">
+            <button type="button" class="seg-btn ${state.confMode === "success" ? "active" : ""}" onclick="state.confMode='success';renderSection();">${t("confSuccessBtn")}</button>
+            <button type="button" class="seg-btn ${state.confMode === "loading" ? "active" : ""}" onclick="state.confMode='loading';renderSection();">${t("confLoadBtn")}</button>
+            <button type="button" class="seg-btn ${state.confMode === "error" ? "active" : ""}" onclick="state.confMode='error';renderSection();">${t("confErrBtn")}</button>
+          </div>
+        </div>
+      `;
+
+      if (state.confMode === "loading") {
+        return `
+          ${switcher}
+          <div class="card" style="padding:24px;max-width:640px;margin:12px auto;display:flex;flex-direction:column;gap:14px;">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div style="width:44px;height:44px;border-radius:9999px;" class="skeleton-line"></div>
+              <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
+                <div class="skeleton-line" style="width:55%;height:18px;"></div>
+                <div class="skeleton-line" style="width:75%;"></div>
+              </div>
+            </div>
+            <div class="skeleton-line" style="height:72px;border-radius:12px;"></div>
+            <div class="skeleton-line" style="height:110px;border-radius:12px;"></div>
+            <div style="font-size:13px;color:var(--ink-secondary);text-align:center;">${state.lang === "ar" ? "جاري تسجيل طلبك..." : "Submitting your order request..."}</div>
+          </div>
+        `;
+      }
+
+      if (state.confMode === "error") {
+        return `
+          ${switcher}
+          <div class="card" style="padding:32px 24px;max-width:560px;margin:12px auto;text-align:center;border-color:rgba(185,28,28,0.3);background:var(--semantic-error-bg);">
+            <h2 style="margin:0 0 8px;color:var(--semantic-error);font-size:19px;">${state.lang === "ar" ? "تعذر إرسال الطلب مؤقتاً" : "Unable to submit order right now"}</h2>
+            <p style="margin:0 0 18px;font-size:14px;color:var(--ink-secondary);">${state.lang === "ar" ? "لم يتم فقدان بياناتك. يرجى التحقق من الاتصال وإعادة المحاولة أو إرسال الطلب عبر واتساب." : "Your details are preserved. Please retry or send your request directly via WhatsApp."}</p>
+            <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn-primary" onclick="state.confMode='success';renderSection();">${t("retryBtn")}</button>
+              <button type="button" class="btn-secondary" onclick="navigateTo('03')">${state.lang === "ar" ? "العودة لبيانات الطلب" : "Back to Checkout"}</button>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        ${switcher}
+        <div class="card" style="padding:24px;max-width:680px;margin:8px auto;">
+          <div style="text-align:center;padding-bottom:18px;border-bottom:1px solid var(--surface-card-border);">
+            <div style="width:56px;height:56px;border-radius:9999px;background:var(--semantic-success-bg);color:var(--semantic-success);border:1px solid rgba(4,120,87,0.25);display:grid;place-items:center;margin:0 auto 12px;">
+              ${ICONS.check}
+            </div>
+            <h2 style="margin:0 0 6px;font-size:22px;font-weight:700;">${t("confTitle")}</h2>
+            <p style="margin:0 auto 12px;max-width:480px;font-size:14px;color:var(--ink-secondary);">${t("confSub")}</p>
+            <span class="badge-teal">${t("orderNo")}: <strong class="mono">#${order.orderNumber}</strong></span>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;padding:16px 0;border-bottom:1px solid var(--surface-card-border);">
+            <div style="padding:12px;border-radius:12px;background:var(--surface-canvas);">
+              <div style="font-size:12px;color:var(--ink-muted);margin-bottom:4px;">${t("deliveryTo")}</div>
+              <div style="font-size:14px;font-weight:700;">${order.customer.fullName || (state.lang === "ar" ? "أحمد محمود" : "Ahmed Mahmoud")}</div>
+              <div class="mono" style="font-size:13px;color:var(--ink-secondary);margin-top:2px;">${order.customer.phone || "01012345678"}</div>
+              <div style="font-size:13px;color:var(--ink-secondary);margin-top:2px;">${order.customer.city || (state.lang === "ar" ? "القاهرة" : "Cairo")} — ${order.customer.address || ""}</div>
+            </div>
+            <div style="padding:12px;border-radius:12px;background:var(--surface-canvas);">
+              <div style="font-size:12px;color:var(--ink-muted);margin-bottom:4px;">${t("paymentTitle")}</div>
+              <div style="font-size:14px;font-weight:700;color:var(--accent);">${state.lang === "ar" ? "الدفع عند الاستلام" : "Cash on Delivery"}</div>
+              <div style="font-size:12px;color:var(--ink-secondary);margin-top:4px;">${state.lang === "ar" ? "للتواصل ومتابعة الطلب في المرحلة الأولى: عبر واتساب خدمة العملاء الرسمي عند اعتماده." : "Phase 1 follow-up is handled directly via our official customer support WhatsApp channel."}</div>
+            </div>
+          </div>
+
+          <div style="padding:14px 0;">
+            ${order.items.map((entry) => {
+              const p = PRODUCTS.find((x) => x.id === entry.productId) || PRODUCTS[0];
+              return `
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:14px;">
+                  <span>${state.lang === "ar" ? p.arTitle : p.enTitle} <span class="mono" style="color:var(--ink-muted);">×${entry.qty}</span></span>
+                  <strong>${fmtPrice(p.price * entry.qty)}</strong>
+                </div>
+              `;
+            }).join("")}
+            <div class="summary-row total">
+              <span>${t("total")}</span>
+              <span style="color:var(--accent);">${fmtPrice(order.totals.total)}</span>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">
+            <button type="button" class="btn-primary" onclick="navigateTo('01')">${t("backHome")}</button>
+            <button type="button" class="btn-secondary" onclick="navigateTo('07')">${t("continueShop")}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       05 — FIXED BOTTOM NAVIGATION SHOWCASE
+       ========================================================================== */
+    function renderBottomNavShowcase() {
+      return `
+        <div class="view-intro">
+          <div>
+            <div class="view-kicker">Apple HIG Tab Bar + Liquid Glass · 44×44px Targets</div>
+            <h1 class="view-title">${state.lang === "ar" ? "شريط التنقل السفلي الثابت (Mobile 390px)" : "Fixed Mobile Bottom Navigation"}</h1>
+          </div>
+          <button type="button" class="btn-primary" onclick="setViewport('mobile')">${state.lang === "ar" ? "تفعيل مقاس الموبايل 390px" : "Switch to Mobile 390px"}</button>
+        </div>
+
+        <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:16px;">
+          <p style="margin:0;font-size:14px;color:var(--ink-secondary);max-width:680px;">
+            ${state.lang === "ar"
+              ? "يظهر الشريط ثابتاً أسفل شاشة الموبايل بمادة Liquid Glass متدرجة الشفافية، مع بروز زر واتساب في المنتصف، وعداد حي للسلة، ومساحة أمان سفلية تمنع تغطية المحتوى. جرّب الضغط على أي أيقونة أدناه."
+              : "Pinned at the bottom of the 390px mobile viewport with translucent Liquid Glass, a centered WhatsApp hub button, live cart badge, and safe-area clearance. Tap any tab below."}
+          </p>
+
+          <!-- Framed Realistic 390px Bottom Nav Preview -->
+          <div style="max-width:390px;width:100%;margin:6px auto;border:1px solid var(--surface-card-border);border-radius:28px;background:var(--surface-canvas);overflow:hidden;box-shadow:var(--shadow-elevated);">
+            <div style="padding:18px 16px 26px;">
+              <div class="card" style="padding:14px;margin-bottom:10px;">
+                <div style="font-size:13px;font-weight:700;">${state.lang === "ar" ? "تباعد الأمان السفلي (Safe Area)" : "Bottom Content Clearance"}</div>
+                <div style="font-size:12px;color:var(--ink-secondary);margin-top:4px;">${state.lang === "ar" ? "الحشو السفلي padding-bottom: 104px يضمن عدم اختفاء أي زر أو بطاقة خلف الشريط." : "104px bottom content padding prevents any button from being obscured."}</div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <span class="badge-teal">Active: ${state.bnavActive}</span>
+                <span class="badge-teal">Cart Badge: ${getCartCount()}</span>
+              </div>
+            </div>
+            <div style="padding:8px 12px 14px;">
+              <div class="bottom-nav-pill">${buildBottomNavHTML()}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildBottomNavHTML() {
+      const count = getCartCount();
+      return `
+        <button type="button" class="bnav-btn ${state.bnavActive === "home" ? "active" : ""}" onclick="navigateTo('01')">
+          ${ICONS.home}
+          <span>${t("bnavHome")}</span>
+        </button>
+        <button type="button" class="bnav-btn ${state.bnavActive === "categories" ? "active" : ""}" onclick="toggleGlassCategories(true)">
+          ${ICONS.grid}
+          <span>${t("bnavCats")}</span>
+        </button>
+        <div class="bnav-wa-wrap">
+          <button type="button" class="bnav-wa-btn" aria-label="${t("bnavWa")}" onclick="showToast('${state.lang === "ar" ? "توجيه إلى واتساب خدمة العملاء الرسمي" : "Opening official WhatsApp support"}')">
+            ${ICONS.whatsapp}
+          </button>
+          <span class="bnav-wa-label">${t("bnavWa")}</span>
+        </div>
+        <button type="button" class="bnav-btn ${state.bnavActive === "cart" ? "active" : ""}" onclick="navigateTo('02')">
+          ${ICONS.cart}
+          ${count > 0 ? `<span class="cart-dot-badge" style="top:2px;inset-inline-end:10px;">${count}</span>` : ""}
+          <span>${t("bnavCart")}</span>
+        </button>
+        <button type="button" class="bnav-btn ${state.bnavActive === "account" ? "active" : ""}" onclick="navigateTo('09')">
+          ${ICONS.user}
+          <span>${t("bnavAccount")}</span>
+        </button>
+      `;
+    }
+
+    /* ==========================================================================
+       06 — GLASS CATEGORIES MENU (Showcase + Live Overlay Sheet)
+       ========================================================================== */
+    function buildGlassCategoriesContent(inOverlay = false) {
+      const core = GLASS_CATEGORIES.filter((c) => c.group === "core");
+      const creator = GLASS_CATEGORIES.filter((c) => c.group === "creator");
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <div>
+            <div class="view-kicker">Liquid Glass Overlay · 10 Categories</div>
+            <h2 style="margin:0;font-size:19px;font-weight:700;">${state.lang === "ar" ? "تصفح فئات One Zero Three" : "Browse One Zero Three Categories"}</h2>
+          </div>
+          ${inOverlay ? `<button type="button" class="icon-pill-btn" onclick="toggleGlassCategories(false)" aria-label="${t("catClose")}">${ICONS.close}</button>` : ""}
+        </div>
+
+        <div style="font-size:12px;font-weight:700;color:var(--ink-secondary);margin-bottom:8px;">${t("coreCats")}</div>
+        <div class="glass-cat-grid">
+          ${core.map((c) => `
+            <button type="button" class="glass-cat-item" onclick="handleGlassCatClick('${c.target}','${c.pid || ""}')">
+              <span class="glass-cat-icon">${ICONS[c.icon]}</span>
+              <span style="min-width:0;flex:1;">
+                <span style="display:block;line-height:1.25;">${c[state.lang]}</span>
+                <span class="mono" style="font-size:11px;color:var(--ink-muted);">${c.count} items</span>
+              </span>
+            </button>
+          `).join("")}
+        </div>
+
+        <div style="margin-top:14px;padding:14px;border-radius:16px;background:rgba(24,24,24,0.92);color:#F5F5F4;border:1px solid #313131;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span style="font-size:12px;font-weight:700;color:var(--accent-on-dark);">${t("creatorCats")}</span>
+            <span class="mono" style="font-size:11px;color:#A3A3A0;">PRO STUDIO</span>
+          </div>
+          <div class="glass-cat-grid">
+            ${creator.map((c) => `
+              <button type="button" class="glass-cat-item" style="background:rgba(39,39,39,0.9);border-color:#3A3A3E;color:#F5F5F4;" onclick="handleGlassCatClick('${c.target}','${c.pid || ""}')">
+                <span class="glass-cat-icon" style="background:rgba(45,212,191,0.16);color:var(--accent-on-dark);">${ICONS[c.icon]}</span>
+                <span style="min-width:0;flex:1;">
+                  <span style="display:block;line-height:1.25;">${c[state.lang]}</span>
+                  <span class="mono" style="font-size:11px;color:#A3A3A0;">${c.count}</span>
+                </span>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleGlassCatClick(target, pid) {
+      toggleGlassCategories(false);
+      if (pid) openProduct(pid);
+      else navigateTo(target);
+    }
+
+    function renderGlassCategoriesShowcase() {
+      return `
+        <div class="view-intro">
+          <div>
+            <div class="view-kicker">Liquid Glass Sheet · Smart Core + Creator Grouping</div>
+            <h1 class="view-title">${state.lang === "ar" ? "قائمة الفئات الزجاجية" : "Glass Categories Menu"}</h1>
+          </div>
+          <button type="button" class="btn-primary" onclick="toggleGlassCategories(true)">${state.lang === "ar" ? "فتح القائمة كـ Overlay تفاعلي" : "Open Live Overlay Menu"}</button>
+        </div>
+
+        <div style="padding:20px;border-radius:24px;background:radial-gradient(circle at 20% 20%, rgba(15,118,110,0.22), transparent 55%), radial-gradient(circle at 85% 80%, rgba(18,20,23,0.18), transparent 55%), #DCE2E8;border:1px solid var(--surface-card-border);">
+          <div class="glass-cat-sheet" style="margin:0 auto;transform:none;">
+            ${buildGlassCategoriesContent(false)}
+          </div>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       07 — CATEGORY PRODUCTS: SMART WATCHES (Light Editorial Architecture)
+       ========================================================================== */
+    function renderWatchesCategory() {
+      let list = PRODUCTS.filter((p) => p.category === "watches");
+      if (state.watchesFilter !== "all") list = list.filter((p) => p.series === state.watchesFilter);
+      if (state.watchesSort === "priceAsc") list = [...list].sort((a, b) => a.price - b.price);
+      if (state.watchesSort === "priceDesc") list = [...list].sort((a, b) => b.price - a.price);
+
+      const filters = [
+        { k: "all", ar: "الكل", en: "All" },
+        { k: "49mm", ar: "49mm تيتانيوم", en: "49mm Titanium" },
+        { k: "44mm", ar: "44mm رياضي", en: "44mm Sport" },
+        { k: "bands", ar: "الأساور والشواحن", en: "Bands & Docks" },
+      ];
+
+      return `
+        <section class="cat-hero-light">
+          <div>
+            <span class="badge-teal">${ICONS.watch} <span>${state.lang === "ar" ? "توافق iOS وأندرويد · 9 منتجات" : "iOS & Android · 9 Products"}</span></span>
+            <h1 class="view-title" style="margin-top:10px;">${state.lang === "ar" ? "الساعات الذكية وإكسسواراتها" : "Smart Watches & Bands"}</h1>
+            <p style="margin:8px 0 14px;font-size:14px;color:var(--ink-secondary);">${state.lang === "ar" ? "ساعات تيتانيوم ورياضية بشاشات AMOLED ساطعة ومقاومة IP68، متوافقة بالكامل مع العربية." : "Titanium & sport wearables with bright AMOLED panels and IP68 protection."}</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <span class="compat-chip">AMOLED 2000nits</span>
+              <span class="compat-chip">IP68 Waterproof</span>
+              <span class="compat-chip">10-Day Battery</span>
+            </div>
+          </div>
+          <div class="cat-hero-img">
+            <img src="../public/images/smartwatch-pro.jpg" alt="Smart Watches" />
+          </div>
+        </section>
+
+        <div class="filter-toolbar">
+          <div class="filter-pills">
+            ${filters.map((f) => `<button type="button" class="filter-pill ${state.watchesFilter === f.k ? "active" : ""}" onclick="state.watchesFilter='${f.k}';state.watchesEmpty=false;renderSection();">${f[state.lang]}</button>`).join("")}
+            <button type="button" class="filter-pill ${state.watchesEmpty ? "active" : ""}" onclick="state.watchesEmpty=!state.watchesEmpty;renderSection();">${t("simulateEmpty")}</button>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            ${state.viewport === "mobile" ? `<button type="button" class="btn-secondary" style="min-height:38px;padding:0 12px;font-size:12px;" onclick="state.watchesMobileFiltersOpen=!state.watchesMobileFiltersOpen;renderSection();">${ICONS.filter} <span>${t("filtersBtn")}</span></button>` : ""}
+            <select class="field-control" style="min-height:38px;width:auto;padding:0 12px;font-size:13px;" onchange="state.watchesSort=this.value;renderSection();">
+              <option value="popular" ${state.watchesSort === "popular" ? "selected" : ""}>${t("sortPopular")}</option>
+              <option value="priceAsc" ${state.watchesSort === "priceAsc" ? "selected" : ""}>${t("sortPriceAsc")}</option>
+              <option value="priceDesc" ${state.watchesSort === "priceDesc" ? "selected" : ""}>${t("sortPriceDesc")}</option>
+            </select>
+          </div>
+        </div>
+
+        ${state.watchesMobileFiltersOpen ? `
+          <div class="card" style="padding:14px;margin-bottom:14px;">
+            <div style="font-size:13px;font-weight:700;margin-bottom:8px;">${state.lang === "ar" ? "فلاتر الموبايل" : "Mobile Filters"}</div>
+            <div class="filter-pills">
+              ${filters.map((f) => `<button type="button" class="filter-pill ${state.watchesFilter === f.k ? "active" : ""}" onclick="state.watchesFilter='${f.k}';state.watchesMobileFiltersOpen=false;renderSection();">${f[state.lang]}</button>`).join("")}
+            </div>
+          </div>
+        ` : ""}
+
+        ${state.watchesEmpty || list.length === 0 ? renderEmptyCategory("watches") : renderProductGrid(list, false)}
+      `;
+    }
+
+    /* ==========================================================================
+       08 — CATEGORY PRODUCTS: AIRPODS & EARBUDS (Dark Acoustic Studio Hero)
+       ========================================================================== */
+    function renderAudioCategory() {
+      let list = PRODUCTS.filter((p) => p.category === "earbuds");
+      if (state.audioFilter !== "all") list = list.filter((p) => p.audioUse === state.audioFilter);
+      if (state.audioSort === "priceAsc") list = [...list].sort((a, b) => a.price - b.price);
+      if (state.audioSort === "priceDesc") list = [...list].sort((a, b) => b.price - a.price);
+
+      const filters = [
+        { k: "all", ar: "كل الصوتيات", en: "All Audio" },
+        { k: "anc", ar: "عزل ضوضاء ANC", en: "Hybrid ANC" },
+        { k: "sport", ar: "رياضة وتعرق", en: "Sport IPX6" },
+        { k: "calls", ar: "استوديو ومكالمات", en: "Studio & Calls" },
+      ];
+
+      return `
+        <section class="cat-hero-dark">
+          <div>
+            <span class="badge-teal" style="background:rgba(45,212,191,0.14);color:var(--accent-on-dark);">${ICONS.earbuds} <span>${state.lang === "ar" ? "هندسة صوتية · 14 منتج" : "Acoustic Lab · 14 Products"}</span></span>
+            <h1 class="view-title" style="margin-top:10px;color:#F5F5F4;">${state.lang === "ar" ? "الإيربودز وسماعات الصوت اللاسلكي" : "AirPods & Wireless Audio"}</h1>
+            <p style="margin:8px 0 14px;font-size:14px;color:var(--ink-creator-secondary);">${state.lang === "ar" ? "عزل ضوضاء نشط يصل إلى 48dB وميكروفونات واضحة للمكالمات والاجتماعات." : "Up to 48dB active noise cancellation with studio-grade clarity and low-latency mode."}</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <span class="compat-chip on-dark">48dB Hybrid ANC</span>
+              <span class="compat-chip on-dark">55ms Low Latency</span>
+              <span class="compat-chip on-dark">MagSafe Case</span>
+            </div>
+          </div>
+          <div class="cat-hero-img">
+            <img src="../public/images/earbuds-pro.jpg" alt="AirPods & Earbuds" />
+          </div>
+        </section>
+
+        <div class="filter-toolbar">
+          <div class="filter-pills">
+            ${filters.map((f) => `<button type="button" class="filter-pill ${state.audioFilter === f.k ? "active" : ""}" onclick="state.audioFilter='${f.k}';state.audioEmpty=false;renderSection();">${f[state.lang]}</button>`).join("")}
+            <button type="button" class="filter-pill ${state.audioEmpty ? "active" : ""}" onclick="state.audioEmpty=!state.audioEmpty;renderSection();">${t("simulateEmpty")}</button>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            ${state.viewport === "mobile" ? `<button type="button" class="btn-secondary" style="min-height:38px;padding:0 12px;font-size:12px;" onclick="state.audioMobileFiltersOpen=!state.audioMobileFiltersOpen;renderSection();">${ICONS.filter} <span>${t("filtersBtn")}</span></button>` : ""}
+            <select class="field-control" style="min-height:38px;width:auto;padding:0 12px;font-size:13px;" onchange="state.audioSort=this.value;renderSection();">
+              <option value="popular" ${state.audioSort === "popular" ? "selected" : ""}>${t("sortPopular")}</option>
+              <option value="priceAsc" ${state.audioSort === "priceAsc" ? "selected" : ""}>${t("sortPriceAsc")}</option>
+              <option value="priceDesc" ${state.audioSort === "priceDesc" ? "selected" : ""}>${t("sortPriceDesc")}</option>
+            </select>
+          </div>
+        </div>
+
+        ${state.audioMobileFiltersOpen ? `
+          <div class="card" style="padding:14px;margin-bottom:14px;">
+            <div style="font-size:13px;font-weight:700;margin-bottom:8px;">${state.lang === "ar" ? "فلاتر الصوتيات" : "Audio Filters"}</div>
+            <div class="filter-pills">
+              ${filters.map((f) => `<button type="button" class="filter-pill ${state.audioFilter === f.k ? "active" : ""}" onclick="state.audioFilter='${f.k}';state.audioMobileFiltersOpen=false;renderSection();">${f[state.lang]}</button>`).join("")}
+            </div>
+          </div>
+        ` : ""}
+
+        ${state.audioEmpty || list.length === 0 ? renderEmptyCategory("audio") : renderProductGrid(list, true)}
+      `;
+    }
+
+    function renderEmptyCategory(which) {
+      const resetAction = which === "watches"
+        ? "state.watchesFilter='all';state.watchesEmpty=false;renderSection();"
+        : "state.audioFilter='all';state.audioEmpty=false;renderSection();";
+      return `
+        <div class="card" style="padding:40px 20px;text-align:center;">
+          <h2 style="margin:0 0 6px;font-size:18px;font-weight:700;">${t("emptyCatTitle")}</h2>
+          <p style="margin:0 auto 16px;max-width:380px;font-size:13px;color:var(--ink-secondary);">${t("emptyCatDesc")}</p>
+          <button type="button" class="btn-primary" onclick="${resetAction}">${t("resetFilters")}</button>
+        </div>
+      `;
+    }
+
+    function renderProductGrid(list, showAudioSpecBar) {
+      return `
+        <div class="product-grid">
+          ${list.map((p) => {
+            const pct = p.compareAt ? Math.round(((p.compareAt - p.price) / p.compareAt) * 100) : 0;
+            const title = state.lang === "ar" ? p.arTitle : p.enTitle;
+            return `
+              <article class="product-card">
+                <div>
+                  <div class="product-img-box" onclick="openProduct('${p.id}')">
+                    <img src="${p.images[0]}" alt="${title}" />
+                    ${pct > 0 ? `<span class="badge-discount" style="position:absolute;top:8px;inset-inline-start:8px;background:rgba(255,255,255,0.92);">-${pct}%</span>` : ""}
+                  </div>
+                  ${showAudioSpecBar ? `<div class="mono" style="margin-top:8px;padding:4px 8px;border-radius:6px;background:var(--surface-canvas);font-size:11px;color:var(--ink-secondary);">${p.metricChip}</div>` : ""}
+                  <h3 style="margin:8px 0 4px;font-size:14px;font-weight:700;line-height:1.35;cursor:pointer;" onclick="openProduct('${p.id}')">${title}</h3>
+                </div>
+                <div>
+                  <div class="price-row" style="margin-bottom:8px;">
+                    <span class="price-now" style="font-size:17px;">${fmtPrice(p.price)}</span>
+                    ${p.compareAt ? `<span class="price-old" style="font-size:12px;">${fmtPrice(p.compareAt)}</span>` : ""}
+                  </div>
+                  <button type="button" class="btn-primary" style="width:100%;min-height:40px;font-size:13px;" onclick="addToCart('${p.id}',0,0)">
+                    ${ICONS.cart}
+                    <span>${t("addToCart")}</span>
+                  </button>
+                </div>
+              </article>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       09 — ACCOUNT: GUEST USER (Clear Phase 1 vs Phase 2 Boundary)
+       ========================================================================== */
+    function renderAccountGuest() {
+      return `
+        <div class="view-intro">
+          <div>
+            <div class="view-kicker">One Zero Three · ${state.lang === "ar" ? "وضع الزائر (المرحلة الأولى)" : "Guest Mode (Phase 1)"}</div>
+            <h1 class="view-title">${state.lang === "ar" ? "حسابي" : "My Account"}</h1>
+          </div>
+          <button type="button" class="btn-secondary" style="min-height:38px;font-size:12px;" onclick="navigateTo('10')">${t("switchToLoggedIn")}</button>
+        </div>
+
+        <div class="account-grid">
+          <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:14px;">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div style="width:48px;height:48px;border-radius:9999px;background:var(--surface-canvas);border:1px solid var(--surface-card-border);display:grid;place-items:center;color:var(--ink-secondary);">
+                ${ICONS.user}
+              </div>
+              <div>
+                <div style="font-size:16px;font-weight:700;">${state.lang === "ar" ? "مرحباً بك كزائر" : "Shopping as Guest"}</div>
+                <span class="badge-phase2">${t("phase2Badge")}</span>
+              </div>
+            </div>
+
+            <p style="margin:0;font-size:13px;color:var(--ink-secondary);background:var(--surface-canvas);padding:12px;border-radius:12px;border:1px solid var(--surface-card-border);">
+              ${t("guestPhaseNotice")}
+            </p>
+
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <button type="button" class="btn-primary" style="opacity:0.6;cursor:not-allowed;" disabled>${t("signInPreview")}</button>
+              <button type="button" class="btn-secondary" style="opacity:0.65;cursor:not-allowed;" disabled>${t("createAccPreview")}</button>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <!-- Available in Phase 1 -->
+            <div class="card" style="padding:16px;">
+              <div style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:10px;">${state.lang === "ar" ? "متاح الآن (المرحلة الأولى)" : "Available Now (Phase 1)"}</div>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;background:var(--surface-canvas);">
+                  <span style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;">${ICONS.globe} ${t("languageSetting")}</span>
+                  <button type="button" class="btn-secondary" style="min-height:36px;padding:0 12px;font-size:12px;" onclick="toggleLang()">${state.lang === "ar" ? "English" : "العربية"}</button>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;background:var(--surface-canvas);">
+                  <span style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--accent);">${ICONS.whatsapp} ${t("supportWa")}</span>
+                  <button type="button" class="btn-primary" style="min-height:36px;padding:0 12px;font-size:12px;" onclick="showToast('${t("supportWa")}')">${state.lang === "ar" ? "تواصل" : "Chat"}</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Future Phase 2 Preview Rows -->
+            <div class="card" style="padding:16px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <span style="font-size:13px;font-weight:700;color:var(--ink-secondary);">${state.lang === "ar" ? "ميزات قادمة (المرحلة الثانية)" : "Upcoming Features (Phase 2)"}</span>
+                <span class="badge-phase2">${t("phase2Badge")}</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px;opacity:0.75;">
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;border:1px dashed var(--surface-card-border);">
+                  <span style="display:flex;align-items:center;gap:8px;font-size:14px;">${ICONS.package} ${state.lang === "ar" ? "طلباتي" : "My Orders"}</span>
+                  ${ICONS.lock}
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;border:1px dashed var(--surface-card-border);">
+                  <span style="display:flex;align-items:center;gap:8px;font-size:14px;">${ICONS.mapPin} ${state.lang === "ar" ? "العناوين المحفوظة" : "Saved Addresses"}</span>
+                  ${ICONS.lock}
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;border:1px dashed var(--surface-card-border);">
+                  <span style="display:flex;align-items:center;gap:8px;font-size:14px;">${ICONS.heart} ${state.lang === "ar" ? "المفضلة" : "Wishlist"}</span>
+                  ${ICONS.lock}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       10 — ACCOUNT: LOGGED-IN USER (Phase 2 Envisioned Experience)
+       ========================================================================== */
+    function renderAccountLoggedIn() {
+      const tabs = [
+        { k: "orders", ar: "طلباتي", en: "My Orders" },
+        { k: "addresses", ar: "العناوين المحفوظة", en: "Saved Addresses" },
+        { k: "wishlist", ar: "المفضلة", en: "Wishlist" },
+        { k: "settings", ar: "الإعدادات", en: "Settings" },
+      ];
+
+      let body = "";
+      if (state.accountTab === "orders") {
+        body = `
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="card" style="padding:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <span class="mono" style="font-weight:700;">#OZT-261128-305</span>
+                <span class="badge-teal">${state.lang === "ar" ? "جاري التجهيز للشحن" : "Preparing Shipment"}</span>
+              </div>
+              <div style="font-size:13px;color:var(--ink-secondary);margin-top:6px;">${state.lang === "ar" ? "ساعة Titanium Pro + باور بانك MagSafe" : "Titanium Pro Watch + MagSafe Power Bank"}</div>
+              <div style="font-size:14px;font-weight:700;margin-top:6px;">${fmtPrice(5540)}</div>
+            </div>
+            <div class="card" style="padding:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <span class="mono" style="font-weight:700;">#OZT-261114-112</span>
+                <span class="badge-teal" style="background:var(--semantic-success-bg);color:var(--semantic-success);">${state.lang === "ar" ? "تم التوصيل" : "Delivered"}</span>
+              </div>
+              <div style="font-size:13px;color:var(--ink-secondary);margin-top:6px;">${state.lang === "ar" ? "سماعة Apex ANC Pro اللاسلكية" : "Apex ANC Pro Wireless Earbuds"}</div>
+              <div style="font-size:14px;font-weight:700;margin-top:6px;">${fmtPrice(2190)}</div>
+            </div>
+          </div>
+        `;
+      } else if (state.accountTab === "addresses") {
+        body = `
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+            <div class="card" style="padding:14px;">
+              <span class="badge-teal" style="margin-bottom:8px;">${state.lang === "ar" ? "المنزل (الافتراضي)" : "Home (Default)"}</span>
+              <div style="font-size:14px;font-weight:700;">${state.lang === "ar" ? "القاهرة — المعادي" : "Cairo — Maadi"}</div>
+              <div style="font-size:13px;color:var(--ink-secondary);margin-top:4px;">${state.lang === "ar" ? "شارع 206 عمارة 14 الدور 3" : "206 St, Bldg 14, Fl 3"}</div>
+            </div>
+            <div class="card" style="padding:14px;">
+              <span class="compat-chip" style="margin-bottom:8px;">${state.lang === "ar" ? "الاستوديو" : "Studio"}</span>
+              <div style="font-size:14px;font-weight:700;">${state.lang === "ar" ? "الجيزة — الشيخ زايد" : "Giza — Sheikh Zayed"}</div>
+              <div style="font-size:13px;color:var(--ink-secondary);margin-top:4px;">${state.lang === "ar" ? "الحي السابع، مبنى أركان 2" : "District 7, Arkan Bldg 2"}</div>
+            </div>
+          </div>
+        `;
+      } else if (state.accountTab === "wishlist") {
+        const wished = [PRODUCTS[0], PRODUCTS[3]];
+        body = `
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+            ${wished.map((p) => `
+              <div class="card" style="padding:12px;display:flex;gap:10px;align-items:center;">
+                <img src="${p.images[0]}" alt="" style="width:64px;height:64px;border-radius:10px;object-fit:cover;border:1px solid var(--surface-card-border);" />
+                <div style="min-width:0;flex:1;">
+                  <div style="font-size:13px;font-weight:700;">${state.lang === "ar" ? p.arTitle : p.enTitle}</div>
+                  <div style="font-size:13px;font-weight:700;color:var(--accent);margin:3px 0 6px;">${fmtPrice(p.price)}</div>
+                  <button type="button" class="btn-primary" style="min-height:34px;padding:0 12px;font-size:12px;" onclick="addToCart('${p.id}',0,0)">${t("addToCart")}</button>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      } else {
+        body = `
+          <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:14px;font-weight:600;">${t("languageSetting")}</span>
+              <button type="button" class="btn-secondary" style="min-height:36px;padding:0 12px;font-size:12px;" onclick="toggleLang()">${state.lang === "ar" ? "English" : "العربية"}</button>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:14px;font-weight:600;">${t("supportWa")}</span>
+              <button type="button" class="btn-primary" style="min-height:36px;padding:0 12px;font-size:12px;" onclick="showToast('${t("supportWa")}')">${state.lang === "ar" ? "تواصل" : "Support"}</button>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="view-intro">
+          <div>
+            <div class="view-kicker"><span class="badge-phase2">${t("phase2Badge")} · ${state.lang === "ar" ? "تصور حساب العميل" : "Logged-in Preview"}</span></div>
+            <h1 class="view-title" style="margin-top:4px;">${state.lang === "ar" ? "أهلاً، أحمد محمود" : "Welcome, Ahmed Mahmoud"}</h1>
+          </div>
+          <button type="button" class="btn-secondary" style="min-height:38px;font-size:12px;color:var(--semantic-error);" onclick="navigateTo('09')">${t("switchToGuest")}</button>
+        </div>
+
+        <div class="account-grid">
+          <div class="card" style="padding:18px;">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+              <div style="width:52px;height:52px;border-radius:9999px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px;">AM</div>
+              <div>
+                <div style="font-size:16px;font-weight:700;">${state.lang === "ar" ? "أحمد محمود" : "Ahmed Mahmoud"}</div>
+                <div class="mono" style="font-size:12px;color:var(--ink-secondary);">ahmed.m@example.eg</div>
+                <div class="mono" style="font-size:12px;color:var(--ink-muted);">01012345678</div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              ${tabs.map((tb) => `
+                <button type="button" class="filter-pill ${state.accountTab === tb.k ? "active" : ""}" style="text-align:start;border-radius:12px;padding:10px 14px;" onclick="state.accountTab='${tb.k}';renderSection();">${tb[state.lang]}</button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div>${body}</div>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       MASTER RENDER PIPELINE
+       ========================================================================== */
+    function renderSidebarAndChromeText() {
+      document.querySelectorAll("[data-t]").forEach((el) => {
+        el.textContent = t(el.getAttribute("data-t"));
+      });
+
+      const navEl = document.getElementById("studioNav");
+      navEl.innerHTML = SECTIONS.map((s) => `
+        <button type="button" class="studio-nav-btn ${state.section === s.id ? "active" : ""}" onclick="navigateTo('${s.id}')">
+          <span class="studio-nav-num">${s.id}</span>
+          <span>${s[state.lang]}</span>
+        </button>
+      `).join("");
+
+      const cur = SECTIONS.find((s) => s.id === state.section) || SECTIONS[0];
+      document.getElementById("activeSectionCode").textContent = cur.id;
+      document.getElementById("activeSectionTitle").textContent = cur[state.lang];
+
+      document.getElementById("vpDesktopBtn").classList.toggle("active", state.viewport === "desktop");
+      document.getElementById("vpMobileBtn").classList.toggle("active", state.viewport === "mobile");
+      document.getElementById("langArBtn").classList.toggle("active", state.lang === "ar");
+      document.getElementById("langEnBtn").classList.toggle("active", state.lang === "en");
+
+      document.getElementById("previewFrame").classList.toggle("is-mobile", state.viewport === "mobile");
+      document.getElementById("storeLangQuickBtn").innerHTML = `${ICONS.globe} <span>${state.lang === "ar" ? "EN" : "AR"}</span>`;
+      document.getElementById("hdrCartIcon").innerHTML = ICONS.cart;
+      document.getElementById("hdrCartCount").textContent = getCartCount();
+      document.getElementById("sidebarToggleIcon").innerHTML = ICONS.menu;
+
+      document.querySelectorAll(".store-nav-link").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-nav") === state.section);
+      });
+    }
+
+    function renderBottomNav() {
+      document.getElementById("liveBottomNavInner").innerHTML = buildBottomNavHTML();
+    }
+
+    function renderGlassCategoriesOverlay() {
+      const ov = document.getElementById("glassCatOverlay");
+      const sheet = document.getElementById("glassCatSheet");
+      sheet.innerHTML = buildGlassCategoriesContent(true);
+      ov.classList.toggle("open", state.glassCatsOpen);
+    }
+
+    function renderSection() {
+      const host = document.getElementById("storeContent");
+      switch (state.section) {
+        case "01": host.innerHTML = renderPDP(); break;
+        case "02": host.innerHTML = renderCart(); break;
+        case "03": host.innerHTML = renderCheckout(); break;
+        case "04": host.innerHTML = renderConfirmation(); break;
+        case "05": host.innerHTML = renderBottomNavShowcase(); break;
+        case "06": host.innerHTML = renderGlassCategoriesShowcase(); break;
+        case "07": host.innerHTML = renderWatchesCategory(); break;
+        case "08": host.innerHTML = renderAudioCategory(); break;
+        case "09": host.innerHTML = renderAccountGuest(); break;
+        case "10": host.innerHTML = renderAccountLoggedIn(); break;
+        default: host.innerHTML = renderPDP();
+      }
+    }
+
+    function renderChrome() {
+      renderSidebarAndChromeText();
+      renderBottomNav();
+      renderGlassCategoriesOverlay();
+    }
+
+    function renderAll() {
+      renderChrome();
+      renderSection();
+    }
+
+    /* Event Bindings */
+    document.getElementById("vpDesktopBtn").addEventListener("click", () => setViewport("desktop"));
+    document.getElementById("vpMobileBtn").addEventListener("click", () => setViewport("mobile"));
+    document.getElementById("langArBtn").addEventListener("click", () => setLang("ar"));
+    document.getElementById("langEnBtn").addEventListener("click", () => setLang("en"));
+    document.getElementById("sidebarToggleBtn").addEventListener("click", () => {
+      document.getElementById("studioSidebar").classList.toggle("open");
+    });
+    document.getElementById("glassCatOverlay").addEventListener("click", (e) => {
+      if (e.target.id === "glassCatOverlay") toggleGlassCategories(false);
+    });
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && state.glassCatsOpen) toggleGlassCategories(false);
+    });
+
+    /* Initial Boot */
+    renderAll();
+  </script>
+</body>
+</html>

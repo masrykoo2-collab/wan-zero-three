@@ -1,0 +1,8 @@
+{
+  "name": "one-zero-three-auth-poc",
+  "private": true,
+  "type": "module",
+  "scripts": {"typecheck": "tsc --noEmit", "compile": "tsc --noEmit false --outDir dist", "test": "npm run compile && node dist/run-auth-poc.js"},
+  "dependencies": {"better-auth": "1.7.29"},
+  "devDependencies": {"@types/node": "24.19.4", "tsx": "4.20.6", "typescript": "5.9.3"}
+}

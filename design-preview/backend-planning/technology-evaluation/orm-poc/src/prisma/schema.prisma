@@ -1,0 +1,96 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+}
+model User {
+  id String @id @default(uuid()) @db.Uuid
+  phoneE164 String @unique @map("phone_e164")
+  role String @default("customer")
+  createdAt DateTime @default(now()) @map("created_at")
+  orders Order[]
+  pointsLedger PointsLedger[]
+  walletLedger WalletLedger[]
+  authSessions AuthSession[]
+  couponRedemptions CouponRedemption[]
+  @@map("users")
+}
+model Product {
+  id String @id @default(uuid()) @db.Uuid
+  sku String @unique
+  name String
+  price Decimal @db.Decimal(12, 2)
+  orderItems OrderItem[]
+  @@map("products")
+}
+model Order {
+  id String @id @default(uuid()) @db.Uuid
+  userId String? @db.Uuid
+  idempotencyKey String @unique @map("idempotency_key")
+  payloadHash String @map("payload_hash")
+  status String @default("pending_confirmation")
+  createdAt DateTime @default(now()) @map("created_at")
+  user User? @relation(fields: [userId], references: [id])
+  items OrderItem[]
+  redemptions CouponRedemption[]
+  @@map("orders")
+}
+model OrderItem {
+  id String @id @default(uuid()) @db.Uuid
+  orderId String @db.Uuid
+  productId String @db.Uuid
+  quantity Int
+  unitPrice Decimal @db.Decimal(12, 2) @map("unit_price")
+  order Order @relation(fields: [orderId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
+  @@map("order_items")
+}
+model Coupon {
+  id String @id @default(uuid()) @db.Uuid
+  codeDigest String @unique @map("code_digest")
+  remainingUses Int @map("remaining_uses")
+  redemptions CouponRedemption[]
+  @@map("coupons")
+}
+model CouponRedemption {
+  id String @id @default(uuid()) @db.Uuid
+  couponId String @db.Uuid
+  userId String? @db.Uuid
+  orderId String @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+  coupon Coupon @relation(fields: [couponId], references: [id])
+  user User? @relation(fields: [userId], references: [id])
+  order Order @relation(fields: [orderId], references: [id])
+  @@unique([couponId, orderId])
+  @@map("coupon_redemptions")
+}
+model PointsLedger {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  idempotencyKey String @map("idempotency_key")
+  delta Int
+  createdAt DateTime @default(now()) @map("created_at")
+  user User @relation(fields: [userId], references: [id])
+  @@unique([userId, idempotencyKey])
+  @@map("points_ledger")
+}
+model WalletLedger {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  idempotencyKey String @map("idempotency_key")
+  delta Decimal @db.Decimal(12, 2)
+  createdAt DateTime @default(now()) @map("created_at")
+  user User @relation(fields: [userId], references: [id])
+  @@unique([userId, idempotencyKey])
+  @@map("wallet_ledger")
+}
+model AuthSession {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  tokenHash String @unique @map("token_hash")
+  expiresAt DateTime @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  user User @relation(fields: [userId], references: [id])
+  @@map("auth_sessions")
+}

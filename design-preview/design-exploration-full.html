@@ -1,0 +1,2197 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>One Zero Three — Interactive Design Exploration (Phase 1)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ============================================================
+       ONE ZERO THREE — Phase 1 Design Exploration Prototype
+       Strictly isolated in design-preview/ (zero production edits)
+       ============================================================ */
+    :root {
+      /* Kinetic Modular Tokens */
+      --surface-canvas: #F4F6F8;
+      --surface-card: #FFFFFF;
+      --surface-subtle: #ECEFF3;
+      --surface-card-border: #DFE3E8;
+      --border-interactive: #767D8A;
+
+      /* Dark Focal Band */
+      --surface-creator: #181818;
+      --surface-creator-elevated: #1F1F1F;
+      --surface-creator-hover: #272727;
+      --surface-creator-text: #F5F5F4;
+      --ink-creator-secondary: #A3A3A0;
+      --surface-creator-border: #313131;
+
+      /* Accent */
+      --accent: #0F766E;
+      --accent-hover: #115E59;
+      --accent-fg: #FFFFFF;
+      --accent-on-dark: #2DD4BF;
+
+      /* Ink */
+      --ink-primary: #121417;
+      --ink-secondary: #525866;
+      --ink-muted: #646B78;
+
+      /* Spacing Scale */
+      --space-1: 2px;
+      --space-2: 4px;
+      --space-3: 8px;
+      --space-4: 12px;
+      --space-5: 16px;
+      --space-6: 24px;
+      --space-7: 32px;
+      --space-8: 40px;
+      --space-9: 48px;
+      --space-10: 64px;
+
+      /* Radii */
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+      --radius-2xl: 24px;
+      --radius-full: 9999px;
+
+      /* Shadows */
+      --shadow-card: 0 1px 3px 0 rgba(18, 20, 23, 0.06), 0 1px 2px -1px rgba(18, 20, 23, 0.04);
+      --shadow-elevated: 0 8px 24px -4px rgba(18, 20, 23, 0.08), 0 2px 6px -2px rgba(18, 20, 23, 0.05);
+      --shadow-overlay: 0 20px 60px 0 rgba(18, 20, 23, 0.16), 0 8px 16px -4px rgba(18, 20, 23, 0.1);
+
+      /* Motion */
+      --motion-curve: cubic-bezier(0.22, 1, 0.36, 1);
+
+      /* Fonts */
+      --font-arabic: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+      --font-latin: "Geist", system-ui, -apple-system, sans-serif;
+      --font-mono: "Geist Mono", ui-monospace, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #E7EBEF;
+      color: var(--ink-primary);
+      font-family: var(--font-latin), var(--font-arabic), sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Review Control Shell (Always LTR or clean UI chrome) ── */
+    .review-shell {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: rgba(18, 20, 23, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: #F5F5F4;
+      border-bottom: 1px solid #2A2E35;
+      padding: 10px 16px;
+      direction: ltr;
+      font-family: var(--font-latin), var(--font-arabic), sans-serif;
+    }
+
+    .review-bar {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      justify-content: space-between;
+    }
+
+    .review-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .review-badge {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(45, 212, 191, 0.14);
+      color: #2DD4BF;
+      border: 1px solid rgba(45, 212, 191, 0.3);
+    }
+
+    .review-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #F5F5F4;
+    }
+
+    .review-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctrl-group {
+      display: inline-flex;
+      align-items: center;
+      background: #1F2329;
+      border: 1px solid #313640;
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .ctrl-label {
+      font-size: 11px;
+      color: #9CA3AF;
+      padding: 0 7px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: #D1D5DB;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 200ms var(--motion-curve), color 200ms var(--motion-curve);
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover {
+      background: #2C313A;
+      color: #FFFFFF;
+    }
+
+    .ctrl-btn.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .ctrl-select {
+      appearance: none;
+      background: #1F2329;
+      color: #F5F5F4;
+      border: 1px solid #313640;
+      border-radius: 9px;
+      padding: 6px 28px 6px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%239CA3AF' viewBox='0 0 256 256'%3E%3Cpath d='M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+    }
+
+    .review-status-strip {
+      max-width: 1480px;
+      margin: 8px auto 0;
+      padding-top: 8px;
+      border-top: 1px solid #262A31;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: #9CA3AF;
+    }
+
+    .status-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #1F2329;
+      border: 1px solid #313640;
+      color: #E5E7EB;
+      font-size: 11px;
+    }
+
+    .status-pill strong { color: #2DD4BF; font-weight: 600; }
+
+    /* ── Review Notes Drawer ── */
+    .notes-panel {
+      max-width: 1480px;
+      margin: 10px auto 0;
+      background: #181B20;
+      border: 1px solid #2E343E;
+      border-radius: 12px;
+      padding: 12px;
+      display: none;
+    }
+    .notes-panel.open { display: block; }
+    .notes-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .notes-input {
+      flex: 1;
+      background: #111317;
+      border: 1px solid #313640;
+      border-radius: 8px;
+      color: #F5F5F4;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    .notes-list {
+      margin: 10px 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 160px;
+      overflow-y: auto;
+    }
+    .note-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #1F2329;
+      border: 1px solid #2D323B;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      color: #E5E7EB;
+    }
+    .note-meta {
+      font-size: 11px;
+      color: #2DD4BF;
+      font-family: var(--font-mono);
+      margin-right: 8px;
+    }
+    .note-del {
+      background: transparent;
+      border: 0;
+      color: #9CA3AF;
+      cursor: pointer;
+      font-size: 12px;
+      padding: 2px 6px;
+    }
+    .note-del:hover { color: #F87171; }
+
+    /* ── Preview Stage ── */
+    .stage-wrapper {
+      padding: 20px 16px 48px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: calc(100vh - 100px);
+    }
+
+    .stage-wrapper.clean-mode {
+      padding: 0;
+    }
+
+    .viewport-frame {
+      width: 1440px;
+      max-width: 100%;
+      background: var(--surface-canvas);
+      border-radius: 20px;
+      border: 1px solid #CFD5DD;
+      box-shadow: 0 24px 70px rgba(18, 20, 23, 0.16);
+      overflow: hidden;
+      transition: width 400ms var(--motion-curve);
+      position: relative;
+    }
+
+    .stage-wrapper.clean-mode .viewport-frame {
+      border-radius: 0;
+      border: 0;
+      box-shadow: none;
+    }
+
+    .viewport-frame[data-viewport="1440"] { width: 1440px; }
+    .viewport-frame[data-viewport="768"] { width: 768px; }
+    .viewport-frame[data-viewport="390"] { width: 390px; }
+
+    /* ── Prototype Typography & Direction ── */
+    .proto-root {
+      background: var(--surface-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-arabic), var(--font-latin), system-ui, sans-serif;
+      line-height: 1.6;
+      min-height: 600px;
+      position: relative;
+      overflow-x: clip;
+    }
+
+    .proto-root[dir="ltr"] {
+      font-family: var(--font-latin), var(--font-arabic), system-ui, sans-serif;
+    }
+
+    .proto-root[dir="rtl"] * {
+      letter-spacing: 0 !important;
+      font-style: normal !important;
+    }
+
+    .ltr-isolate {
+      unicode-bidi: isolate;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding-inline: 24px;
+    }
+
+    .viewport-frame[data-viewport="390"] .container {
+      padding-inline: 16px;
+    }
+
+    /* Direction 2 Variant Overrides (High-Contrast Editorial) */
+    .proto-root[data-direction="editorial"] {
+      --surface-canvas: #EDEFF2;
+    }
+    .proto-root[data-direction="editorial"] .hero-card {
+      background: var(--surface-creator);
+      color: var(--surface-creator-text);
+      border-color: var(--surface-creator-border);
+    }
+    .proto-root[data-direction="editorial"] .hero-eyebrow {
+      background: var(--surface-creator-elevated);
+      border-color: var(--surface-creator-border);
+      color: var(--accent-on-dark);
+    }
+    .proto-root[data-direction="editorial"] .hero-subtitle {
+      color: var(--ink-creator-secondary);
+    }
+    .proto-root[data-direction="editorial"] .hero-media-box {
+      background: var(--surface-creator-elevated);
+      border-color: var(--surface-creator-border);
+    }
+    .proto-root[data-direction="editorial"] .hero-arrow {
+      background: var(--surface-creator-elevated);
+      border-color: var(--surface-creator-border);
+      color: var(--surface-creator-text);
+    }
+
+    /* ── Glass Surface (Strictly Floating Nav & Overlays) ── */
+    .glass {
+      background: rgba(244, 246, 248, 0.84);
+      backdrop-filter: blur(20px) saturate(1.4);
+      -webkit-backdrop-filter: blur(20px) saturate(1.4);
+      border: 1px solid rgba(223, 227, 232, 0.85);
+    }
+
+    /* ── A. Top Header ── */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 12px 24px 0;
+    }
+    .viewport-frame[data-viewport="390"] .site-header {
+      padding: 10px 16px 0;
+    }
+
+    .header-nav {
+      max-width: 1280px;
+      margin: 0 auto;
+      height: 64px;
+      border-radius: 16px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+    }
+    .viewport-frame[data-viewport="390"] .header-nav {
+      padding: 0 12px;
+      height: 60px;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink-primary);
+      min-height: 44px;
+      padding-inline: 4px;
+    }
+    .brand-wordmark {
+      font-family: var(--font-latin);
+      font-weight: 700;
+      font-size: 15px;
+      white-space: nowrap;
+      color: var(--ink-primary);
+    }
+    .viewport-frame[data-viewport="390"] .brand-wordmark {
+      font-size: 13px;
+    }
+
+    .header-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .viewport-frame[data-viewport="390"] .header-links,
+    .viewport-frame[data-viewport="768"] .header-links {
+      display: none;
+    }
+
+    .header-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      transition: background 200ms var(--motion-curve), color 200ms var(--motion-curve);
+    }
+    .header-link:hover {
+      background: var(--surface-card);
+      color: var(--ink-primary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--surface-card-border);
+      background: var(--surface-card);
+      color: var(--ink-primary);
+      cursor: pointer;
+      transition: border-color 200ms var(--motion-curve), transform 150ms var(--motion-curve);
+    }
+    .icon-btn:hover { border-color: var(--border-interactive); }
+    .icon-btn:active { transform: scale(0.97); }
+
+    .lang-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--surface-card-border);
+      background: var(--surface-card);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 200ms var(--motion-curve), transform 150ms var(--motion-curve);
+    }
+    .lang-btn:hover { border-color: var(--border-interactive); }
+    .lang-btn:active { transform: scale(0.97); }
+
+    /* ── B. Hero Slider ── */
+    .section-hero {
+      padding: 20px 0 16px;
+      scroll-margin-top: 88px;
+    }
+    .viewport-frame[data-viewport="390"] .section-hero {
+      padding: 12px 0 12px;
+    }
+
+    .hero-card {
+      background: var(--surface-card);
+      border: 1px solid var(--surface-card-border);
+      border-radius: var(--radius-2xl);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      transition: background 400ms var(--motion-curve), color 400ms var(--motion-curve), border-color 400ms var(--motion-curve);
+    }
+
+    .hero-card.is-dark {
+      background: var(--surface-creator);
+      color: var(--surface-creator-text);
+      border-color: var(--surface-creator-border);
+      box-shadow: var(--shadow-elevated);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 40px;
+      padding: 40px;
+    }
+
+    .viewport-frame[data-viewport="768"] .hero-grid {
+      grid-template-columns: 1fr;
+      gap: 24px;
+      padding: 24px;
+    }
+    .viewport-frame[data-viewport="390"] .hero-grid {
+      grid-template-columns: 1fr;
+      gap: 16px;
+      padding: 16px;
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .viewport-frame[data-viewport="768"] .hero-copy,
+    .viewport-frame[data-viewport="390"] .hero-copy {
+      order: 2;
+    }
+    .viewport-frame[data-viewport="768"] .hero-media-wrap,
+    .viewport-frame[data-viewport="390"] .hero-media-wrap {
+      order: 1;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--surface-card-border);
+      background: var(--surface-canvas);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .hero-card.is-dark .hero-eyebrow {
+      background: var(--surface-creator-elevated);
+      border-color: var(--surface-creator-border);
+      color: var(--accent-on-dark);
+    }
+
+    .hero-title {
+      margin: 14px 0 0;
+      font-size: 48px;
+      line-height: 1.2;
+      font-weight: 700;
+      max-width: 680px;
+      text-wrap: balance;
+    }
+    .proto-root[dir="ltr"] .hero-title { line-height: 1.12; }
+    .viewport-frame[data-viewport="768"] .hero-title { font-size: 36px; }
+    .viewport-frame[data-viewport="390"] .hero-title { font-size: 28px; line-height: 1.28; }
+
+    .hero-subtitle {
+      margin: 12px 0 0;
+      font-size: 18px;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+      max-width: 540px;
+      text-wrap: pretty;
+    }
+    .hero-card.is-dark .hero-subtitle { color: var(--ink-creator-secondary); }
+    .viewport-frame[data-viewport="390"] .hero-subtitle { font-size: 15px; }
+
+    .hero-actions {
+      margin-top: 28px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .viewport-frame[data-viewport="390"] .hero-actions { margin-top: 20px; }
+
+    .btn-primary {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 20px;
+      border-radius: var(--radius-lg);
+      background: var(--accent);
+      color: var(--accent-fg);
+      border: 0;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 200ms var(--motion-curve), transform 150ms var(--motion-curve);
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .hero-arrows {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-arrow {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--surface-card-border);
+      background: var(--surface-canvas);
+      color: var(--ink-primary);
+      cursor: pointer;
+      transition: border-color 200ms var(--motion-curve), transform 150ms var(--motion-curve);
+    }
+    .hero-card.is-dark .hero-arrow {
+      background: var(--surface-creator-elevated);
+      border-color: var(--surface-creator-border);
+      color: var(--surface-creator-text);
+    }
+    .hero-arrow:hover { border-color: var(--border-interactive); }
+    .hero-arrow:active { transform: scale(0.96); }
+
+    /* Nested radius: outer 24px - 16px/40px padding -> inner 16px (mobile 12px) */
+    .hero-media-box {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      width: 100%;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      border: 1px solid var(--surface-card-border);
+      background: var(--surface-canvas);
+    }
+    .hero-card.is-dark .hero-media-box {
+      background: var(--surface-creator-elevated);
+      border-color: var(--surface-creator-border);
+    }
+    .viewport-frame[data-viewport="390"] .hero-media-box {
+      border-radius: var(--radius-lg);
+    }
+
+    .hero-media-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hero-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 16px;
+      border-top: 1px solid var(--surface-card-border);
+    }
+    .hero-card.is-dark .hero-dots { border-top-color: var(--surface-creator-border); }
+
+    .dot-btn {
+      appearance: none;
+      height: 8px;
+      width: 8px;
+      border-radius: var(--radius-full);
+      border: 0;
+      padding: 0;
+      background: #CBD2DC;
+      cursor: pointer;
+      transition: width 300ms var(--motion-curve), background 300ms var(--motion-curve);
+    }
+    .dot-btn.active {
+      width: 28px;
+      background: var(--accent);
+    }
+    .hero-card.is-dark .dot-btn.active { background: var(--accent-on-dark); }
+
+    /* ── C. Brand Statement (Refined + B11 Word Reveal) ── */
+    .section-statement {
+      padding: 12px 0;
+      scroll-margin-top: 88px;
+    }
+    .statement-card {
+      border-radius: var(--radius-2xl);
+      padding: 28px 32px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+      background: var(--surface-card);
+      border: 1px solid var(--surface-card-border);
+    }
+    .viewport-frame[data-viewport="390"] .statement-card {
+      padding: 20px 16px;
+    }
+    .statement-headline {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 24px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .viewport-frame[data-viewport="390"] .statement-headline { font-size: 20px; }
+    .statement-accent { color: var(--accent); }
+    .statement-subline {
+      margin: 8px auto 0;
+      max-width: 560px;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+    .reveal-word {
+      display: inline-block;
+      transition: opacity 500ms var(--motion-curve), color 500ms var(--motion-curve);
+    }
+
+    /* ── D. Categories Slider (16 exact items, 2 slides × 8) ── */
+    .section-categories {
+      padding: 32px 0;
+      scroll-margin-top: 88px;
+    }
+    .viewport-frame[data-viewport="390"] .section-categories { padding: 24px 0; }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .section-eyebrow {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .section-title {
+      margin: 4px 0 0;
+      font-size: 30px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--ink-primary);
+    }
+    .viewport-frame[data-viewport="390"] .section-title { font-size: 22px; }
+
+    .cat-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cat-page-label {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-inline-end: 4px;
+      white-space: nowrap;
+    }
+    .viewport-frame[data-viewport="390"] .cat-page-label { display: none; }
+
+    .cat-viewport {
+      margin-top: 20px;
+      background: var(--surface-card);
+      border: 1px solid var(--surface-card-border);
+      border-radius: var(--radius-2xl);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+    .viewport-frame[data-viewport="390"] .cat-viewport {
+      padding: 16px 12px;
+    }
+
+    .cat-track {
+      display: flex;
+      width: 200%;
+      direction: ltr;
+      transition: transform 500ms var(--motion-curve);
+    }
+    .cat-slide {
+      width: 50%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .viewport-frame[data-viewport="390"] .cat-slide {
+      gap: 10px 6px;
+    }
+
+    .cat-item {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: var(--radius-xl);
+      padding: 14px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      color: var(--ink-primary);
+      font-family: inherit;
+      transition: background 250ms var(--motion-curve), border-color 250ms var(--motion-curve), transform 150ms var(--motion-curve);
+    }
+    .viewport-frame[data-viewport="390"] .cat-item { padding: 8px 4px; gap: 8px; }
+    .cat-item:hover {
+      background: var(--surface-canvas);
+      border-color: var(--surface-card-border);
+    }
+    .cat-item.selected {
+      background: rgba(15, 118, 110, 0.06);
+      border-color: var(--accent);
+    }
+    .cat-item:active { transform: scale(0.97); }
+
+    .cat-icon-circle {
+      width: 60px;
+      height: 60px;
+      border-radius: var(--radius-full);
+      background: var(--surface-canvas);
+      border: 1px solid var(--surface-card-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      transition: background 250ms var(--motion-curve), color 250ms var(--motion-curve), border-color 250ms var(--motion-curve);
+    }
+    .viewport-frame[data-viewport="390"] .cat-icon-circle {
+      width: 50px;
+      height: 50px;
+    }
+    .cat-item.selected .cat-icon-circle,
+    .cat-item:hover .cat-icon-circle {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    .cat-label {
+      font-size: 13px;
+      font-weight: 500;
+      text-align: center;
+      line-height: 1.35;
+      color: var(--ink-primary);
+    }
+    .viewport-frame[data-viewport="390"] .cat-label { font-size: 12px; }
+
+    .cat-footer {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--surface-card-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .cat-selected-pill {
+      font-size: 13px;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* ── E. Black Friday Banner ── */
+    .section-bf {
+      padding: 16px 0;
+      scroll-margin-top: 88px;
+    }
+    .bf-banner {
+      background: var(--surface-creator);
+      color: var(--surface-creator-text);
+      border: 1px solid var(--surface-creator-border);
+      border-radius: var(--radius-2xl);
+      padding: 40px;
+      box-shadow: var(--shadow-elevated);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .viewport-frame[data-viewport="768"] .bf-banner,
+    .viewport-frame[data-viewport="390"] .bf-banner {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 24px 20px;
+    }
+    .bf-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--surface-creator-border);
+      background: var(--surface-creator-elevated);
+      color: var(--accent-on-dark);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .bf-title {
+      margin: 12px 0 0;
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--surface-creator-text);
+    }
+    .viewport-frame[data-viewport="390"] .bf-title { font-size: 26px; }
+    .bf-subtitle {
+      margin: 10px 0 0;
+      max-width: 580px;
+      font-size: 15px;
+      color: var(--ink-creator-secondary);
+    }
+
+    /* ── F. Promo Tiles (2×2 Grid) ── */
+    .section-promo {
+      padding: 32px 0 40px;
+      scroll-margin-top: 88px;
+    }
+    .viewport-frame[data-viewport="390"] .section-promo { padding: 24px 0 32px; }
+
+    .promo-grid {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .viewport-frame[data-viewport="390"] .promo-grid {
+      gap: 12px;
+    }
+
+    .promo-tile {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: var(--radius-2xl);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      border: 1px solid var(--surface-card-border);
+      transition: transform 300ms var(--motion-curve), box-shadow 300ms var(--motion-curve);
+    }
+    .promo-tile:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-elevated);
+    }
+    .viewport-frame[data-viewport="390"] .promo-tile {
+      padding: 12px;
+      border-radius: var(--radius-xl);
+    }
+
+    .promo-tile.variant-light { background: var(--surface-card); color: var(--ink-primary); box-shadow: var(--shadow-card); }
+    .promo-tile.variant-slate { background: var(--surface-subtle); color: var(--ink-primary); box-shadow: var(--shadow-card); }
+    .promo-tile.variant-dark { background: var(--surface-creator); color: var(--surface-creator-text); border-color: var(--surface-creator-border); box-shadow: var(--shadow-elevated); }
+    .promo-tile.variant-teal { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); box-shadow: var(--shadow-elevated); }
+
+    .promo-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .promo-eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .variant-light .promo-eyebrow,
+    .variant-slate .promo-eyebrow { background: var(--surface-card); border: 1px solid var(--surface-card-border); color: var(--accent); }
+    .variant-dark .promo-eyebrow { background: var(--surface-creator-elevated); color: var(--accent-on-dark); }
+    .variant-teal .promo-eyebrow { background: var(--accent-hover); color: #FFFFFF; }
+
+    .promo-title {
+      margin: 8px 0 0;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .viewport-frame[data-viewport="390"] .promo-title {
+      font-size: 14px;
+      margin-top: 6px;
+    }
+    .promo-subtitle {
+      margin: 4px 0 0;
+      font-size: 14px;
+      opacity: 0.85;
+    }
+    .viewport-frame[data-viewport="390"] .promo-subtitle { display: none; }
+
+    .promo-arrow {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid currentColor;
+      opacity: 0.8;
+    }
+    .viewport-frame[data-viewport="390"] .promo-arrow { display: none; }
+
+    /* Nested radius: outer 24px - 24px = 0 -> use 12px; mobile outer 16px - 12px = 4px -> use 8px */
+    .promo-img-wrap {
+      margin-top: 12px;
+      flex: 1;
+      min-height: 0;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid rgba(18, 20, 23, 0.08);
+      background: var(--surface-card);
+    }
+    .variant-dark .promo-img-wrap { background: var(--surface-creator-elevated); border-color: var(--surface-creator-border); }
+    .variant-teal .promo-img-wrap { background: var(--surface-creator); border-color: rgba(255, 255, 255, 0.2); }
+    .viewport-frame[data-viewport="390"] .promo-img-wrap { border-radius: var(--radius-md); margin-top: 8px; }
+
+    .promo-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 500ms var(--motion-curve);
+    }
+    .promo-tile:hover .promo-img-wrap img { transform: scale(1.03); }
+
+    /* ── G. Footer ── */
+    .site-footer {
+      border-top: 1px solid var(--surface-card-border);
+      background: var(--surface-card);
+      padding: 36px 0;
+    }
+    .viewport-frame[data-viewport="390"] .site-footer {
+      padding: 28px 0 110px;
+    }
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .footer-tagline { margin: 8px 0 0; font-size: 14px; color: var(--ink-secondary); }
+    .footer-copy { margin: 0; font-size: 12px; color: var(--ink-muted); }
+
+    /* ── H. Mobile Bottom Navigation (Mobile 390px or Component Focus) ── */
+    .bottom-nav-wrap {
+      display: none;
+      position: sticky;
+      bottom: 0;
+      z-index: 120;
+      padding: 0 12px 12px;
+      pointer-events: none;
+    }
+    .viewport-frame[data-viewport="390"] .bottom-nav-wrap,
+    .bottom-nav-wrap.force-show {
+      display: block;
+    }
+    .bottom-nav {
+      pointer-events: auto;
+      max-width: 400px;
+      margin: 0 auto;
+      border-radius: 18px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: end;
+      box-shadow: var(--shadow-overlay);
+    }
+    .bnav-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 48px;
+      border-radius: 12px;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .bnav-btn.active { color: var(--accent); font-weight: 600; }
+    .bnav-wa-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .bnav-wa-btn {
+      appearance: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 999px;
+      border: 4px solid var(--surface-canvas);
+      background: var(--accent);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translateY(-10px);
+      box-shadow: var(--shadow-elevated);
+      cursor: pointer;
+    }
+    .bnav-wa-label {
+      margin-top: -6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    /* ── Modals (Search & BottomNav Honest Preview Sheets) ── */
+    .proto-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(18, 20, 23, 0.45);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 110px 16px 24px;
+    }
+    .proto-modal-backdrop.open { display: flex; }
+    .proto-modal-card {
+      width: 100%;
+      max-width: 520px;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow-overlay);
+    }
+    .search-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .search-input {
+      flex: 1;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--surface-card-border);
+      background: var(--surface-card);
+      padding: 0 14px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--ink-primary);
+    }
+    .search-results {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .search-chip {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-card);
+      border: 1px solid var(--surface-card-border);
+      font-size: 13px;
+      font-weight: 500;
+      text-align: start;
+      cursor: pointer;
+    }
+    .search-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── Implementation Status Audit Page ── */
+    .audit-page {
+      padding: 40px 24px 64px;
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+    .audit-card {
+      background: var(--surface-card);
+      border: 1px solid var(--surface-card-border);
+      border-radius: var(--radius-2xl);
+      padding: 28px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 20px;
+    }
+    .audit-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      font-size: 14px;
+    }
+    .audit-table th, .audit-table td {
+      padding: 12px;
+      border-bottom: 1px solid var(--surface-card-border);
+      text-align: start;
+    }
+    .tag-done {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(4, 120, 87, 0.1);
+      color: #047857;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .tag-pending {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(180, 83, 9, 0.12);
+      color: #B45309;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Component Focus Stage */
+    .focus-stage {
+      padding: 40px 24px;
+      min-height: 520px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+    }
+    .focus-caption {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(15, 118, 110, 0.08);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- ══════════════════════════════════════════════════════════════
+       INTERACTIVE DESIGN REVIEW CONTROL PANEL
+       ══════════════════════════════════════════════════════════════ -->
+  <aside class="review-shell" aria-label="Design Review Controls">
+    <div class="review-bar">
+      <div class="review-brand">
+        <span class="review-badge">Phase 1 Proposal</span>
+        <span class="review-title">One Zero Three — Interactive Design Exploration</span>
+      </div>
+
+      <div class="review-controls">
+        <!-- A. Design Direction Selector -->
+        <div class="ctrl-group" role="group" aria-label="Design Direction">
+          <span class="ctrl-label">Direction</span>
+          <button type="button" class="ctrl-btn active" data-ctrl="direction" data-val="kinetic">Kinetic Modular</button>
+          <button type="button" class="ctrl-btn" data-ctrl="direction" data-val="editorial">Editorial Contrast</button>
+        </div>
+
+        <!-- B. Page Selector -->
+        <select id="pageSelect" class="ctrl-select" aria-label="Page Selector">
+          <option value="homepage">Page: Homepage (Implemented)</option>
+          <option value="global">Page: Global Components</option>
+          <option value="audit">Page: Docs vs Code Status</option>
+        </select>
+
+        <!-- C. Section Selector -->
+        <select id="sectionSelect" class="ctrl-select" aria-label="Section Selector"></select>
+
+        <!-- F. Preview Mode -->
+        <div class="ctrl-group" role="group" aria-label="Preview Mode">
+          <button type="button" class="ctrl-btn active" data-ctrl="mode" data-val="full">Full Page</button>
+          <button type="button" class="ctrl-btn" data-ctrl="mode" data-val="section">Section</button>
+          <button type="button" class="ctrl-btn" data-ctrl="mode" data-val="component">Component</button>
+        </div>
+
+        <!-- D. Language Toggle -->
+        <div class="ctrl-group" role="group" aria-label="Language">
+          <button type="button" class="ctrl-btn active" data-ctrl="lang" data-val="ar">العربية (RTL)</button>
+          <button type="button" class="ctrl-btn" data-ctrl="lang" data-val="en">English (LTR)</button>
+        </div>
+
+        <!-- E. Viewport Toggle -->
+        <div class="ctrl-group" role="group" aria-label="Viewport">
+          <button type="button" class="ctrl-btn active" data-ctrl="viewport" data-val="1440">1440px</button>
+          <button type="button" class="ctrl-btn" data-ctrl="viewport" data-val="768">768px</button>
+          <button type="button" class="ctrl-btn" data-ctrl="viewport" data-val="390">390px</button>
+        </div>
+
+        <!-- G. Review Notes Toggle -->
+        <button type="button" id="toggleNotesBtn" class="ctrl-btn" style="border:1px solid #313640;">Notes (<span id="notesCount">0</span>)</button>
+      </div>
+    </div>
+
+    <div class="review-status-strip">
+      <div class="status-pills">
+        <span class="status-pill">Direction: <strong id="statusDirection">Kinetic Modular</strong></span>
+        <span class="status-pill">Page: <strong id="statusPage">Homepage</strong></span>
+        <span class="status-pill">Section: <strong id="statusSection">All Sections</strong></span>
+        <span class="status-pill">Locale: <strong id="statusLocale">ar (RTL)</strong></span>
+        <span class="status-pill">Viewport: <strong id="statusViewport">1440px</strong></span>
+      </div>
+      <span>Source of truth: <code>src/app/[locale]/page.tsx</code> · Production files untouched</span>
+    </div>
+
+    <div id="notesPanel" class="notes-panel">
+      <div class="notes-row">
+        <input id="noteInput" class="notes-input" type="text" placeholder="Add a temporary design review note for the active section..." />
+        <button type="button" id="addNoteBtn" class="ctrl-btn active">Add Note</button>
+      </div>
+      <ul id="notesList" class="notes-list"></ul>
+    </div>
+  </aside>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       PROTOTYPE VIEWPORT STAGE
+       ══════════════════════════════════════════════════════════════ -->
+  <main class="stage-wrapper" id="stageWrapper">
+    <div class="viewport-frame" id="viewportFrame" data-viewport="1440">
+      <div class="proto-root" id="protoRoot" dir="rtl" lang="ar" data-direction="kinetic">
+
+        <!-- A. HEADER -->
+        <header class="site-header" data-section-id="header">
+          <nav class="header-nav glass" aria-label="Primary">
+            <a href="#top" class="brand-mark">
+              <svg width="30" height="30" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <rect width="28" height="28" rx="8" fill="#121417"/>
+                <path d="M8.5 9.5V18.5M14 9.5C15.6569 9.5 17 10.8431 17 12.5V15.5C17 17.1569 15.6569 18.5 14 18.5C12.3431 18.5 11 17.1569 11 15.5V12.5C11 10.8431 12.3431 9.5 14 9.5ZM19.5 9.5H21.5L20 13.25C21.1 13.6 21.75 14.5 21.75 15.75C21.75 17.3 20.6 18.5 19.1 18.5H18.5" stroke="#F5F5F4" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="22.5" cy="6" r="2" fill="#2DD4BF"/>
+              </svg>
+              <span class="brand-wordmark ltr-isolate">ONE ZERO THREE</span>
+            </a>
+
+            <ul class="header-links">
+              <li><a href="#sec-categories" class="header-link" data-i18n="header.categories">الفئات</a></li>
+              <li><a href="#sec-bf" class="header-link" data-i18n="header.blackFriday">الجمعة السوداء</a></li>
+              <li><a href="#sec-promo" class="header-link" data-i18n="header.offers">العروض</a></li>
+            </ul>
+
+            <div class="header-actions">
+              <button type="button" class="icon-btn" id="openSearchBtn" aria-label="Search">
+                <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+                  <path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/>
+                </svg>
+              </button>
+              <button type="button" class="lang-btn" id="protoLangSwitch">
+                <svg width="18" height="18" viewBox="0 0 256 256" fill="none" stroke="var(--accent)" stroke-width="18" aria-hidden="true">
+                  <circle cx="128" cy="128" r="96"/><path d="M36 96h184M36 160h184M128 32c28 28 28 164 0 192M128 32c-28 28-28 164 0 192"/>
+                </svg>
+                <span data-i18n="a11y.switchLanguage">English</span>
+              </button>
+            </div>
+          </nav>
+        </header>
+
+        <!-- B. HOMEPAGE SECTIONS -->
+        <div id="homepageContainer">
+          <!-- 1. Hero Slider -->
+          <section id="sec-hero" class="section-hero" data-section-id="hero">
+            <div class="container">
+              <div class="hero-card" id="heroCard">
+                <div class="hero-grid">
+                  <div class="hero-copy">
+                    <span class="hero-eyebrow" id="heroEyebrow"></span>
+                    <h1 class="hero-title" id="heroTitle"></h1>
+                    <p class="hero-subtitle" id="heroSubtitle"></p>
+                    <div class="hero-actions">
+                      <a href="#sec-categories" class="btn-primary" id="heroCta">
+                        <span id="heroCtaLabel"></span>
+                        <svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" id="heroCtaArrow" aria-hidden="true">
+                          <path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/>
+                        </svg>
+                      </a>
+                      <div class="hero-arrows">
+                        <button type="button" class="hero-arrow" id="heroPrev" aria-label="Previous slide">
+                          <svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/></svg>
+                        </button>
+                        <button type="button" class="hero-arrow" id="heroNext" aria-label="Next slide">
+                          <svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/></svg>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="hero-media-wrap">
+                    <div class="hero-media-box">
+                      <img id="heroImg" src="../public/images/hero-setup.jpg" alt="" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="hero-dots" id="heroDots">
+                  <button type="button" class="dot-btn active" data-slide="0" aria-label="Slide 1"></button>
+                  <button type="button" class="dot-btn" data-slide="1" aria-label="Slide 2"></button>
+                  <button type="button" class="dot-btn" data-slide="2" aria-label="Slide 3"></button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. Brand Statement -->
+          <section id="sec-statement" class="section-statement" data-section-id="statement">
+            <div class="container">
+              <div class="statement-card">
+                <div class="statement-headline">
+                  <svg width="22" height="22" viewBox="0 0 256 256" fill="var(--accent)" aria-hidden="true">
+                    <path d="M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.28,23.51,138.44,16,128,16s-18.28,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14-3.27,1.36-8.69,1.44-13.94,1.52-9.76.15-20.82.31-28.51,8s-7.85,18.75-8,28.51c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.72,16,117.56,16,128s7.51,18.28,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.28-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.72,225.86,102.82Zm-52.2,6.84-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z"/>
+                  </svg>
+                  <bdi dir="ltr">One Zero Three</bdi>
+                  <span>—</span>
+                  <span class="statement-accent" data-i18n="statement.headline">أفضل سعر في مصر</span>
+                </div>
+                <p class="statement-subline" id="statementSubline" data-i18n="statement.subline"></p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3. Categories Slider (16 exact items, 2 slides × 8) -->
+          <section id="sec-categories" class="section-categories" data-section-id="categories">
+            <div class="container">
+              <div class="section-head">
+                <div>
+                  <p class="section-eyebrow" data-i18n="categories.eyebrow">تصفح حسب الفئة</p>
+                  <h2 class="section-title" data-i18n="categories.title">كل فئات الموبايل وصناعة المحتوى</h2>
+                </div>
+                <div class="cat-controls">
+                  <span class="cat-page-label" id="catPageLabel">صفحة 1 من 2</span>
+                  <button type="button" class="hero-arrow" id="catPrev" aria-label="Previous categories">
+                    <svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/></svg>
+                  </button>
+                  <button type="button" class="hero-arrow" id="catNext" aria-label="Next categories">
+                    <svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="cat-viewport">
+                <div class="cat-track" id="catTrack">
+                  <div class="cat-slide" id="catSlide1"></div>
+                  <div class="cat-slide" id="catSlide2"></div>
+                </div>
+
+                <div class="cat-footer">
+                  <span class="cat-selected-pill" id="catSelectedText"></span>
+                  <div style="display:flex; gap:6px;">
+                    <button type="button" class="dot-btn active" id="catDot0" aria-label="Slide 1"></button>
+                    <button type="button" class="dot-btn" id="catDot1" aria-label="Slide 2"></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. Black Friday Banner -->
+          <section id="sec-bf" class="section-bf" data-section-id="black-friday">
+            <div class="container">
+              <div class="bf-banner">
+                <div>
+                  <span class="bf-badge">
+                    <svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M197.58,129.06l-51.61-19-19-51.65a15.92,15.92,0,0,0-29.88,0L78.07,110l-51.65,19a15.92,15.92,0,0,0,0,29.88L78,178l19,51.62a15.92,15.92,0,0,0,29.88,0l19-51.61,51.65-19a15.92,15.92,0,0,0,0-29.88Z"/></svg>
+                    <span class="ltr-isolate" data-i18n="blackFriday.badge">BLACK FRIDAY CAMPAIGN</span>
+                  </span>
+                  <h2 class="bf-title" data-i18n="blackFriday.title">عروض الجمعة السوداء من One Zero Three</h2>
+                  <p class="bf-subtitle" data-i18n="blackFriday.subtitle"></p>
+                </div>
+                <a href="#sec-promo" class="btn-primary" style="flex-shrink:0;">
+                  <span data-i18n="blackFriday.cta">تصفح العروض المختارة</span>
+                  <svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M205.66,149.66l-72,72a8,8,0,0,1-11.32,0l-72-72a8,8,0,0,1,11.32-11.32L120,196.69V40a8,8,0,0,1,16,0V196.69l58.34-58.35a8,8,0,0,1,11.32,11.32Z"/></svg>
+                </a>
+              </div>
+            </div>
+          </section>
+
+          <!-- 5. Four Square Promo Tiles -->
+          <section id="sec-promo" class="section-promo" data-section-id="promo-tiles">
+            <div class="container">
+              <div>
+                <p class="section-eyebrow" data-i18n="promoTiles.eyebrow">عروض مختارة</p>
+                <h2 class="section-title" data-i18n="promoTiles.title">أربع فئات تتصدر التشكيلة</h2>
+              </div>
+
+              <div class="promo-grid" id="promoGrid"></div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Docs vs Code Status Page -->
+        <div id="auditPageContainer" class="audit-page hidden">
+          <div class="audit-card">
+            <h2 style="margin:0; font-size:24px;">One Zero Three — Current Implementation Audit</h2>
+            <p style="margin:8px 0 0; color:var(--ink-secondary); font-size:14px;">
+              Honest inventory comparing <code>docs/project-brief.md</code> against actual routes in <code>src/</code>.
+              No unimplemented flows or invented prices have been fabricated in this preview.
+            </p>
+            <table class="audit-table">
+              <thead>
+                <tr>
+                  <th>Capability / Route</th>
+                  <th>Status in <code>src/</code></th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Homepage (<code>/[locale]</code> — 5 sections)</td>
+                  <td><span class="tag-done">Implemented</span></td>
+                  <td>Header, HeroSlider (3 slides), BrandStatement, CategorySlider (16 categories), BlackFridayBanner, PromoTiles (4), Footer, Mobile BottomNav.</td>
+                </tr>
+                <tr>
+                  <td>Bilingual AR (RTL) / EN (LTR)</td>
+                  <td><span class="tag-done">Implemented</span></td>
+                  <td><code>src/messages/ar.json</code> &amp; <code>src/messages/en.json</code> + <code>IBM Plex Sans Arabic</code> &amp; <code>Geist</code>.</td>
+                </tr>
+                <tr>
+                  <td>Catalog &amp; Filtering (<code>/catalog</code>)</td>
+                  <td><span class="tag-pending">Not Yet Implemented</span></td>
+                  <td>Planned in <code>docs/project-brief.md</code>; no catalog route or product SKU data exists in <code>src/</code> yet.</td>
+                </tr>
+                <tr>
+                  <td>Product Detail Page (<code>/products/[slug]</code>)</td>
+                  <td><span class="tag-pending">Not Yet Implemented</span></td>
+                  <td>No product detail route or pricing data exists in <code>src/</code> yet.</td>
+                </tr>
+                <tr>
+                  <td>Live Cart Drawer &amp; Checkout</td>
+                  <td><span class="tag-pending">Not Yet Implemented</span></td>
+                  <td>Mobile BottomNav Cart button currently opens an honest preview sheet.</td>
+                </tr>
+                <tr>
+                  <td>Mobile Phones "Coming Soon" Waitlist</td>
+                  <td><span class="tag-pending">Not Yet Implemented</span></td>
+                  <td>Documented in <code>docs/content-model.md</code>; not yet built in <code>src/</code>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Component Focus Container -->
+        <div id="componentFocusContainer" class="focus-stage hidden"></div>
+
+        <!-- FOOTER -->
+        <footer class="site-footer" data-section-id="footer">
+          <div class="container">
+            <div class="footer-inner">
+              <div>
+                <a href="#top" class="brand-mark">
+                  <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                    <rect width="28" height="28" rx="8" fill="#121417"/>
+                    <path d="M8.5 9.5V18.5M14 9.5C15.6569 9.5 17 10.8431 17 12.5V15.5C17 17.1569 15.6569 18.5 14 18.5C12.3431 18.5 11 17.1569 11 15.5V12.5C11 10.8431 12.3431 9.5 14 9.5ZM19.5 9.5H21.5L20 13.25C21.1 13.6 21.75 14.5 21.75 15.75C21.75 17.3 20.6 18.5 19.1 18.5H18.5" stroke="#F5F5F4" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="22.5" cy="6" r="2" fill="#2DD4BF"/>
+                  </svg>
+                  <span class="brand-wordmark ltr-isolate">ONE ZERO THREE</span>
+                </a>
+                <p class="footer-tagline" data-i18n="footer.tagline"></p>
+              </div>
+              <p class="footer-copy" data-i18n="footer.copyright"></p>
+            </div>
+          </div>
+        </footer>
+
+        <!-- MOBILE BOTTOM NAV -->
+        <div class="bottom-nav-wrap" id="bottomNavWrap" data-section-id="bottom-nav">
+          <nav class="bottom-nav glass" aria-label="Mobile Bottom Navigation">
+            <button type="button" class="bnav-btn active" data-bnav="home">
+              <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,115.55V208a16,16,0,0,1-16,16H168a16,16,0,0,1-16-16V168a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8v40a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V115.55a16,16,0,0,1,5.17-11.78l80-75.48.11-.11a16,16,0,0,1,21.53,0l.11.11,80,75.48A16,16,0,0,1,224,115.55Z"/></svg>
+              <span data-i18n="bottomNav.home">الرئيسية</span>
+            </button>
+            <button type="button" class="bnav-btn" data-bnav="categories">
+              <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm96,0H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm-96,96H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm96,0H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Z"/></svg>
+              <span data-i18n="bottomNav.categories">الفئات</span>
+            </button>
+            <div class="bnav-wa-wrap">
+              <button type="button" class="bnav-wa-btn" data-bnav="whatsapp" aria-label="WhatsApp">
+                <svg width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M187.58,144.84l-32-16a8,8,0,0,0-8,.5l-14.69,9.8a40.55,40.55,0,0,1-16-16l9.8-14.69a8,8,0,0,0,.5-8l-16-32A8,8,0,0,0,104,64a40,40,0,0,0-40,40,88.1,88.1,0,0,0,88,88,40,40,0,0,0,40-40A8,8,0,0,0,187.58,144.84ZM128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Z"/></svg>
+              </button>
+              <span class="bnav-wa-label" data-i18n="bottomNav.whatsapp">واتساب</span>
+            </div>
+            <button type="button" class="bnav-btn" data-bnav="cart">
+              <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm-88,96A48.05,48.05,0,0,1,80,88a8,8,0,0,1,16,0,32,32,0,0,0,64,0,8,8,0,0,1,16,0A48.05,48.05,0,0,1,128,136Z"/></svg>
+              <span data-i18n="bottomNav.cart">السلة</span>
+            </button>
+            <button type="button" class="bnav-btn" data-bnav="account">
+              <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"/></svg>
+              <span data-i18n="bottomNav.account">حسابي</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- SEARCH MODAL -->
+        <div class="proto-modal-backdrop" id="searchModal" role="dialog" aria-modal="true">
+          <div class="proto-modal-card glass">
+            <div class="search-input-row">
+              <input type="search" id="searchInput" class="search-input" placeholder="" />
+              <button type="button" class="icon-btn" id="closeSearchBtn" aria-label="Close">✕</button>
+            </div>
+            <p style="margin:8px 0 0; font-size:12px; color:var(--ink-muted);" data-i18n="header.searchHint"></p>
+            <div class="search-results" id="searchResults"></div>
+          </div>
+        </div>
+
+        <!-- PREVIEW SHEET MODAL (WhatsApp / Cart / Account) -->
+        <div class="proto-modal-backdrop" id="sheetModal" role="dialog" aria-modal="true">
+          <div class="proto-modal-card glass">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+              <h3 id="sheetTitle" style="margin:0; font-size:18px;"></h3>
+              <button type="button" class="icon-btn" id="closeSheetBtn" aria-label="Close">✕</button>
+            </div>
+            <p id="sheetBody" style="margin:12px 0 18px; font-size:14px; color:var(--ink-secondary);"></p>
+            <button type="button" class="btn-primary" id="sheetDismissBtn" data-i18n="bottomNav.close" style="width:100%;">إغلاق</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <script>
+    /* ── Exact Content from src/messages/*.json & src/data/homepage-prototype.ts ── */
+    const MESSAGES = {
+      ar: {
+        a11y: { switchLanguage: "English" },
+        header: {
+          categories: "الفئات",
+          blackFriday: "الجمعة السوداء",
+          offers: "العروض",
+          searchPlaceholder: "ابحث عن إيربودز، ساعة سمارت، شاحن، مايك...",
+          searchHint: "بحث تجريبي سريع ضمن فئات الصفحة الرئيسية",
+          searchEmpty: "لا توجد فئة مطابقة لبحثك."
+        },
+        statement: {
+          headline: "أفضل سعر في مصر",
+          subline: "جودة مختارة وتوافق موثق لجميع أجهزتك ومعدات التصوير."
+        },
+        categories: {
+          eyebrow: "تصفح حسب الفئة",
+          title: "كل فئات الموبايل وصناعة المحتوى",
+          pageLabel: "صفحة",
+          of: "من",
+          selectedNotice: "تم تحديد فئة"
+        },
+        blackFriday: {
+          badge: "BLACK FRIDAY CAMPAIGN",
+          title: "عروض الجمعة السوداء من One Zero Three",
+          subtitle: "تشكيلة مختارة من السماعات، الشواحن، ومعدات صناعة المحتوى بتجهيزات خاصة للحملة — تفاصيل الباقات تُحدث عند الإطلاق.",
+          cta: "تصفح العروض المختارة"
+        },
+        promoTiles: {
+          eyebrow: "عروض مختارة",
+          title: "أربع فئات تتصدر التشكيلة"
+        },
+        bottomNav: {
+          home: "الرئيسية",
+          categories: "الفئات",
+          whatsapp: "واتساب",
+          cart: "السلة",
+          account: "حسابي",
+          whatsappTitle: "التواصل عبر واتساب",
+          whatsappBody: "سيتم ربط رقم واتساب الرسمي لخدمة العملاء هنا فور اعتماده قبل الإطلاق، دون استخدام أي رقم افتراضي.",
+          cartTitle: "حقيبة التسوق (معاينة)",
+          cartBody: "سلة التسوق الفعلية وإتمام الطلب سيتم تفعيلهما في المرحلة التالية عند ربط الكتالوج الكامل.",
+          accountTitle: "حساب العميل (معاينة)",
+          accountBody: "إدارة الحساب ومتابعة الطلبات ضمن خطة المرحلة القادمة.",
+          close: "إغلاق"
+        },
+        footer: {
+          tagline: "تجهيزات موبايل ومعدات صناعة محتوى بأفضل قيمة في مصر.",
+          copyright: "One Zero Three. جميع الحقوق محفوظة."
+        }
+      },
+      en: {
+        a11y: { switchLanguage: "العربية" },
+        header: {
+          categories: "Categories",
+          blackFriday: "Black Friday",
+          offers: "Offers",
+          searchPlaceholder: "Search earbuds, smartwatch, charger, pro mic...",
+          searchHint: "Quick prototype search across homepage categories",
+          searchEmpty: "No matching category found."
+        },
+        statement: {
+          headline: "Best Price in Egypt",
+          subline: "Verified device compatibility and curated studio gear at honest value."
+        },
+        categories: {
+          eyebrow: "BROWSE BY CATEGORY",
+          title: "All Mobile & Creator Categories",
+          pageLabel: "Slide",
+          of: "of",
+          selectedNotice: "Selected category"
+        },
+        blackFriday: {
+          badge: "BLACK FRIDAY CAMPAIGN",
+          title: "Black Friday at One Zero Three",
+          subtitle: "Curated campaign selections across audio, fast power, projectors, and creator rigs — final campaign terms added at launch.",
+          cta: "Explore Featured Tiles"
+        },
+        promoTiles: {
+          eyebrow: "FEATURED CAMPAIGNS",
+          title: "Four Spotlight Collections"
+        },
+        bottomNav: {
+          home: "Home",
+          categories: "Categories",
+          whatsapp: "WhatsApp",
+          cart: "Cart",
+          account: "Account",
+          whatsappTitle: "WhatsApp Support",
+          whatsappBody: "Our official customer support WhatsApp link will be connected here once confirmed — no placeholder phone number is used.",
+          cartTitle: "Shopping Cart (Preview)",
+          cartBody: "Live cart and checkout flows will be enabled in the next phase alongside the full product catalog.",
+          accountTitle: "Customer Account (Preview)",
+          accountBody: "Customer accounts and order history are scheduled for the next phase.",
+          close: "Close"
+        },
+        footer: {
+          tagline: "Modern mobile accessories and creator gear engineered for everyday value in Egypt.",
+          copyright: "One Zero Three. All rights reserved."
+        }
+      }
+    };
+
+    const HERO_SLIDES = [
+      {
+        eyebrow: { ar: "تشكيلة الصوت والطاقة", en: "AUDIO & POWER ESSENTIALS" },
+        title: { ar: "صوت نقي، وشحن فائق السرعة في كل مكان.", en: "Pure ANC audio paired with compact fast power." },
+        subtitle: { ar: "سماعات لاسلكية بعزل ذكي وشواحن GaN مصممة لتكامل أجهزتك اليومية.", en: "Wireless ANC earbuds and GaN fast chargers engineered to work seamlessly together." },
+        ctaLabel: { ar: "تصفح الفئات", en: "Explore Categories" },
+        image: "../public/images/hero-setup.jpg",
+        theme: "light"
+      },
+      {
+        eyebrow: { ar: "باور بانك و MagSafe", en: "MAGSAFE & PORTABLE POWER" },
+        title: { ar: "طاقة مغناطيسية ثابتة تتحرك معك بدون أسلاك.", en: "Magnetic power that snaps on and moves with you." },
+        subtitle: { ar: "بطاريات محمولة بتثبيت مغناطيسي قوي وشحن منظم يحافظ على بطارية هاتفك.", en: "Slim magnetic battery packs with regulated fast charging to protect battery health." },
+        ctaLabel: { ar: "اكتشف العروض", en: "View Highlights" },
+        image: "../public/images/powerbank-magsafe.jpg",
+        theme: "slate"
+      },
+      {
+        eyebrow: { ar: "استوديو صُنّاع المحتوى", en: "CREATOR STUDIO GEAR" },
+        title: { ar: "صوت احترافي وإضاءة متزنة لكل لقطة.", en: "Studio sound and balanced lighting for every take." },
+        subtitle: { ar: "ميكروفونات لاسلكية، إضاءات LED جيبية، وترايبود ثابت لتصوير الموبايل.", en: "Wireless microphones, pocket RGB LED panels, and precision tripods built for mobile creators." },
+        ctaLabel: { ar: "شاهد عدة المحتوى", en: "See Creator Offers" },
+        image: "../public/images/creator-rig.jpg",
+        theme: "dark"
+      }
+    ];
+
+    const HOME_CATEGORIES = [
+      { id: "cat-1", ar: "إيربودز", en: "Earbuds", path: "M128 40a88 88 0 0 0-88 88v48a24 24 0 0 0 24 24h16a16 16 0 0 0 16-16v-40a16 16 0 0 0-16-16H56a72 72 0 0 1 144 0h-24a16 16 0 0 0-16 16v40a16 16 0 0 0 16 16h16a24 24 0 0 0 24-24v-48a88 88 0 0 0-88-88Z" },
+      { id: "cat-2", ar: "ساعة سمارت", en: "Smartwatch", path: "M88 40h80l8 32h-96Zm0 176h80l8-32h-96ZM72 72h112a16 16 0 0 1 16 16v80a16 16 0 0 1-16 16H72a16 16 0 0 1-16-16V88a16 16 0 0 1 16-16Z" },
+      { id: "cat-3", ar: "هيدفون", en: "Headphones", path: "M128 32a96 96 0 0 0-96 96v56a24 24 0 0 0 24 24h24v-72H48a80 80 0 0 1 160 0h-32v72h24a24 24 0 0 0 24-24v-56a96 96 0 0 0-96-96Z" },
+      { id: "cat-4", ar: "شاحن", en: "Charger", path: "M96 32v48m64-48v48M72 80h112v48a56 56 0 0 1-112 0Zm56 104v40" },
+      { id: "cat-5", ar: "باور بانك", en: "Power Bank", path: "M72 48h112a16 16 0 0 1 16 16v144a16 16 0 0 1-16 16H72a16 16 0 0 1-16-16V64a16 16 0 0 1 16-16Zm60 44-24 44h28l-12 36 28-44h-28Z" },
+      { id: "cat-6", ar: "جراب أندرويد", en: "Android Case", path: "M80 32h96a16 16 0 0 1 16 16v160a16 16 0 0 1-16 16H80a16 16 0 0 1-16-16V48a16 16 0 0 1 16-16Zm24 24h48" },
+      { id: "cat-7", ar: "جراب آيفون", en: "iPhone Case", path: "M80 32h96a16 16 0 0 1 16 16v160a16 16 0 0 1-16 16H80a16 16 0 0 1-16-16V48a16 16 0 0 1 16-16Zm16 24h24v24H96Z" },
+      { id: "cat-8", ar: "مايك تسجيل احترافي", en: "Pro Mic", path: "M128 32a32 32 0 0 0-32 32v64a32 32 0 0 0 64 0V64a32 32 0 0 0-32-32Zm-64 96a64 64 0 0 0 128 0m-64 64v32m-32 0h64" },
+      { id: "cat-9", ar: "إضاءة احترافية", en: "Pro Lighting", path: "M128 72a56 56 0 1 0 56 56 56 56 0 0 0-56-56Zm0-40v16m0 160v16M32 128h16m160 0h16M60 60l12 12m112 112 12 12m0-136-12 12M72 184l-12 12" },
+      { id: "cat-10", ar: "ترايبود", en: "Tripod", path: "M104 48h48v32h-48Zm24 32v144m0-112-64 112m64-112 64 112" },
+      { id: "cat-11", ar: "Android TV", en: "Android TV", path: "M40 56h176a16 16 0 0 1 16 16v104a16 16 0 0 1-16 16H40a16 16 0 0 1-16-16V72a16 16 0 0 1 16-16Zm56 160h64" },
+      { id: "cat-12", ar: "بروجيكتور", en: "Projector", path: "M32 88h192a16 16 0 0 1 16 16v56a16 16 0 0 1-16 16H32a16 16 0 0 1-16-16v-56a16 16 0 0 1 16-16Zm136 44a24 24 0 1 0 24-24 24 24 0 0 0-24 24Z" },
+      { id: "cat-13", ar: "Gaming Stick", en: "Gaming Stick", path: "M64 80h128a40 40 0 0 1 40 40v24a32 32 0 0 1-56 20l-20-20h-56l-20 20a32 32 0 0 1-56-20v-24a40 40 0 0 1 40-40Z" },
+      { id: "cat-14", ar: "شرائط إضاءة", en: "LED Strips", path: "M96 168a56 56 0 1 1 64 0v24H96Zm8 48h48" },
+      { id: "cat-15", ar: "جراب إيربودز", en: "AirPods Case", path: "M128 32 48 64v56c0 52 34 96 80 108 46-12 80-56 80-108V64Zm-24 96 16 16 32-32" },
+      { id: "cat-16", ar: "سبيكر", en: "Speaker", path: "M64 40h128a16 16 0 0 1 16 16v144a16 16 0 0 1-16 16H64a16 16 0 0 1-16-16V56a16 16 0 0 1 16-16Zm64 48a12 12 0 1 0-12-12 12 12 0 0 0 12 12Zm0 88a32 32 0 1 0-32-32 32 32 0 0 0 32 32Z" }
+    ];
+
+    const PROMO_TILES = [
+      { id: "tile-smartwatch", eyebrow: { ar: "الساعات الذكية", en: "SMARTWATCHES" }, title: { ar: "عروض الساعات الذكية", en: "Smartwatch Offers" }, subtitle: { ar: "أناقة التيتانيوم وتوافق كامل مع iOS وأندرويد.", en: "Lightweight titanium builds for iOS & Android." }, image: "../public/images/smartwatch-pro.jpg", variant: "light" },
+      { id: "tile-earbuds", eyebrow: { ar: "الصوت اللاسلكي", en: "WIRELESS AUDIO" }, title: { ar: "عروض الإيربودز والسماعات", en: "Earbuds & AirPods" }, subtitle: { ar: "عزل ضوضاء نشط وبطارية تدوم طوال اليوم.", en: "Active noise cancellation built for all-day clarity." }, image: "../public/images/earbuds-pro.jpg", variant: "slate" },
+      { id: "tile-projector", eyebrow: { ar: "السينما المنزلية", en: "HOME CINEMA" }, title: { ar: "عروض البروجيكتور", en: "Projector Offers" }, subtitle: { ar: "شاشة عملاقة في أي غرفة بتصميم مدمج وذكي.", en: "Big-screen clarity in a compact portable body." }, image: "../public/images/projector-mini.jpg", variant: "dark" },
+      { id: "tile-creator", eyebrow: { ar: "صناعة المحتوى", en: "CREATOR RIG" }, title: { ar: "عروض معدات التصوير", en: "Creator Gear Offers" }, subtitle: { ar: "مايكروفون لاسلكي وإضاءة LED وترايبود في عدّة واحدة.", en: "Wireless mics, LED lighting, and tripods ready to shoot." }, image: "../public/images/creator-rig.jpg", variant: "teal" }
+    ];
+
+    const SECTION_OPTIONS = {
+      homepage: [
+        { val: "all", label: "All Sections (Full Page)" },
+        { val: "header", label: "Header & Navigation" },
+        { val: "hero", label: "Hero Slider (3 Slides)" },
+        { val: "statement", label: "Brand Statement" },
+        { val: "categories", label: "Categories Slider (16)" },
+        { val: "black-friday", label: "Black Friday Banner" },
+        { val: "promo-tiles", label: "Promo Tiles (4)" },
+        { val: "footer", label: "Footer" }
+      ],
+      global: [
+        { val: "header", label: "Header & Search Modal" },
+        { val: "bottom-nav", label: "Mobile Bottom Nav & Sheets" },
+        { val: "footer", label: "Footer" }
+      ],
+      audit: [
+        { val: "all", label: "Implementation Status Table" }
+      ]
+    };
+
+    const state = {
+      direction: "kinetic",
+      page: "homepage",
+      section: "all",
+      mode: "full",
+      lang: "ar",
+      viewport: "1440",
+      heroIndex: 0,
+      catSlide: 0,
+      selectedCatId: null,
+      notes: JSON.parse(localStorage.getItem("oz3_review_notes") || "[]")
+    };
+
+    /* ── URL Query Params Support (for automated screenshot verification) ── */
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("lang") === "en" || params.get("lang") === "ar") state.lang = params.get("lang");
+    if (["1440", "768", "390"].includes(params.get("viewport"))) state.viewport = params.get("viewport");
+    if (params.get("clean") === "1") {
+      document.querySelector(".review-shell").classList.add("hidden");
+      document.getElementById("stageWrapper").classList.add("clean-mode");
+    }
+
+    function getMsg(path) {
+      return path.split(".").reduce((acc, k) => acc && acc[k], MESSAGES[state.lang]) || "";
+    }
+
+    function renderI18n() {
+      const root = document.getElementById("protoRoot");
+      root.setAttribute("lang", state.lang);
+      root.setAttribute("dir", state.lang === "ar" ? "rtl" : "ltr");
+      root.setAttribute("data-direction", state.direction);
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        el.textContent = getMsg(el.getAttribute("data-i18n"));
+      });
+      document.getElementById("searchInput").placeholder = getMsg("header.searchPlaceholder");
+
+      // Hero slide
+      const slide = HERO_SLIDES[state.heroIndex];
+      const heroCard = document.getElementById("heroCard");
+      heroCard.classList.toggle("is-dark", slide.theme === "dark" || state.direction === "editorial");
+      document.getElementById("heroEyebrow").textContent = slide.eyebrow[state.lang];
+      document.getElementById("heroTitle").textContent = slide.title[state.lang];
+      document.getElementById("heroSubtitle").textContent = slide.subtitle[state.lang];
+      document.getElementById("heroCtaLabel").textContent = slide.ctaLabel[state.lang];
+      document.getElementById("heroImg").src = slide.image;
+      document.getElementById("heroImg").alt = slide.title[state.lang];
+      document.getElementById("heroCtaArrow").style.transform = state.lang === "ar" ? "rotate(180deg)" : "none";
+
+      document.querySelectorAll("#heroDots .dot-btn").forEach((b, i) => {
+        b.classList.toggle("active", i === state.heroIndex);
+      });
+
+      // Categories
+      renderCategories();
+      // Promo Tiles
+      renderPromoTiles();
+      // Search
+      renderSearchResults();
+      // Status strip
+      updateStatusStrip();
+    }
+
+    function renderCategories() {
+      const s1 = document.getElementById("catSlide1");
+      const s2 = document.getElementById("catSlide2");
+      const makeBtn = (cat) => `
+        <button type="button" class="cat-item ${state.selectedCatId === cat.id ? "selected" : ""}" data-cat-id="${cat.id}">
+          <span class="cat-icon-circle">
+            <svg width="24" height="24" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="${cat.path}"/>
+            </svg>
+          </span>
+          <span class="cat-label">${cat[state.lang]}</span>
+        </button>`;
+      s1.innerHTML = HOME_CATEGORIES.slice(0, 8).map(makeBtn).join("");
+      s2.innerHTML = HOME_CATEGORIES.slice(8, 16).map(makeBtn).join("");
+
+      const track = document.getElementById("catTrack");
+      track.style.transform = `translateX(${state.catSlide === 0 ? "0%" : "-50%"})`;
+      document.getElementById("catDot0").classList.toggle("active", state.catSlide === 0);
+      document.getElementById("catDot1").classList.toggle("active", state.catSlide === 1);
+      document.getElementById("catPageLabel").textContent = `${getMsg("categories.pageLabel")} ${state.catSlide + 1} ${getMsg("categories.of")} 2`;
+
+      const sel = HOME_CATEGORIES.find((c) => c.id === state.selectedCatId);
+      document.getElementById("catSelectedText").textContent = sel
+        ? `${getMsg("categories.selectedNotice")}: ${sel[state.lang]}`
+        : "";
+
+      document.querySelectorAll(".cat-item").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.selectedCatId = btn.getAttribute("data-cat-id");
+          renderCategories();
+        });
+      });
+    }
+
+    function renderPromoTiles() {
+      const grid = document.getElementById("promoGrid");
+      grid.innerHTML = PROMO_TILES.map((t) => `
+        <article class="promo-tile variant-${t.variant}">
+          <div class="promo-top">
+            <div>
+              <span class="promo-eyebrow">${t.eyebrow[state.lang]}</span>
+              <h3 class="promo-title">${t.title[state.lang]}</h3>
+              <p class="promo-subtitle">${t.subtitle[state.lang]}</p>
+            </div>
+            <span class="promo-arrow" aria-hidden="true">↗</span>
+          </div>
+          <div class="promo-img-wrap">
+            <img src="${t.image}" alt="${t.title[state.lang]}" />
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderSearchResults() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const list = q
+        ? HOME_CATEGORIES.filter((c) => c.ar.toLowerCase().includes(q) || c.en.toLowerCase().includes(q))
+        : HOME_CATEGORIES.slice(0, 8);
+      const container = document.getElementById("searchResults");
+      if (!list.length) {
+        container.innerHTML = `<p style="grid-column:1/-1; margin:8px 0 0; font-size:13px; color:var(--ink-muted);">${getMsg("header.searchEmpty")}</p>`;
+        return;
+      }
+      container.innerHTML = list.map((c) => `
+        <button type="button" class="search-chip" data-search-cat="${c.id}">${c[state.lang]}</button>
+      `).join("");
+      container.querySelectorAll("[data-search-cat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.selectedCatId = btn.getAttribute("data-search-cat");
+          const idx = HOME_CATEGORIES.findIndex((c) => c.id === state.selectedCatId);
+          state.catSlide = idx >= 8 ? 1 : 0;
+          document.getElementById("searchModal").classList.remove("open");
+          renderCategories();
+          document.getElementById("sec-categories").scrollIntoView({ behavior: "smooth" });
+        });
+      });
+    }
+
+    function applyVisibility() {
+      const homepageEl = document.getElementById("homepageContainer");
+      const auditEl = document.getElementById("auditPageContainer");
+      const focusEl = document.getElementById("componentFocusContainer");
+      const headerEl = document.querySelector(".site-header");
+      const footerEl = document.querySelector(".site-footer");
+      const bottomNavEl = document.getElementById("bottomNavWrap");
+
+      homepageEl.classList.add("hidden");
+      auditEl.classList.add("hidden");
+      focusEl.classList.add("hidden");
+      headerEl.classList.remove("hidden");
+      footerEl.classList.remove("hidden");
+      bottomNavEl.classList.remove("force-show");
+
+      document.querySelectorAll("#homepageContainer > section").forEach((s) => s.classList.remove("hidden"));
+
+      if (state.page === "audit") {
+        auditEl.classList.remove("hidden");
+        return;
+      }
+
+      if (state.page === "global") {
+        headerEl.classList.toggle("hidden", state.section !== "header");
+        footerEl.classList.toggle("hidden", state.section !== "footer");
+        if (state.section === "bottom-nav") {
+          bottomNavEl.classList.add("force-show");
+          focusEl.classList.remove("hidden");
+          focusEl.innerHTML = `<span class="focus-caption">Mobile Bottom Navigation (5 items — WhatsApp centered)</span>
+            <p style="font-size:14px; color:var(--ink-secondary); text-align:center; max-width:400px;">Tap WhatsApp, Cart, or Account in the floating bar below to inspect the preview sheet.</p>`;
+        } else {
+          focusEl.classList.remove("hidden");
+          focusEl.innerHTML = `<span class="focus-caption">Component Focus: ${state.section}</span>`;
+        }
+        return;
+      }
+
+      // Homepage
+      homepageEl.classList.remove("hidden");
+      if (state.mode === "section" && state.section !== "all") {
+        headerEl.classList.toggle("hidden", state.section !== "header");
+        footerEl.classList.toggle("hidden", state.section !== "footer");
+        document.querySelectorAll("#homepageContainer > section").forEach((s) => {
+          s.classList.toggle("hidden", s.getAttribute("data-section-id") !== state.section);
+        });
+      } else if (state.mode === "component") {
+        headerEl.classList.add("hidden");
+        footerEl.classList.add("hidden");
+        if (state.section === "all" || state.section === "header") {
+          headerEl.classList.remove("hidden");
+        } else if (state.section === "footer") {
+          footerEl.classList.remove("hidden");
+        } else {
+          document.querySelectorAll("#homepageContainer > section").forEach((s) => {
+            s.classList.toggle("hidden", s.getAttribute("data-section-id") !== state.section);
+          });
+        }
+      }
+    }
+
+    function populateSections() {
+      const sel = document.getElementById("sectionSelect");
+      const opts = SECTION_OPTIONS[state.page] || SECTION_OPTIONS.homepage;
+      sel.innerHTML = opts.map((o) => `<option value="${o.val}">${o.label}</option>`).join("");
+      state.section = opts[0].val;
+      sel.value = state.section;
+    }
+
+    function updateStatusStrip() {
+      document.getElementById("statusDirection").textContent = state.direction === "kinetic" ? "Kinetic Modular" : "Editorial Contrast";
+      document.getElementById("statusPage").textContent = state.page;
+      document.getElementById("statusSection").textContent = state.section;
+      document.getElementById("statusLocale").textContent = state.lang === "ar" ? "ar (RTL)" : "en (LTR)";
+      document.getElementById("statusViewport").textContent = `${state.viewport}px`;
+      document.getElementById("viewportFrame").setAttribute("data-viewport", state.viewport);
+    }
+
+    function renderNotes() {
+      document.getElementById("notesCount").textContent = state.notes.length;
+      const list = document.getElementById("notesList");
+      list.innerHTML = state.notes.map((n, i) => `
+        <li class="note-item">
+          <div><span class="note-meta">[${n.page}/${n.section}/${n.lang}]</span>${n.text}</div>
+          <button type="button" class="note-del" data-del-note="${i}">✕</button>
+        </li>
+      `).join("");
+      list.querySelectorAll("[data-del-note]").forEach((b) => {
+        b.addEventListener("click", () => {
+          state.notes.splice(Number(b.getAttribute("data-del-note")), 1);
+          localStorage.setItem("oz3_review_notes", JSON.stringify(state.notes));
+          renderNotes();
+        });
+      });
+    }
+
+    /* ── Event Bindings ── */
+    document.querySelectorAll("[data-ctrl]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const ctrl = btn.getAttribute("data-ctrl");
+        const val = btn.getAttribute("data-val");
+        state[ctrl] = val;
+        document.querySelectorAll(`[data-ctrl="${ctrl}"]`).forEach((b) => b.classList.toggle("active", b === btn));
+        applyVisibility();
+        renderI18n();
+      });
+    });
+
+    document.getElementById("pageSelect").addEventListener("change", (e) => {
+      state.page = e.target.value;
+      populateSections();
+      applyVisibility();
+      updateStatusStrip();
+    });
+
+    document.getElementById("sectionSelect").addEventListener("change", (e) => {
+      state.section = e.target.value;
+      applyVisibility();
+      updateStatusStrip();
+    });
+
+    document.getElementById("protoLangSwitch").addEventListener("click", () => {
+      state.lang = state.lang === "ar" ? "en" : "ar";
+      document.querySelectorAll('[data-ctrl="lang"]').forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-val") === state.lang);
+      });
+      renderI18n();
+    });
+
+    document.getElementById("heroPrev").addEventListener("click", () => {
+      state.heroIndex = (state.heroIndex - 1 + HERO_SLIDES.length) % HERO_SLIDES.length;
+      renderI18n();
+    });
+    document.getElementById("heroNext").addEventListener("click", () => {
+      state.heroIndex = (state.heroIndex + 1) % HERO_SLIDES.length;
+      renderI18n();
+    });
+    document.querySelectorAll("#heroDots .dot-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        state.heroIndex = Number(b.getAttribute("data-slide"));
+        renderI18n();
+      });
+    });
+
+    document.getElementById("catPrev").addEventListener("click", () => {
+      state.catSlide = (state.catSlide + 1) % 2;
+      renderCategories();
+    });
+    document.getElementById("catNext").addEventListener("click", () => {
+      state.catSlide = (state.catSlide + 1) % 2;
+      renderCategories();
+    });
+    document.getElementById("catDot0").addEventListener("click", () => { state.catSlide = 0; renderCategories(); });
+    document.getElementById("catDot1").addEventListener("click", () => { state.catSlide = 1; renderCategories(); });
+
+    document.getElementById("openSearchBtn").addEventListener("click", () => {
+      document.getElementById("searchModal").classList.add("open");
+      document.getElementById("searchInput").focus();
+    });
+    document.getElementById("closeSearchBtn").addEventListener("click", () => {
+      document.getElementById("searchModal").classList.remove("open");
+    });
+    document.getElementById("searchInput").addEventListener("input", renderSearchResults);
+
+    document.querySelectorAll("[data-bnav]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-bnav");
+        if (key === "home") {
+          document.getElementById("sec-hero").scrollIntoView({ behavior: "smooth" });
+          return;
+        }
+        if (key === "categories") {
+          document.getElementById("sec-categories").scrollIntoView({ behavior: "smooth" });
+          return;
+        }
+        document.getElementById("sheetTitle").textContent = getMsg(`bottomNav.${key}Title`);
+        document.getElementById("sheetBody").textContent = getMsg(`bottomNav.${key}Body`);
+        document.getElementById("sheetModal").classList.add("open");
+      });
+    });
+    document.getElementById("closeSheetBtn").addEventListener("click", () => document.getElementById("sheetModal").classList.remove("open"));
+    document.getElementById("sheetDismissBtn").addEventListener("click", () => document.getElementById("sheetModal").classList.remove("open"));
+
+    document.getElementById("toggleNotesBtn").addEventListener("click", () => {
+      document.getElementById("notesPanel").classList.toggle("open");
+    });
+    document.getElementById("addNoteBtn").addEventListener("click", () => {
+      const input = document.getElementById("noteInput");
+      const text = input.value.trim();
+      if (!text) return;
+      state.notes.push({ page: state.page, section: state.section, lang: state.lang, text });
+      localStorage.setItem("oz3_review_notes", JSON.stringify(state.notes));
+      input.value = "";
+      renderNotes();
+    });
+
+    /* Init */
+    document.querySelectorAll('[data-ctrl="lang"]').forEach((b) => b.classList.toggle("active", b.getAttribute("data-val") === state.lang));
+    document.querySelectorAll('[data-ctrl="viewport"]').forEach((b) => b.classList.toggle("active", b.getAttribute("data-val") === state.viewport));
+    populateSections();
+    applyVisibility();
+    renderI18n();
+    renderNotes();
+  </script>
+</body>
+</html>

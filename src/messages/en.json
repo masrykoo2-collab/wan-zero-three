@@ -1,0 +1,67 @@
+{
+  "meta": {
+    "title": "One Zero Three — Premium Mobile Accessories & Creator Gear",
+    "description": "One Zero Three — Best Price in Egypt for earbuds, smartwatches, fast chargers, projectors, and creator studio gear."
+  },
+  "a11y": {
+    "skipToContent": "Skip to main content",
+    "switchLanguage": "العربية",
+    "searchOpen": "Open search",
+    "searchClose": "Close search",
+    "prevSlide": "Previous slide",
+    "nextSlide": "Next slide",
+    "goToSlide": "Go to slide"
+  },
+  "hero": {
+    "viewOffer": "View Offer"
+  },
+  "header": {
+    "categories": "Categories",
+    "blackFriday": "White Friday",
+    "offers": "Offers",
+    "searchPlaceholder": "Search earbuds, smartwatch, charger, pro mic...",
+    "searchHint": "Search products and categories",
+    "searchEmpty": "No matching products or categories found."
+  },
+  "statement": {
+    "brand": "One Zero Three",
+    "headline": "Best Price in Egypt",
+    "subline": "Mobile accessories sourced from China and the UAE."
+  },
+  "categories": {
+    "eyebrow": "BROWSE BY CATEGORY",
+    "title": "All Mobile & Creator Categories",
+    "pageLabel": "Slide",
+    "of": "of",
+    "selectedNotice": "Selected category"
+  },
+  "blackFriday": {
+    "badge": "BLACK FRIDAY CAMPAIGN",
+    "title": "White Friday at One Zero Three",
+    "subtitle": "Curated campaign selections across audio, fast power, projectors, and creator rigs — final campaign terms added at launch.",
+    "cta": "Explore Featured Tiles"
+  },
+  "promoTiles": {
+    "eyebrow": "FEATURED CAMPAIGNS",
+    "title": "Exclusive Spotlight Offers"
+  },
+  "bottomNav": {
+    "categoryMenuTitle": "Browse categories",
+    "home": "Home",
+    "categories": "Categories",
+    "whatsapp": "WhatsApp",
+    "cart": "Cart",
+    "account": "Account",
+    "whatsappTitle": "WhatsApp Support",
+    "whatsappBody": "Our official customer support WhatsApp link will be connected here once confirmed — no placeholder phone number is used.",
+    "cartTitle": "Shopping Cart (Preview)",
+    "cartBody": "Live cart and checkout flows will be enabled in the next phase alongside the full product catalog.",
+    "accountTitle": "Customer Account (Preview)",
+    "accountBody": "Customer accounts and order history are scheduled for the next phase.",
+    "close": "Close"
+  },
+  "footer": {
+    "tagline": "Modern mobile accessories and creator gear engineered for everyday value in Egypt.",
+    "copyright": "One Zero Three. All rights reserved."
+  }
+}

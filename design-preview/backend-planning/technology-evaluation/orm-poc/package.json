@@ -1,0 +1,23 @@
+{
+  "name": "one-zero-three-orm-poc",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "compile": "tsc --noEmit false --outDir dist",
+    "test": "npm run compile && node dist/run-poc.js",
+    "prisma:validate": "prisma validate --schema src/prisma/schema.prisma"
+  },
+  "dependencies": {
+    "@prisma/client": "7.10.1",
+    "drizzle-orm": "0.45.4",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "drizzle-kit": "0.31.11",
+    "prisma": "7.10.1",
+    "tsx": "4.20.6",
+    "typescript": "5.9.3"
+  }
+}

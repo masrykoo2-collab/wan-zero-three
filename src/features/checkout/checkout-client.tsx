@@ -1,0 +1,638 @@
+"use client";
+
+import { useCallback, useState } from "react";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import {
+  ArrowLeft,
+  MapPin,
+  User,
+  Warning,
+  CreditCard,
+  Truck,
+  CheckCircle,
+  WhatsappLogo,
+} from "@phosphor-icons/react";
+import { cn } from "@/lib/utils/cn";
+import { useCart } from "@/store/cart";
+import { formatMoney } from "@/lib/commerce/format";
+import {
+  createOrderReference,
+  mapCartItemsToOrderLines,
+  savePendingOrder,
+  type PendingOrder,
+} from "@/lib/commerce/orders";
+import { IS_WHATSAPP_CONFIGURED } from "@/lib/commerce/config";
+import { localeHref } from "@/lib/i18n/locale-href";
+import { Link } from "@/lib/i18n/navigation";
+import { CouponField } from "@/features/commerce/coupon-field";
+
+// ── Egyptian governorates ──────────────────────────────────────────────────
+
+const GOVERNORATES_AR = [
+  "القاهرة", "الجيزة", "الإسكندرية", "الدقهلية", "الشرقية",
+  "المنوفية", "القليوبية", "الغربية", "كفر الشيخ", "البحيرة",
+  "دمياط", "بورسعيد", "الإسماعيلية", "السويس", "شمال سيناء",
+  "جنوب سيناء", "الأقصر", "أسوان", "قنا", "سوهاج",
+  "أسيوط", "المنيا", "بني سويف", "الفيوم", "مطروح",
+  "الوادي الجديد",
+];
+
+const GOVERNORATES_EN = [
+  "Cairo", "Giza", "Alexandria", "Dakahlia", "Sharqia",
+  "Monufia", "Qalyubia", "Gharbia", "Kafr el-Sheikh", "Beheira",
+  "Damietta", "Port Said", "Ismailia", "Suez", "North Sinai",
+  "South Sinai", "Luxor", "Aswan", "Qena", "Sohag",
+  "Asyut", "Minya", "Beni Suef", "Faiyum", "Matruh",
+  "New Valley",
+];
+
+// ── Form shape ─────────────────────────────────────────────────────────────
+
+interface CheckoutForm {
+  fullName: string;
+  phone: string;
+  altPhone: string;
+  governorate: string;
+  city: string;
+  address: string;
+  landmark: string;
+  notes: string;
+}
+
+type FieldKey = keyof CheckoutForm;
+type FieldState = "idle" | "valid" | "error";
+
+const REQUIRED_FIELDS: FieldKey[] = [
+  "fullName",
+  "phone",
+  "governorate",
+  "city",
+  "address",
+];
+
+function validatePhone(val: string): boolean {
+  return /^01[0125]\d{8}$/.test(val.replace(/[\s-]/g, ""));
+}
+
+function getFieldError(key: FieldKey, val: string, isAr: boolean): string {
+  switch (key) {
+    case "fullName":
+      if (!val.trim()) return isAr ? "الاسم مطلوب" : "Name is required";
+      if (val.trim().length < 3) return isAr ? "الاسم قصير جداً" : "Name is too short";
+      return "";
+    case "phone":
+      if (!val.trim()) return isAr ? "رقم الهاتف مطلوب" : "Phone number is required";
+      if (!validatePhone(val))
+        return isAr
+          ? "رقم هاتف مصري غير صحيح (01xxxxxxxxx)"
+          : "Invalid Egyptian phone (01xxxxxxxxx)";
+      return "";
+    case "altPhone":
+      if (val && !validatePhone(val))
+        return isAr ? "رقم هاتف غير صحيح" : "Invalid phone number";
+      return "";
+    case "governorate":
+      if (!val) return isAr ? "اختر المحافظة" : "Select a governorate";
+      return "";
+    case "city":
+      if (!val.trim()) return isAr ? "المدينة / المنطقة مطلوبة" : "City/area is required";
+      return "";
+    case "address":
+      if (!val.trim()) return isAr ? "العنوان مطلوب" : "Address is required";
+      if (val.trim().length < 10)
+        return isAr
+          ? "العنوان قصير جداً، اكتب عنواناً مفصلاً"
+          : "Address is too short, please add more detail";
+      return "";
+    default:
+      return "";
+  }
+}
+
+// ── Field wrapper (module scope so inputs keep their identity) ─────────────
+
+function Field({
+  id,
+  label,
+  required = false,
+  state,
+  error,
+  successText,
+  children,
+}: {
+  id: string;
+  label: string;
+  required?: boolean;
+  state: FieldState;
+  error: string;
+  successText: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-sm font-medium text-ink-primary">
+        {label}
+        {required && (
+          <span className="ms-0.5 text-error" aria-hidden>
+            *
+          </span>
+        )}
+      </label>
+      {children}
+      {state === "error" && error && (
+        <p id={`${id}-error`} className="flex items-center gap-1 text-xs text-error" role="alert">
+          <Warning size={12} aria-hidden />
+          {error}
+        </p>
+      )}
+      {state === "valid" && (
+        <p className="flex items-center gap-1 text-xs text-success">
+          <CheckCircle size={12} weight="fill" aria-hidden />
+          {successText}
+        </p>
+      )}
+    </div>
+  );
+}
+
+// ── Main component ─────────────────────────────────────────────────────────
+
+interface CheckoutClientProps {
+  locale: string;
+}
+
+export function CheckoutClient({ locale }: CheckoutClientProps) {
+  const router = useRouter();
+  const { items, subtotal, shipping, total, couponCode, couponDiscount, clearCart } = useCart();
+  const isAr = locale === "ar";
+  const govs = isAr ? GOVERNORATES_AR : GOVERNORATES_EN;
+
+  const [form, setForm] = useState<CheckoutForm>({
+    fullName: "",
+    phone: "",
+    altPhone: "",
+    governorate: "",
+    city: "",
+    address: "",
+    landmark: "",
+    notes: "",
+  });
+  const [touched, setTouched] = useState<Partial<Record<FieldKey, boolean>>>({});
+  const [submitting, setSubmitting] = useState(false);
+
+  const getState = useCallback(
+    (key: FieldKey): FieldState => {
+      if (!touched[key] || !form[key].trim()) return "idle";
+      return getFieldError(key, form[key], isAr) ? "error" : "valid";
+    },
+    [form, touched, isAr]
+  );
+
+  const getError = useCallback(
+    (key: FieldKey): string => {
+      if (!touched[key]) return "";
+      return getFieldError(key, form[key], isAr);
+    },
+    [form, touched, isAr]
+  );
+
+  function update(key: FieldKey, val: string) {
+    setForm((f) => ({ ...f, [key]: val }));
+  }
+
+  function blur(key: FieldKey) {
+    setTouched((t) => ({ ...t, [key]: true }));
+  }
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setTouched(Object.fromEntries(REQUIRED_FIELDS.map((k) => [k, true])));
+
+    const hasErrors = REQUIRED_FIELDS.some((k) =>
+      getFieldError(k, form[k], isAr)
+    );
+    if (hasErrors || items.length === 0) return;
+
+    setSubmitting(true);
+
+    const referenceId = createOrderReference();
+    const order: PendingOrder = {
+      referenceId,
+      createdAt: new Date().toISOString(),
+      locale: isAr ? "ar" : "en",
+      customer: {
+        fullName: form.fullName.trim(),
+        phone: form.phone.replace(/[\s-]/g, ""),
+        altPhone: form.altPhone.trim() || undefined,
+        governorate: form.governorate,
+        city: form.city.trim(),
+        address: form.address.trim(),
+        landmark: form.landmark.trim() || undefined,
+        notes: form.notes.trim() || undefined,
+      },
+      items: mapCartItemsToOrderLines(items),
+      subtotal,
+      shipping,
+      total,
+      couponCode: couponCode ?? undefined,
+      discount: couponDiscount,
+      demoOnly: true,
+    };
+
+    // Phase 1: the request is stored for this tab and handed to the store team
+    // through WhatsApp from the confirmation screen. A commerce backend will
+    // later persist the same object through /api/orders.
+    savePendingOrder(order);
+    clearCart();
+    router.push(localeHref(locale, `/order/success?ref=${encodeURIComponent(referenceId)}`));
+  }
+
+  const inputCls = (state: FieldState) =>
+    cn(
+      "w-full rounded-xl border px-3 py-3 text-sm text-ink-primary placeholder:text-ink-muted",
+      "bg-card outline-none transition-all",
+      state === "idle" &&
+        "border-[var(--border-interactive)] focus:border-accent focus:ring-2 focus:ring-accent/20",
+      state === "valid" && "border-success bg-success/5 focus:ring-2 focus:ring-success/20",
+      state === "error" && "border-error bg-error/5 focus:ring-2 focus:ring-error/20"
+    );
+
+  const successText = isAr ? "تم التحقق" : "Looks good";
+
+  if (items.length === 0) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-5 bg-canvas px-4 pb-32 text-center">
+        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-ink-disabled/10">
+          <Truck size={36} className="text-ink-muted" aria-hidden />
+        </div>
+        <div>
+          <h1 className="text-xl font-bold text-ink-primary">
+            {isAr ? "لا يوجد ما يمكن طلبه" : "Nothing to check out"}
+          </h1>
+          <p className="mt-1 text-sm text-ink-secondary">
+            {isAr
+              ? "سلتك فارغة. أضف منتجات أولاً ثم أكمل الطلب."
+              : "Your cart is empty. Add products first, then complete your order."}
+          </p>
+        </div>
+        <Link
+          href="/categories"
+          className="flex min-h-[48px] items-center justify-center rounded-2xl bg-accent px-6 py-3 text-sm font-semibold text-white active:scale-95"
+        >
+          {isAr ? "تصفح الفئات" : "Browse Categories"}
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-canvas pb-32 md:pb-16">
+      {/* Header */}
+      <div className="sticky top-0 z-30 flex items-center gap-3 border-b border-[var(--surface-card-border)] glass px-4 py-3">
+        <button
+          type="button"
+          onClick={() => router.push(localeHref(locale, "/cart"))}
+          className="flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-ink-secondary hover:text-ink-primary"
+        >
+          <ArrowLeft size={18} className="rtl:rotate-180" aria-hidden />
+          {isAr ? "رجوع للسلة" : "Back to cart"}
+        </button>
+        <h1 className="text-base font-bold text-ink-primary">
+          {isAr ? "إتمام الطلب" : "Checkout"}
+        </h1>
+      </div>
+
+      <form onSubmit={submit} noValidate>
+        <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-6 lg:flex-row-reverse lg:gap-8">
+          {/* Order summary sidebar */}
+          <div className="w-full flex-shrink-0 lg:w-72">
+            <div className="flex flex-col gap-4 rounded-2xl border border-[var(--surface-card-border)] bg-card p-4">
+              <h2 className="text-sm font-bold text-ink-primary">
+                {isAr ? "ملخص الطلب" : "Order Summary"}
+              </h2>
+              <div className="flex flex-col gap-2">
+                {items.map((item) => {
+                  const name = item.name[isAr ? "ar" : "en"] ?? item.name.ar;
+                  const variant =
+                    item.variantLabel?.[isAr ? "ar" : "en"] ?? item.variantLabel?.ar;
+                  return (
+                    <div
+                      key={`${item.productId}-${item.variantId ?? ""}`}
+                      className="flex items-center gap-2"
+                    >
+                      <div className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-lg bg-canvas">
+                        <Image src={item.image} alt={name} fill sizes="48px" className="object-cover" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="line-clamp-1 text-xs font-medium text-ink-primary">{name}</p>
+                        {variant && <p className="line-clamp-1 text-[11px] text-ink-muted">{variant}</p>}
+                        <p className="text-xs text-ink-secondary" dir="ltr">
+                          × {item.quantity}
+                        </p>
+                      </div>
+                      <span className="whitespace-nowrap text-xs font-medium tabular-nums text-ink-primary" dir="ltr">
+                        {formatMoney(item.unitPrice * item.quantity, locale)}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+              <CouponField locale={locale} />
+              <div className="flex flex-col gap-1.5 border-t border-[var(--surface-card-border)] pt-3 text-sm">
+                <div className="flex justify-between gap-3">
+                  <span className="text-ink-secondary">{isAr ? "المنتجات" : "Subtotal"}</span>
+                  <span className="tabular-nums" dir="ltr">{formatMoney(subtotal, locale)}</span>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <span className="text-ink-secondary">{isAr ? "الشحن" : "Shipping"}</span>
+                  {shipping === 0 ? (
+                    <span className="font-semibold text-success">{isAr ? "مجاني" : "Free"}</span>
+                  ) : (
+                    <span className="tabular-nums" dir="ltr">{formatMoney(shipping, locale)}</span>
+                  )}
+                </div>
+                {couponDiscount > 0 && <div className="flex justify-between gap-3 text-success"><span>{isAr ? "خصم الكوبون (Demo)" : "Coupon discount (Demo)"}</span><span className="tabular-nums" dir="ltr">−{formatMoney(couponDiscount, locale)}</span></div>}
+                <div className="mt-1 flex justify-between gap-3 border-t border-[var(--surface-card-border)] pt-2 font-bold text-ink-primary">
+                  <span>{isAr ? "الإجمالي" : "Total"}</span>
+                  <span className="tabular-nums" dir="ltr">{formatMoney(total, locale)}</span>
+                </div>
+              </div>
+
+              <div className="flex gap-2 rounded-xl border border-[var(--surface-card-border)] bg-canvas p-3">
+                <Truck size={16} className="mt-0.5 flex-shrink-0 text-ink-secondary" aria-hidden />
+                <p className="text-xs leading-relaxed text-ink-secondary">
+                  {isAr
+                    ? "الشحن يُحسب داخل القاهرة والجيزة خلال 2–4 أيام عمل. باقي المحافظات 3–6 أيام."
+                    : "Delivery within Cairo & Giza in 2–4 business days. Other governorates 3–6 days."}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Form */}
+          <div className="flex flex-1 flex-col gap-5">
+            {/* Personal info section */}
+            <div className="flex flex-col gap-4 rounded-2xl border border-[var(--surface-card-border)] bg-card p-5">
+              <div className="flex items-center gap-2">
+                <User size={18} className="text-accent" aria-hidden />
+                <h2 className="text-sm font-bold text-ink-primary">
+                  {isAr ? "البيانات الشخصية" : "Personal Info"}
+                </h2>
+              </div>
+
+              <Field
+                id="fullName"
+                label={isAr ? "الاسم بالكامل" : "Full Name"}
+                required
+                state={getState("fullName")}
+                error={getError("fullName")}
+                successText={successText}
+              >
+                <input
+                  id="fullName"
+                  type="text"
+                  autoComplete="name"
+                  value={form.fullName}
+                  onChange={(e) => update("fullName", e.target.value)}
+                  onBlur={() => blur("fullName")}
+                  aria-invalid={getState("fullName") === "error"}
+                  aria-describedby={getError("fullName") ? "fullName-error" : undefined}
+                  placeholder={isAr ? "مثال: أحمد محمد علي" : "e.g. Ahmed Mohamed Ali"}
+                  className={inputCls(getState("fullName"))}
+                />
+              </Field>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Field
+                  id="phone"
+                  label={isAr ? "رقم الهاتف" : "Phone Number"}
+                  required
+                  state={getState("phone")}
+                  error={getError("phone")}
+                  successText={successText}
+                >
+                  <input
+                    id="phone"
+                    type="tel"
+                    inputMode="numeric"
+                    autoComplete="tel"
+                    dir="ltr"
+                    maxLength={11}
+                    value={form.phone}
+                    onChange={(e) => update("phone", e.target.value)}
+                    onBlur={() => blur("phone")}
+                    aria-invalid={getState("phone") === "error"}
+                    aria-describedby={getError("phone") ? "phone-error" : undefined}
+                    placeholder="01xxxxxxxxx"
+                    className={cn(inputCls(getState("phone")), "text-start")}
+                  />
+                </Field>
+                <Field
+                  id="altPhone"
+                  label={isAr ? "رقم هاتف بديل (اختياري)" : "Alt Phone (optional)"}
+                  state={getState("altPhone")}
+                  error={getError("altPhone")}
+                  successText={successText}
+                >
+                  <input
+                    id="altPhone"
+                    type="tel"
+                    inputMode="numeric"
+                    dir="ltr"
+                    maxLength={11}
+                    value={form.altPhone}
+                    onChange={(e) => update("altPhone", e.target.value)}
+                    onBlur={() => blur("altPhone")}
+                    aria-invalid={getState("altPhone") === "error"}
+                    aria-describedby={getError("altPhone") ? "altPhone-error" : undefined}
+                    placeholder="01xxxxxxxxx"
+                    className={cn(inputCls(getState("altPhone")), "text-start")}
+                  />
+                </Field>
+              </div>
+            </div>
+
+            {/* Address section */}
+            <div className="flex flex-col gap-4 rounded-2xl border border-[var(--surface-card-border)] bg-card p-5">
+              <div className="flex items-center gap-2">
+                <MapPin size={18} className="text-accent" aria-hidden />
+                <h2 className="text-sm font-bold text-ink-primary">
+                  {isAr ? "عنوان التوصيل" : "Delivery Address"}
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Field
+                  id="governorate"
+                  label={isAr ? "المحافظة" : "Governorate"}
+                  required
+                  state={getState("governorate")}
+                  error={getError("governorate")}
+                  successText={successText}
+                >
+                  <select
+                    id="governorate"
+                    value={form.governorate}
+                    onChange={(e) => update("governorate", e.target.value)}
+                    onBlur={() => blur("governorate")}
+                    aria-invalid={getState("governorate") === "error"}
+                    aria-describedby={getError("governorate") ? "governorate-error" : undefined}
+                    className={cn(inputCls(getState("governorate")), "cursor-pointer")}
+                  >
+                    <option value="">
+                      {isAr ? "— اختر المحافظة —" : "— Select Governorate —"}
+                    </option>
+                    {govs.map((g) => (
+                      <option key={g} value={g}>
+                        {g}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field
+                  id="city"
+                  label={isAr ? "المدينة / المنطقة" : "City / Area"}
+                  required
+                  state={getState("city")}
+                  error={getError("city")}
+                  successText={successText}
+                >
+                  <input
+                    id="city"
+                    type="text"
+                    autoComplete="address-level2"
+                    value={form.city}
+                    onChange={(e) => update("city", e.target.value)}
+                    onBlur={() => blur("city")}
+                    aria-invalid={getState("city") === "error"}
+                    aria-describedby={getError("city") ? "city-error" : undefined}
+                    placeholder={isAr ? "مثال: مدينة نصر، المعادي" : "e.g. Nasr City, Maadi"}
+                    className={inputCls(getState("city"))}
+                  />
+                </Field>
+              </div>
+
+              <Field
+                id="address"
+                label={isAr ? "العنوان بالتفصيل" : "Detailed Address"}
+                required
+                state={getState("address")}
+                error={getError("address")}
+                successText={successText}
+              >
+                <textarea
+                  id="address"
+                  rows={3}
+                  autoComplete="street-address"
+                  value={form.address}
+                  onChange={(e) => update("address", e.target.value)}
+                  onBlur={() => blur("address")}
+                  aria-invalid={getState("address") === "error"}
+                  aria-describedby={getError("address") ? "address-error" : undefined}
+                  placeholder={
+                    isAr
+                      ? "مثال: شارع التحرير، عمارة 15، شقة 4، بجوار مسجد الرحمن"
+                      : "e.g. 15 El-Tahrir St, Apt 4, next to Al-Rahman Mosque"
+                  }
+                  className={cn(inputCls(getState("address")), "resize-none")}
+                />
+              </Field>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Field
+                  id="landmark"
+                  label={isAr ? "علامة مميزة (اختياري)" : "Landmark (optional)"}
+                  state="idle"
+                  error=""
+                  successText={successText}
+                >
+                  <input
+                    id="landmark"
+                    type="text"
+                    value={form.landmark}
+                    onChange={(e) => update("landmark", e.target.value)}
+                    placeholder={isAr ? "أقرب نقطة مشهورة" : "Nearest landmark"}
+                    className={inputCls("idle")}
+                  />
+                </Field>
+                <Field
+                  id="notes"
+                  label={isAr ? "ملاحظات إضافية (اختياري)" : "Additional Notes (optional)"}
+                  state="idle"
+                  error=""
+                  successText={successText}
+                >
+                  <input
+                    id="notes"
+                    type="text"
+                    value={form.notes}
+                    onChange={(e) => update("notes", e.target.value)}
+                    placeholder={isAr ? "أي ملاحظات للمندوب" : "Any notes for the courier"}
+                    className={inputCls("idle")}
+                  />
+                </Field>
+              </div>
+            </div>
+
+            {/* Payment method notice */}
+            <div className="flex gap-3 rounded-2xl border border-[var(--surface-card-border)] bg-card p-5">
+              <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-accent/10">
+                <CreditCard size={20} className="text-accent" aria-hidden />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-ink-primary">
+                  {isAr ? "طريقة الدفع: الدفع عند الاستلام" : "Payment: Cash on Delivery"}
+                </p>
+                <p className="mt-0.5 text-xs leading-relaxed text-ink-secondary">
+                  {isAr
+                    ? "لا توجد بوابة دفع إلكتروني في المرحلة الأولى. سيتواصل معك فريقنا لتأكيد الطلب قبل الشحن."
+                    : "No online payment gateway in Phase 1. Our team will contact you to confirm the order before shipping."}
+                </p>
+              </div>
+            </div>
+
+            {/* Handoff notice */}
+            <div className="flex gap-3 rounded-2xl border border-accent/20 bg-accent/5 p-5">
+              <WhatsappLogo size={20} className="mt-0.5 flex-shrink-0 text-[#25D366]" aria-hidden />
+              <p className="text-xs leading-relaxed text-ink-secondary">
+                {IS_WHATSAPP_CONFIGURED
+                  ? isAr
+                    ? "بعد التأكيد ستظهر لك صفحة الطلب مع زر إرسال الطلب عبر واتساب إلى فريق المتجر."
+                    : "After confirming, you will get the order page with a button to send the order to our team on WhatsApp."
+                  : isAr
+                    ? "بعد التأكيد ستظهر لك صفحة الطلب مع ملخص جاهز. ربط واتساب الرسمي سيُفعّل قبل الإطلاق."
+                    : "After confirming, the order page shows your full summary. The official WhatsApp handoff is enabled before launch."}
+              </p>
+            </div>
+
+            {/* Submit */}
+            <button
+              type="submit"
+              disabled={submitting}
+              className={cn(
+                "flex min-h-[56px] items-center justify-center gap-2 rounded-2xl py-4 text-base font-bold text-white transition-all active:scale-[.98]",
+                submitting
+                  ? "cursor-wait bg-accent/70"
+                  : "bg-accent hover:bg-accent-hover"
+              )}
+            >
+              {submitting
+                ? isAr
+                  ? "جاري تجهيز الطلب..."
+                  : "Preparing order..."
+                : isAr
+                  ? "تأكيد الطلب"
+                  : "Confirm Order"}
+            </button>
+            <p className="text-center text-xs text-ink-muted">
+              {isAr
+                ? "بالتأكيد أنت توافق على أن يتم التواصل معك هاتفياً لتأكيد الطلب."
+                : "By confirming, you agree to be contacted by phone to confirm the order."}
+            </p>
+          </div>
+        </div>
+      </form>
+    </div>
+  );
+}

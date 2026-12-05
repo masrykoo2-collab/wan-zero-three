@@ -1,0 +1,93 @@
+/* ============================================================
+   ONE ZERO THREE — Kinetic Modular Design Tokens
+   Tailwind v4 CSS-first configuration.
+
+   Rules:
+   - No arbitrary px values in components — use named tokens only
+   - No background gradients (exception: hero heading text gradient)
+   - No italic text anywhere
+   - No single-sided card borders
+   - Liquid Glass ONLY on floating nav / overlays / cart overlay
+   ============================================================ */
+
+:root {
+  /* ── Surface colours (Light canvas) ──────────────────────── */
+  --surface-canvas: #F4F6F8;          /* Cool mineral slate background */
+  --surface-card: #FFFFFF;            /* Product cards, panels */
+  --surface-card-border: #DFE3E8;     /* Structural card borders (always full perimeter) */
+  --border-interactive: #767D8A;      /* Form input/control borders (≥ 3.8:1 WCAG UI contrast) */
+
+  /* ── Surface colours (Dark Creator / Coming Soon band) ───── */
+  --surface-creator: #181818;         /* Dark band: Creator Equipment */
+  --surface-creator-elevated: #1F1F1F;/* Elevated card on dark band */
+  --surface-creator-hover: #272727;   /* Hover surface on dark band */
+  --surface-creator-text: #F5F5F4;    /* Primary text on dark band (16.28:1) */
+  --ink-creator-secondary: #A3A3A0;   /* Secondary text on dark band (7.02:1) */
+  --surface-creator-border: #313131;  /* Borders on dark band */
+
+  /* ── Accent ──────────────────────────────────────────────── */
+  --accent: #0F766E;                  /* Deep Mineral Teal (5.05:1 on canvas, 5.47:1 on white) */
+  --accent-hover: #115E59;            /* Accent hover state (7.58:1 with white text) */
+  --accent-foreground: #FFFFFF;       /* Text on accent backgrounds */
+  --accent-on-dark: #2DD4BF;          /* Accent links/icons on #181818 dark band (9.54:1) */
+
+  /* ── Ink ─────────────────────────────────────────────────── */
+  --ink-primary: #121417;             /* Headings, primary text (17.03:1 on canvas) */
+  --ink-secondary: #525866;           /* Supporting text (6.58:1 on canvas) */
+  --ink-muted: #646B78;               /* Captions, placeholders (4.95:1 on canvas, 5.36:1 on white) */
+  --ink-disabled: #BCC1CA;            /* Disabled state text (exempt per WCAG 1.4.3) */
+
+  /* ── Semantic states (all ≥ 4.5:1 on white/canvas) ───────── */
+  --semantic-error: #B91C1C;          /* Error text, borders (6.47:1 white, 5.91:1 error-bg) */
+  --semantic-error-bg: #FEF2F2;       /* Error input backgrounds */
+  --semantic-success: #047857;        /* Success indicators (5.48:1 white, 5.06:1 canvas) */
+  --semantic-warning: #B45309;        /* Warning indicators (5.02:1 white, 4.64:1 canvas) */
+
+  /* ── Spacing scale (strict — no arbitrary values) ────────── */
+  --space-0: 0px;
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 8px;
+  --space-4: 12px;
+  --space-5: 16px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --space-9: 48px;
+  --space-10: 64px;
+  --space-11: 80px;
+  --space-12: 96px;
+
+  /* ── Border radius (strict — Tailwind named values only) ──── */
+  --radius-none: 0px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+  --radius-full: 9999px;
+
+  /* ── Shadows ─────────────────────────────────────────────── */
+  --shadow-card: 0 1px 3px 0 rgba(18, 20, 23, 0.06), 0 1px 2px -1px rgba(18, 20, 23, 0.04);
+  --shadow-elevated: 0 4px 16px 0 rgba(18, 20, 23, 0.08), 0 2px 4px -2px rgba(18, 20, 23, 0.06);
+  --shadow-overlay: 0 20px 60px 0 rgba(18, 20, 23, 0.16), 0 8px 16px -4px rgba(18, 20, 23, 0.1);
+
+  /* ── Motion ──────────────────────────────────────────────── */
+  --motion-curve: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-duration-fast: 150ms;
+  --motion-duration-base: 300ms;
+  --motion-duration-transform: 500ms;
+
+  /* ── Z-index layers ──────────────────────────────────────── */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 100;
+  --z-overlay: 200;
+  --z-modal: 300;
+  --z-toast: 400;
+  --z-skip-link: 9999;
+
+  /* ── Layout ──────────────────────────────────────────────── */
+  --max-width-content: 1280px;
+  --header-height: 64px;
+}

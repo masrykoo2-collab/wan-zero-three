@@ -1,0 +1,25 @@
+import { Suspense } from "react";
+import { useTranslations } from "next-intl";
+import { BrandMark } from "@/shared/components";
+import { FooterLinks } from "./footer-links";
+
+export function SiteFooter() {
+  const t = useTranslations("footer");
+
+  return (
+    <footer className="border-t border-card-border bg-card px-4 pt-8 pb-28 sm:px-6 md:py-10">
+      <div className="mx-auto max-w-[var(--max-width-content)]">
+        <Suspense fallback={null}>
+          <FooterLinks />
+        </Suspense>
+        <div className="flex flex-col items-start justify-between gap-4 pt-7 sm:flex-row sm:items-center">
+          <div>
+            <BrandMark />
+            <p className="text-body-sm mt-2 text-ink-secondary">{t("tagline")}</p>
+          </div>
+          <p className="text-caption text-ink-muted">{t("copyright")}</p>
+        </div>
+      </div>
+    </footer>
+  );
+}
