@@ -1,14 +1,12 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { PRODUCTS } from "@/lib/commerce/data/products";
 import { getYouTubeVideoId, YouTubeReviewBanner } from "../youtube-review-banner";
 
-const temporaryVideoProduct = PRODUCTS.find((product) => product.slug === "apex-anc-pro");
+const sampleVideoUrl = "https://www.youtube.com/watch?v=sMRQRVTfCYw";
 
 describe("YouTube product review preview", () => {
-  it("safely extracts the ID from the temporary product URL", () => {
-    expect(temporaryVideoProduct?.youtubeVideoUrl).toBeTruthy();
-    expect(getYouTubeVideoId(temporaryVideoProduct?.youtubeVideoUrl)).toBe("sMRQRVTfCYw");
+  it("safely extracts the ID from a YouTube URL", () => {
+    expect(getYouTubeVideoId(sampleVideoUrl)).toBe("sMRQRVTfCYw");
     expect(getYouTubeVideoId("https://youtube.com.evil.test/watch?v=sMRQRVTfCYw")).toBeNull();
     expect(getYouTubeVideoId("http://www.youtube.com/watch?v=sMRQRVTfCYw")).toBeNull();
     expect(getYouTubeVideoId("not a URL")).toBeNull();
@@ -25,9 +23,9 @@ describe("YouTube product review preview", () => {
   it("shows a responsive cover and plays the video in an in-page modal iframe", () => {
     const { container } = render(
       <YouTubeReviewBanner
-        videoUrl={temporaryVideoProduct?.youtubeVideoUrl}
-        fallbackImage={temporaryVideoProduct?.image ?? "/images/earbuds-pro.jpg"}
-        productName="إيربودز تجريبية 01"
+        videoUrl={sampleVideoUrl}
+        fallbackImage="/images/earbuds-pro.jpg"
+        productName="ساعة أورايمو Watch 5"
         locale="ar"
       />
     );
@@ -53,7 +51,7 @@ describe("YouTube product review preview", () => {
   it("prefers the product's custom cover image over the YouTube thumbnail", () => {
     const { container } = render(
       <YouTubeReviewBanner
-        videoUrl={temporaryVideoProduct?.youtubeVideoUrl}
+        videoUrl={sampleVideoUrl}
         coverImage="/images/reviews/apex-anc-pro-cover.jpg"
         fallbackImage="/images/earbuds-pro.jpg"
         productName="Test product"
@@ -69,7 +67,7 @@ describe("YouTube product review preview", () => {
   it("closes the preview when the backdrop is clicked", () => {
     render(
       <YouTubeReviewBanner
-        videoUrl={temporaryVideoProduct?.youtubeVideoUrl}
+        videoUrl={sampleVideoUrl}
         fallbackImage="/images/earbuds-pro.jpg"
         productName="Test product"
         locale="en"
