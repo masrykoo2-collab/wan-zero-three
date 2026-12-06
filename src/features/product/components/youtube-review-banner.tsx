@@ -6,6 +6,7 @@ import { Play, X, YoutubeLogo } from "@phosphor-icons/react";
 
 interface YouTubeReviewBannerProps {
   videoUrl?: string;
+  coverImage?: string;
   fallbackImage: string;
   productName: string;
   locale: string;
@@ -35,28 +36,23 @@ export function getYouTubeVideoId(videoUrl?: string): string | null {
   }
 }
 
-function ReviewCoverImage({
-  thumbnailUrl,
-  fallbackImage,
-}: {
-  thumbnailUrl: string;
-  fallbackImage: string;
-}) {
-  const [thumbnailFailed, setThumbnailFailed] = useState(false);
+function ReviewCoverImage({ sources }: { sources: string[] }) {
+  const [sourceIndex, setSourceIndex] = useState(0);
+  const src = sources[Math.min(sourceIndex, sources.length - 1)];
 
   return (
     <Image
-      src={thumbnailFailed ? fallbackImage : thumbnailUrl}
+      src={src}
       alt=""
       fill
       sizes="(max-width: 640px) 100vw, 1152px"
       className="object-cover"
-      onError={() => setThumbnailFailed(true)}
+      onError={() => setSourceIndex((index) => Math.min(index + 1, sources.length - 1))}
     />
   );
 }
 
-export function YouTubeReviewBanner({ videoUrl, fallbackImage, productName, locale }: YouTubeReviewBannerProps) {
+export function YouTubeReviewBanner({ videoUrl, coverImage, fallbackImage, productName, locale }: YouTubeReviewBannerProps) {
   const isAr = locale === "ar";
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -105,13 +101,24 @@ export function YouTubeReviewBanner({ videoUrl, fallbackImage, productName, loca
     };
   }, [open]);
 
-  if (!videoId) return null;
+  if (!videoId) {
+    if (!coverImage) return null;
+    return (
+      <div className="relative mb-6 aspect-video w-full overflow-hidden rounded-2xl border border-card-border bg-[#181818] shadow-[var(--shadow-card)]">
+        <ReviewCoverImage sources={[coverImage]} />
+      </div>
+    );
+  }
 
-  const thumbnailUrl = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+  // Cover priority: the product's own uploaded cover (1280x720) always wins,
+  // then YouTube's high-res thumbnail, then the standard one, then the product image.
+  const coverSources = [
+    coverImage,
+    `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`,
+    `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+    fallbackImage,
+  ].filter((src): src is string => Boolean(src));
   const title = isAr ? "شاهد فتح العلبة والمراجعة الكاملة" : "Watch the unboxing and full review";
-  const reviewLabel = isAr ? "مراجعة المنتج من One Zero Three" : "One Zero Three product review";
-  const comingSoon = isAr ? "الفيديو قريبًا" : "Video coming soon";
-  const preparingReview = isAr ? "نعمل على تجهيز مراجعة هذا المنتج." : "We’re preparing a review of this product.";
 
   return (
     <>
@@ -123,8 +130,8 @@ export function YouTubeReviewBanner({ videoUrl, fallbackImage, productName, loca
         aria-label={`${title}، ${productName}`}
         className="group relative mb-6 block aspect-video w-full overflow-hidden rounded-2xl border border-card-border bg-[#181818] text-start shadow-[var(--shadow-card)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
-        <ReviewCoverImage thumbnailUrl={thumbnailUrl} fallbackImage={fallbackImage} />
-        <span className="absolute inset-0 bg-[#121417]/45 transition-colors group-hover:bg-[#121417]/55" aria-hidden="true" />
+        <ReviewCoverImage sources={coverSources} />
+        <span className="absolute inset-0 bg-black/15 transition-colors group-hover:bg-black/30" aria-hidden="true" />
         <span className="absolute start-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/50 px-2 py-1 text-white sm:start-4 sm:top-4" aria-hidden="true">
           <YoutubeLogo size={16} weight="fill" className="text-[#FF0033]" />
           <span className="text-xs font-medium">YouTube</span>
@@ -133,13 +140,6 @@ export function YouTubeReviewBanner({ videoUrl, fallbackImage, productName, loca
           <span className="flex h-14 w-14 items-center justify-center rounded-full border border-white/75 bg-black/45 text-white shadow-lg backdrop-blur-sm transition-transform duration-300 group-hover:scale-105 sm:h-16 sm:w-16">
             <Play size={26} weight="fill" />
           </span>
-        </span>
-        <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-black/85 via-black/40 to-transparent px-4 pb-3 pt-12 text-white sm:px-6 sm:pb-5 sm:pt-16">
-          <span className="min-w-0">
-            <span className="block text-sm font-semibold leading-snug text-balance sm:text-base">{title}</span>
-            <span className="mt-1 block text-xs text-white/80 sm:text-sm">{reviewLabel}</span>
-          </span>
-          <span className="hidden shrink-0 text-xs text-white/70 sm:block">{productName}</span>
         </span>
       </button>
 
@@ -156,7 +156,6 @@ export function YouTubeReviewBanner({ videoUrl, fallbackImage, productName, loca
             role="dialog"
             aria-modal="true"
             aria-labelledby="youtube-review-title"
-            aria-describedby="youtube-review-description"
             tabIndex={-1}
             className="relative z-10 w-full max-w-4xl overflow-hidden rounded-2xl border border-white/15 bg-[#181818] shadow-2xl"
           >
@@ -173,12 +172,13 @@ export function YouTubeReviewBanner({ videoUrl, fallbackImage, productName, loca
               </button>
             </div>
             <div className="relative aspect-video w-full overflow-hidden bg-black">
-              <ReviewCoverImage thumbnailUrl={thumbnailUrl} fallbackImage={fallbackImage} />
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/55 px-4 text-center text-white">
-                <Play size={28} weight="fill" className="text-white/70" aria-hidden="true" />
-                <p id="youtube-review-description" className="text-lg font-semibold sm:text-xl">{comingSoon}</p>
-                <p className="text-sm text-white/85 sm:text-base">{preparingReview}</p>
-              </div>
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`}
+                title={title}
+                className="absolute inset-0 h-full w-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+              />
             </div>
           </div>
         </div>

@@ -59,6 +59,13 @@ export const CATEGORIES: Category[] = [
     sortOrder: 8,
     comingSoon: true,
   },
+  {
+    slug: "speakers",
+    name: { ar: "السبيكر", en: "Speakers" },
+    description: { ar: "سبيكرات لاسلكية قوية للحفلات والاستخدام اليومي", en: "Powerful wireless speakers for parties and everyday use" },
+    image: "/images/products/oraimo-spacebox-pro-1.webp",
+    sortOrder: 9,
+  },
 ];
 
 const CATEGORY_ITEMS: Array<{
@@ -84,7 +91,7 @@ const CATEGORY_ITEMS: Array<{
   { id: "cat-13", slug: "gaming-stick", icon: "gaming-stick", navigationName: { ar: "Gaming Stick", en: "Gaming Stick" } },
   { id: "cat-14", slug: "led-strips", icon: "led-strip", navigationName: { ar: "شرائط إضاءة", en: "LED Strips" } },
   { id: "cat-15", slug: "airpods-case", icon: "airpods-case", navigationName: { ar: "جراب إيربودز", en: "AirPods Case" }, productCategorySlug: "airpods-earbuds", bannerImage: "/images/earbuds-pro.jpg" },
-  { id: "cat-16", slug: "speakers", icon: "speaker", navigationName: { ar: "سبيكر", en: "Speaker" } },
+  { id: "cat-16", slug: "speakers", icon: "speaker", navigationName: { ar: "سبيكر", en: "Speaker" }, productCategorySlug: "speakers" },
 ];
 
 const COMING_SOON_COPY = {

@@ -2,9 +2,8 @@
 
 import Image from "next/image";
 import { useMemo, useState } from "react";
-import { ArrowLeft, ArrowsDownUp, Funnel } from "@phosphor-icons/react";
+import { ArrowsDownUp, Funnel } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils/cn";
-import { Link } from "@/lib/i18n/navigation";
 import { localeHref } from "@/lib/i18n/locale-href";
 import { ProductCard } from "@/shared/ui";
 import { BrandShowcaseGrid } from "@/features/category/components/brand-showcase-grid";
@@ -70,23 +69,16 @@ export function CategoryClient({ category, products, locale }: CategoryClientPro
       {/* Category identity and brand choices */}
       <section aria-labelledby="category-title" className="px-4 pt-5 sm:px-6">
         <div className="mx-auto max-w-[var(--max-width-content)]">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0">
+          <div className="min-w-0">
+            {brands.length > 0 && (
               <p className="text-label-sm font-semibold text-accent">
                 {isAr ? "تصفح حسب العلامة" : "BROWSE BY BRAND"}
               </p>
-              <h1 id="category-title" className="text-heading-4 mt-1 text-ink-primary sm:text-heading-3">
-                {catName}
-              </h1>
-              <p className="text-body-sm mt-1 max-w-2xl text-ink-secondary">{catDesc}</p>
-            </div>
-            <Link
-              href="/categories"
-              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-card-border bg-card px-3 text-sm font-medium text-ink-secondary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            >
-              <ArrowLeft size={16} className="rtl:rotate-180" aria-hidden="true" />
-              {isAr ? "كل الفئات" : "All Categories"}
-            </Link>
+            )}
+            <h1 id="category-title" className="text-heading-4 mt-1 text-ink-primary sm:text-heading-3">
+              {catName}
+            </h1>
+            <p className="text-body-sm mt-1 max-w-2xl text-ink-secondary">{catDesc}</p>
           </div>
 
           {brands.length > 0 && (

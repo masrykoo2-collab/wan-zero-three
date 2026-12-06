@@ -22,7 +22,7 @@ describe("YouTube product review preview", () => {
     expect(container.querySelector("iframe")).toBeNull();
   });
 
-  it("shows a responsive thumbnail cover and preview-only modal without an iframe", () => {
+  it("shows a responsive cover and plays the video in an in-page modal iframe", () => {
     const { container } = render(
       <YouTubeReviewBanner
         videoUrl={temporaryVideoProduct?.youtubeVideoUrl}
@@ -39,15 +39,31 @@ describe("YouTube product review preview", () => {
 
     fireEvent.click(cover);
     expect(screen.getByRole("dialog")).toBeTruthy();
-    expect(screen.getByText("الفيديو قريبًا")).toBeTruthy();
-    expect(screen.getByText("نعمل على تجهيز مراجعة هذا المنتج.")).toBeTruthy();
-    expect(container.querySelector("iframe")).toBeNull();
+    const iframe = container.querySelector("iframe");
+    expect(iframe).toBeTruthy();
+    expect(iframe?.getAttribute("src")).toContain("youtube-nocookie.com/embed/sMRQRVTfCYw");
     expect(document.body.style.overflow).toBe("hidden");
 
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(container.querySelector("iframe")).toBeNull();
     expect(document.body.style.overflow).toBe("");
+  });
+
+  it("prefers the product's custom cover image over the YouTube thumbnail", () => {
+    const { container } = render(
+      <YouTubeReviewBanner
+        videoUrl={temporaryVideoProduct?.youtubeVideoUrl}
+        coverImage="/images/reviews/apex-anc-pro-cover.jpg"
+        fallbackImage="/images/earbuds-pro.jpg"
+        productName="Test product"
+        locale="en"
+      />
+    );
+
+    const src = container.querySelector("img")?.getAttribute("src") ?? "";
+    expect(src).toContain("apex-anc-pro-cover");
+    expect(src).not.toContain("i.ytimg.com");
   });
 
   it("closes the preview when the backdrop is clicked", () => {

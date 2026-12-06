@@ -6,10 +6,10 @@ export interface BrandPartner {
 }
 
 export const BRAND_PARTNERS: BrandPartner[] = [
-  { id: "anker", name: "Anker" },
-  { id: "g-room", name: "G-Room" },
-  { id: "huawei", name: "Huawei" },
-  { id: "oraimo", name: "Oraimo" },
-  { id: "bluekame", name: "Bluekame" },
-  { id: "hollyland", name: "Hollyland" },
+  { id: "anker", name: "Anker", logoPath: "/images/partners/anker.png" },
+  { id: "apple", name: "Apple", logoPath: "/images/partners/apple.png" },
+  { id: "oraimo", name: "Oraimo", logoPath: "/images/partners/oraimo.png" },
+  { id: "xiaomi", name: "Xiaomi", logoPath: "/images/partners/xiaomi.png" },
+  { id: "general", name: "General", logoPath: "/images/partners/general.png" },
+  { id: "samsung", name: "Samsung", logoPath: "/images/partners/samsung.png" },
 ];

@@ -269,6 +269,7 @@ export function ProductDetailClient({
 
             <YouTubeReviewBanner
               videoUrl={product.youtubeVideoUrl}
+              coverImage={product.reviewCoverImage}
               fallbackImage={product.image}
               productName={name}
               locale={locale}

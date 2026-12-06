@@ -113,6 +113,7 @@ export interface Product {
   featured?: boolean;
   /** Optional YouTube reference. Review videos remain preview-only until playback is explicitly enabled. */
   youtubeVideoUrl?: string;
+  reviewCoverImage?: string;
   /** Whether this product is new (shows "جديد / New" badge). */
   isNew?: boolean;
   /** ISO date string when the product was added. */
