@@ -474,6 +474,16 @@ export function getProductsByCategory(categorySlug: string): Product[] {
   return PRODUCTS.filter((p) => p.categorySlug === categorySlug);
 }
 
+/** Get products filtered by category slug and manufacturer brand id. */
+export function getProductsByCategoryAndBrand(
+  categorySlug: string,
+  brandId: string
+): Product[] {
+  return PRODUCTS.filter(
+    (p) => p.categorySlug === categorySlug && p.brandId === brandId
+  );
+}
+
 /** Get featured products (homepage showcase). */
 export function getFeaturedProducts(): Product[] {
   return PRODUCTS.filter((p) => p.featured);

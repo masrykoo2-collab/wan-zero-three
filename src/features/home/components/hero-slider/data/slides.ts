@@ -35,7 +35,7 @@ export const HERO_SLIDES: HeroSlideItem[] = [
     },
     ctaLabel: { ar: "اكتشف العروض", en: "View Highlights" },
     ctaHref: "#promo-tiles",
-    image: "/images/homepage/Slider2.webp",
+    image: "/images/homepage/Slider2.png",
     desktopImage: "/images/desktop/Slider2-desktop.webp",
     imageAlt: {
       ar: "باور بانك MagSafe وكابل شحن سريع",
@@ -56,8 +56,8 @@ export const HERO_SLIDES: HeroSlideItem[] = [
     },
     ctaLabel: { ar: "شاهد عدة المحتوى", en: "See Creator Offers" },
     ctaHref: "#promo-tiles",
-    image: "/images/homepage/Slider3.webp",
-    desktopImage: "/images/desktop/Slider3-desktop.webp",
+    image: "/images/homepage/Slider3.png",
+    desktopImage: "/images/desktop/Slider3-desktop.png",
     imageAlt: {
       ar: "معدات تصوير للموبايل: مايك لاسلكي وإضاءة LED وترايبود",
       en: "Mobile creator gear: wireless microphone, pocket LED light, and tripod",

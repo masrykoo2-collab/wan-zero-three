@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils/cn";
 import { Link } from "@/lib/i18n/navigation";
 import { localeHref } from "@/lib/i18n/locale-href";
 import { ProductCard } from "@/shared/ui";
-import { BrandCarousel } from "@/features/category/components/brand-carousel";
+import { BrandShowcaseGrid } from "@/features/category/components/brand-showcase-grid";
 import type { Category, Product } from "@/types/commerce";
 
 interface CategoryClientProps {
@@ -90,11 +90,10 @@ export function CategoryClient({ category, products, locale }: CategoryClientPro
           </div>
 
           {brands.length > 0 && (
-            <BrandCarousel
+            <BrandShowcaseGrid
+              categorySlug={category.slug}
               brands={brands}
-              selectedBrand={selectedBrand}
               isAr={isAr}
-              onSelect={setSelectedBrand}
             />
           )}
         </div>

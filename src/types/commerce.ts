@@ -25,9 +25,28 @@ export type CategoryIconKey =
 
 export interface CategoryBrand {
   id: string;
+  /** URL-safe slug used in /category/[slug]/[brandSlug] */
+  slug: string;
+  /** Categories where this manufacturer appears (dashboard-editable). */
+  categorySlugs: string[];
   name: LocalizedString;
+  tagline?: LocalizedString;
+  description?: LocalizedString;
   logoPath?: string;
   logoAlt?: LocalizedString;
+  bannerImage?: string;
+  /** Brand signature color (used on emblem badge, never as a background gradient). */
+  accentColor?: string;
+  /** Short 2-3 letter monogram shown when official logo image is not yet uploaded. */
+  monogram?: string;
+  /** Hero banner surface theme. */
+  theme?: "dark" | "light";
+  /** True when products for this brand are queued to be added soon. */
+  comingSoon?: boolean;
+  /** Whether this brand is visible in the storefront (dashboard toggle). */
+  isActive?: boolean;
+  /** Display order in the category brand grid. */
+  sortOrder?: number;
 }
 
 // ── Catalog ───────────────────────────────────────────────────────────────────

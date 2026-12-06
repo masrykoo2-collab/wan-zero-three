@@ -1,4 +1,5 @@
 import type { BrowseCategory, Category } from "@/types/commerce";
+import { getBrandsByCategory } from "./brands";
 
 export const CATEGORIES: Category[] = [
   {
@@ -110,8 +111,7 @@ export const BROWSE_CATEGORIES: BrowseCategory[] = CATEGORY_ITEMS.map((item, ind
     bannerImage: item.bannerImage ?? parent?.image ?? "/images/hero-setup.jpg",
     icon: item.icon,
     productCategorySlug: item.productCategorySlug,
-    // Brand filters are omitted until real category brand data is available.
-    brands: [],
+    brands: getBrandsByCategory(item.slug),
     comingSoon: existing?.comingSoon ?? !item.productCategorySlug,
     sortOrder: index + 1,
   };

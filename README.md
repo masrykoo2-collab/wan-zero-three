@@ -9,6 +9,8 @@ There is no payment gateway, authentication backend, or order database yet.
 The checkout flow creates an order request in the browser session and hands it
 to the store team via WhatsApp once the official number is configured.
 
+See the [project map](docs/project-map.md) for routes, architecture and order flow.
+
 ## Stack
 
 - Next.js 16 (App Router, Cache Components) + React 19 + TypeScript

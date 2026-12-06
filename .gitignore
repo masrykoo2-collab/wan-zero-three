@@ -43,3 +43,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# graphify generated data
+/.graphify/
+/graphify-out/
+/.graphify_*.json
+
+# Caveman Compression project-local Python environment
+/.tools/caveman-compression/.venv/

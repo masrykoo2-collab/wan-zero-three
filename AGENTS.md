@@ -10,6 +10,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # One Zero Three — Project Instructions
 
+## Default coding approach
+
+- For coding, review, and design tasks in this project, follow `.agents/skills/ponytail/SKILL.md` at its `full` level by default. Read it before making a change and prefer the smallest complete solution that fits the existing project patterns.
+- Keep all project-specific requirements in this file, especially the Next.js, security, localization, and backend handoff rules. They remain in force alongside the skill.
+
 ## Project and stack
 
 - This is the One Zero Three Egyptian mobile-accessories storefront. Arabic is the default locale and uses RTL; English is served under `/en` and uses LTR.
@@ -65,3 +70,22 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Before any backend/database/auth/infrastructure implementation, read `design-preview/backend-planning/VS-CODE-HANDOFF.md`, all relevant files under `design-preview/backend-planning/final-approval/`, and the current `implementation-ready/` handoff docs.
 - The final architecture and owner-decision register are recommendations awaiting explicit owner approval. Do not infer approval from a document title or create APIs, schema, services, credentials, packages, deployments, or external integrations without a task authorizing that implementation.
 - Preserve the existing worktree. Never reset, clean, delete, or overwrite unrelated modified/untracked files, and never create commits unless asked.
+
+## graphify
+
+This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
+
+When the user types `/graphify`, use the installed graphify skill or instructions before doing anything else.
+
+Rules:
+- When graphify-out/graph.json exists, use the graph before your first grep, search or source-file read for a codebase question, and put this rule in every subagent prompt that explores code. For a precise structural lookup, run a terse `file:line` command — `graphify def NAME`, `graphify callers NAME` / `graphify callees NAME` (add `--depth 3` for callers of callers), `graphify chain FROM TO`, `graphify importers FILE`, `graphify tests NAME`, or `graphify outline FILE`; `callers` already cross-checks with rg, so do not grep again to confirm. Use `graphify query "<question>"` for a broad question about how a feature spans files. Read raw files only for the lines these commands point to. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. When the answer is under a Markdown heading, `graphify section "<heading>"` prints that section's text, so the .md need not be opened. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
+- Dirty graphify-out/ files are expected after hooks or incremental updates; dirty graph files are not a reason to skip graphify. Only skip graphify if the task is about stale or incorrect graph output, or the user explicitly says not to use it.
+- If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
+- Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
+- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
+- A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.
+
+## Caveman Compression
+
+- Use `.agents/skills/caveman-compression/SKILL.md` for compact internal project maps and technical summaries. Its project-local NLP tool is offline and English-only; preserve exact routes, file paths, identifiers, and constraints, then check the compressed facts.
+- Do not use Caveman compression for user-facing Arabic, legal terms, or security-critical instructions.
