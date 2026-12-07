@@ -12,6 +12,8 @@ interface YouTubeReviewBannerProps {
   locale: string;
 }
 
+const DEFAULT_YOUTUBE_URL = "https://www.youtube.com/watch?v=sMRQRVTfCYw";
+
 export function getYouTubeVideoId(videoUrl?: string): string | null {
   if (!videoUrl) return null;
 
@@ -58,7 +60,7 @@ export function YouTubeReviewBanner({ videoUrl, coverImage, fallbackImage, produ
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
-  const videoId = getYouTubeVideoId(videoUrl);
+  const videoId = getYouTubeVideoId(videoUrl ?? (coverImage ? DEFAULT_YOUTUBE_URL : undefined));
 
   useEffect(() => {
     if (!open) return;
@@ -101,14 +103,7 @@ export function YouTubeReviewBanner({ videoUrl, coverImage, fallbackImage, produ
     };
   }, [open]);
 
-  if (!videoId) {
-    if (!coverImage) return null;
-    return (
-      <div className="relative mb-6 aspect-video w-full overflow-hidden rounded-2xl border border-card-border bg-[#181818] shadow-[var(--shadow-card)]">
-        <ReviewCoverImage sources={[coverImage]} />
-      </div>
-    );
-  }
+  if (!videoId) return null;
 
   // Cover priority: the product's own uploaded cover (1280x720) always wins,
   // then YouTube's high-res thumbnail, then the standard one, then the product image.

@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import { useMemo, useState } from "react";
-import { ArrowsDownUp, Funnel } from "@phosphor-icons/react";
+import { ArrowsDownUp, Funnel, Sparkle } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils/cn";
+import { Link } from "@/lib/i18n/navigation";
 import { localeHref } from "@/lib/i18n/locale-href";
 import { ProductCard } from "@/shared/ui";
 import { BrandShowcaseGrid } from "@/features/category/components/brand-showcase-grid";
@@ -50,18 +51,21 @@ export function CategoryClient({ category, products, locale }: CategoryClientPro
     setSort("default");
   }
 
+  const isComingSoon = Boolean(category.comingSoon || products.length === 0);
+
   return (
-    <div className="min-h-screen bg-canvas pb-32 md:pb-16">
+    <div className="relative min-h-[70vh] bg-canvas pb-32 md:pb-16">
+      <div className={cn(isComingSoon && "pointer-events-none select-none blur-md opacity-55 transition-all")}>
       {/* Static image-only category banner */}
       <figure className="px-4 pt-4 sm:px-6">
-        <div className="relative mx-auto h-52 max-w-[var(--max-width-content)] overflow-hidden rounded-2xl bg-card sm:h-64 lg:h-[320px]">
+        <div className="relative mx-auto aspect-video w-full max-w-[var(--max-width-content)] overflow-hidden rounded-2xl border border-card-border bg-[#0b111a] shadow-[var(--shadow-card)] sm:aspect-auto sm:h-72 lg:h-[380px]">
           <Image
             src={category.bannerImage ?? category.image}
             alt={catName}
             fill
             priority
             sizes="(max-width: 640px) 100vw, (max-width: 1280px) 96vw, 1280px"
-            className="object-cover"
+            className="object-contain object-center"
           />
         </div>
       </figure>
@@ -174,6 +178,38 @@ export function CategoryClient({ category, products, locale }: CategoryClientPro
           </div>
         )}
       </section>
+      </div>
+
+      {isComingSoon && (
+        <div className="fixed inset-0 z-20 flex items-center justify-center bg-canvas/35 px-4 backdrop-blur-md">
+          <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-card-border/80 bg-card/90 p-7 text-center shadow-[0_24px_60px_-15px_rgba(13,148,136,0.3)] backdrop-blur-xl sm:p-9">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-20 start-1/2 h-44 w-44 -translate-x-1/2 rounded-full bg-accent/20 blur-3xl"
+            />
+            <span className="relative mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-accent/25 bg-accent/10 text-accent shadow-sm">
+              <Sparkle size={28} weight="fill" aria-hidden="true" />
+            </span>
+            <p className="relative mt-4 text-xs font-bold tracking-wider text-accent uppercase">
+              {catName}
+            </p>
+            <h1 className="relative mt-2 text-3xl font-extrabold tracking-tight text-ink-primary sm:text-4xl">
+              {isAr ? "قريباً" : "Coming Soon"}
+            </h1>
+            <p className="relative mt-3 text-sm leading-relaxed text-ink-secondary">
+              {isAr
+                ? "نجهّز حالياً تشكيلة مميزة لهذه الفئة بأفضل الأسعار والضمان. ترقبوا الإطلاق قريباً!"
+                : "We are curating an exclusive lineup for this category. Stay tuned!"}
+            </p>
+            <Link
+              href="/"
+              className="relative mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-accent px-6 text-sm font-bold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-accent-hover hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98]"
+            >
+              {isAr ? "العودة للرئيسية" : "Back to home"}
+            </Link>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

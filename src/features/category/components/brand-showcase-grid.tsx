@@ -32,21 +32,31 @@ export function BrandShowcaseGrid({
             role="listitem"
             href={`/category/${categorySlug}/${brand.slug}`}
             aria-label={isAr ? `تصفح ${name}` : `Explore ${name}`}
-            className="group relative flex min-w-0 flex-col items-center justify-between gap-2.5 overflow-hidden rounded-2xl border border-card-border bg-card px-2.5 py-3.5 shadow-[var(--shadow-card)] transition-[transform,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-accent hover:shadow-[var(--shadow-elevated)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98] sm:gap-4 sm:px-5 sm:py-5"
+            className="group relative flex min-w-0 flex-col items-center justify-between gap-3 overflow-hidden rounded-2xl border border-card-border bg-card p-2.5 shadow-[var(--shadow-card)] transition-[transform,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:border-accent hover:shadow-[0_18px_38px_-12px_rgba(13,148,136,0.28)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98] sm:gap-4 sm:p-4"
           >
-            {/* Brand Logo */}
-            <div className="relative flex h-10 w-full items-center justify-center sm:h-16">
+            {/* Subtle radial glow & light sweep on hover */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-accent/[0.06] via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 -start-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/35 to-transparent opacity-0 transition-all duration-700 ease-out group-hover:start-[130%] group-hover:opacity-100 motion-reduce:hidden"
+            />
+
+            {/* Brand Logo filling card width */}
+            <div className="relative flex h-20 w-full items-center justify-center sm:h-28 md:h-32">
               {brand.logoPath ? (
                 <Image
                   src={brand.logoPath}
                   alt={brand.logoAlt?.[isAr ? "ar" : "en"] ?? name}
                   fill
-                  sizes="(max-width: 640px) 100px, 220px"
-                  className="object-contain px-1 sm:px-4"
+                  sizes="(max-width: 640px) 140px, 320px"
+                  className="object-contain p-1 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 sm:p-2"
                 />
               ) : (
                 <span
-                  className="font-mono text-sm font-bold text-ink-primary sm:text-base"
+                  className="font-mono text-base font-bold text-ink-primary sm:text-xl"
                   dir="ltr"
                 >
                   {brand.monogram ?? name}
@@ -54,8 +64,8 @@ export function BrandShowcaseGrid({
               )}
             </div>
 
-            {/* Clean centered pill action */}
-            <span className="inline-flex max-w-full items-center justify-center gap-1 rounded-full bg-accent/10 px-2.5 py-1 text-[11px] font-semibold text-accent transition-colors duration-300 group-hover:bg-accent group-hover:text-white sm:px-3.5 sm:py-1.5 sm:text-xs">
+            {/* Larger, high-craft pill CTA */}
+            <span className="relative inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-accent/10 px-3 py-2 text-xs font-bold text-accent transition-all duration-300 group-hover:bg-accent group-hover:text-white group-hover:shadow-[0_8px_20px_-4px_rgba(13,148,136,0.45)] sm:min-h-11 sm:w-auto sm:rounded-full sm:px-5 sm:py-2.5 sm:text-sm">
               <span className="truncate sm:hidden">
                 {isAr ? "تصفح" : "Explore"}
               </span>
@@ -63,10 +73,10 @@ export function BrandShowcaseGrid({
                 {isAr ? `تصفح ${name}` : `Explore ${name}`}
               </span>
               <ArrowRight
-                size={12}
+                size={14}
                 weight="bold"
                 aria-hidden="true"
-                className="shrink-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+                className="shrink-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1"
               />
             </span>
           </Link>

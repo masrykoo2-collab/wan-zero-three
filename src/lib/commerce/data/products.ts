@@ -293,7 +293,7 @@ export const PRODUCTS: Product[] = [
       ar: "عزل ضوضاء هجين Hybrid ANC يفصلك عن الدوشة، وباس قوي بتقنية BassUp وصوت نقي بجودة Hi-Res، وبطارية تدوم 40 ساعة مع العزل (و60 ساعة من غيره) مع إمكانية الاتصال بجهازين في نفس الوقت — راحة وصوت نقي طول اليوم.",
       en: "Hybrid ANC shuts out the noise, powerful BassUp bass and pure Hi-Res sound, a battery that lasts 40 hours with ANC on (60 hours without) and dual-device connection — comfort and pure sound all day long.",
     },
-    categorySlug: "airpods-earbuds",
+    categorySlug: "headphones",
     brandId: "anker",
     image: "/images/products/anker-soundcore-q20i-1.webp",
     gallery: [
@@ -332,7 +332,7 @@ export const PRODUCTS: Product[] = [
       ar: "باس عميق وقوي بتقنية HavyBass، وبطارية تدوم 60 ساعة تشغيل، ومكالمات واضحة بخاصية ENC لعزل ضوضاء المكالمات، وتصميم خفيف قابل للطي مع إمكانية الاتصال بجهازين في نفس الوقت — صوت قوي يدوم معاك طول اليوم.",
       en: "Deep, powerful bass with HavyBass technology, a 60-hour playtime battery, clear calls with ENC call-noise cancellation, and a light foldable design with dual-device connection — strong sound that stays with you all day.",
     },
-    categorySlug: "airpods-earbuds",
+    categorySlug: "headphones",
     brandId: "oraimo",
     image: "/images/products/oraimo-boompop-2-1.webp",
     gallery: [
@@ -371,7 +371,7 @@ export const PRODUCTS: Product[] = [
       ar: "افصل عن الدوشة واستمتع بصوت نقي: عزل ضوضاء هجين Hybrid ANC، وباس معزز Bass Boost من سماعة 40 مم، وبطارية لحد 65 ساعة تشغيل (44 ساعة مع العزل)، ومكالمات واضحة بمايكين ENC، واتصال بجهازين في نفس الوقت، ووضع لعب بزمن استجابة منخفض، وتصميم قابل للطي مثالي للسفر — بلوتوث 5.4 أو كابل AUX، وشحن Type-C.",
       en: "Shut out the noise and enjoy pure sound: hybrid ANC, boosted bass from 40mm drivers, up to 65 hours of playtime (44 hours with ANC on), clear calls with dual ENC mics, dual-device connection, a low-latency game mode and a foldable travel-friendly design — Bluetooth 5.4 or AUX cable, with Type-C charging.",
     },
-    categorySlug: "airpods-earbuds",
+    categorySlug: "headphones",
     brandId: "oraimo",
     image: "/images/products/oraimo-boompop-n-1.webp",
     gallery: [
@@ -410,7 +410,7 @@ export const PRODUCTS: Product[] = [
       ar: "تصميم ملفت ما يتنسيش: أكواب دائرية لامعة بألوان متدرجة، وهيكل معدني مزدوج خفيف ومتين، ووسائد أذن مريحة لاستخدام طويل، وصوت ستيريو واضح عبر البلوتوث — ستايل وصوت حلو بسعر اقتصادي.",
       en: "An unforgettable design: glossy round earcups with a gradient finish, a light yet durable dual metal headband, comfortable ear cushions for long sessions, and clear Bluetooth stereo sound — style and great sound at a budget price.",
     },
-    categorySlug: "airpods-earbuds",
+    categorySlug: "headphones",
     brandId: "jnuobi",
     image: "/images/products/jnubei-headphones-1.webp",
     gallery: [
@@ -450,7 +450,7 @@ export const PRODUCTS: Product[] = [
       ar: "رفيقك اللي مش هيخليك تقع: سعة 10000mAh بتصميم فائق النحافة، وشحن سريع 22.5 واط بمنفذ Type-C (دخول وخروج) بيشحن موبايلك لحد 60% في نص ساعة، و3 منافذ إخراج تشحن 3 أجهزة في نفس الوقت، وشاشة عرض رقمية بتوضح نسبة البطارية، وإعادة شحن كاملة للباور بانك نفسه في 3 ساعات بس، ووضع تيار منخفض للسماعات والساعات الذكية، ونظام حماية متكامل بخامة مقاومة للحريق — ومعاه كابل شحن سريع.",
       en: "The companion that never lets you down: 10000mAh in an ultra-slim body, 22.5W fast charging via a Type-C port (in and out) that charges your phone to 60% in half an hour, 3 outputs to charge 3 devices at once, a digital battery-percentage display, a full self-recharge in just 3 hours, a low-current mode for earbuds and smartwatches, and a full protection system in a fire-retardant body — with a fast-charging cable included.",
     },
-    categorySlug: "power-charging",
+    categorySlug: "power-bank",
     brandId: "oraimo",
     image: "/images/products/oraimo-toast-22-5-byte-1.webp",
     gallery: [
@@ -490,7 +490,7 @@ export const PRODUCTS: Product[] = [
       ar: "وحش الشحن المحمول: سعة ضخمة 26,250mAh وقوة إجمالية 300 واط بتشحن 3 أجهزة في نفس الوقت — لابتوب وموبايل وتابلت — بمنفذين Type-C لحد 140 واط للمنفذ الواحد ومنفذ USB-A، وبيتشحن هو نفسه بسرعة خيالية بإدخال مزدوج 250 واط يوصل 50% في 13 دقيقة بس، وشاشة ذكية بتعرض كل تفاصيل الشحن لحظة بلحظة وبتتحكم فيه من تطبيق أنكر بالبلوتوث، وتقنية PowerIQ 4.0 بتوزع الطاقة بذكاء على أجهزتك وحماية ActiveShield 4.0 بأكتر من 10 ملايين فحص حرارة يوميًا — ومعتمد للسفر بالطيارة.",
       en: "The portable charging beast: a huge 26,250mAh capacity and 300W total output charging 3 devices at once — laptop, phone and tablet — through two USB-C ports at up to 140W each plus a USB-A port. It recharges itself at blazing speed with 250W dual input reaching 50% in just 13 minutes, shows every charging detail live on its smart display with Bluetooth app control, distributes power intelligently with PowerIQ 4.0, and protects with ActiveShield 4.0 and over 10 million temperature checks a day — and it is flight-approved.",
     },
-    categorySlug: "power-charging",
+    categorySlug: "power-bank",
     brandId: "anker",
     image: "/images/products/anker-prime-a110a-1.webp",
     gallery: [
@@ -725,7 +725,7 @@ export const PRODUCTS: Product[] = [
       ar: "لوحة إضاءة محمولة 20 واط بتديك تحكم كامل: حرارة لون من 2500K لحد 9900K وألوان RGB كاملة 360°، ودقة ألوان عالية CRI 96+ وسطوع لحد 1000 لكس — ألوان حقيقية وشكل احترافي في أي فيديو. بطاريتها 4500mAh بتتشحن Type-C وبتتركب على الكاميرا أو الترايبود، مناسبة للاستوديو والتصوير بره.",
       en: "A portable 20W light panel with full control: colour temperature from 2500K to 9900K and full 360-degree RGB colours, high CRI 96+ colour accuracy and up to 1000 lux of brightness — true colours and a professional look in any video. Its 4500mAh battery charges over Type-C and it mounts on cameras or tripods, at home in the studio or on outdoor shoots.",
     },
-    categorySlug: "creator-gear",
+    categorySlug: "pro-lighting",
     brandId: "general",
     image: "/images/products/general-led20-1.png",
     gallery: [
@@ -767,7 +767,7 @@ export const PRODUCTS: Product[] = [
       ar: "لوحة إضاءة كبيرة 19 بوصة (28×40 سم) بقوة 80 واط لإضاءة ملء احترافية في اللايف والتصوير، حرارة لون 3200K-6500K من الدافئ للبارد وألوان RGB كاملة، تحكم كامل بالريموت اللاسلكي وقاعدة إمالة لحد 270° وظهر مخرّم لتبديد الحرارة — ومعاها الحامل والريموت وبطاريات AAA جاهزة على الشغل.",
       en: "A large 19-inch (28x40cm) 80W light panel for professional fill lighting in live streams and shoots, 3200K-6500K colour temperature from warm to cool plus full RGB colours, full control from the wireless remote, a tilt mount up to 270 degrees and a perforated back for heat dissipation — with the mount, remote and AAA batteries included, ready to work.",
     },
-    categorySlug: "creator-gear",
+    categorySlug: "tripod",
     brandId: "plokama",
     image: "/images/products/plokama-live-p19-pro-1.png",
     gallery: [
