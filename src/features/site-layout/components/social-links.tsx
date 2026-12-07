@@ -24,7 +24,7 @@ export const STORE_LOCATION_URL = "https://share.google/ivPTpwgs3GdcCU1I7";
 export const SOCIAL_LINKS: SocialLinkItem[] = [
   {
     id: "whatsapp",
-    href: "https://wa.me/",
+    href: "https://wa.me/message/OQYJTNUZRIOOB1",
     label: { ar: "واتساب", en: "WhatsApp" },
     handle: { ar: "تواصل مباشر", en: "Direct Chat" },
     brandHoverClass:
@@ -33,7 +33,7 @@ export const SOCIAL_LINKS: SocialLinkItem[] = [
   },
   {
     id: "facebook",
-    href: "https://www.facebook.com/",
+    href: "https://web.facebook.com/oneoth3/",
     label: { ar: "فيسبوك", en: "Facebook" },
     handle: { ar: "الصفحة الرسمية", en: "Official Page" },
     brandHoverClass:
@@ -42,27 +42,27 @@ export const SOCIAL_LINKS: SocialLinkItem[] = [
   },
   {
     id: "instagram",
-    href: "https://www.instagram.com/",
+    href: "https://www.instagram.com/oneoth3",
     label: { ar: "إنستجرام", en: "Instagram" },
-    handle: { ar: "أحدث المنتجات", en: "Latest Drops" },
+    handle: { ar: "@oneoth3", en: "@oneoth3" },
     brandHoverClass:
       "hover:border-[#E4405F]/60 hover:bg-[#E4405F]/10 hover:text-[#E4405F] hover:shadow-[0_10px_24px_-6px_rgba(228,64,95,0.4)]",
     iconColorClass: "text-[#E4405F]",
   },
   {
     id: "tiktok",
-    href: "https://www.tiktok.com/",
+    href: "https://www.tiktok.com/@oneoth3?is_from_webapp=1&sender_device=pc",
     label: { ar: "تيك توك", en: "TikTok" },
-    handle: { ar: "فيديوهات سريعة", en: "Short Clips" },
+    handle: { ar: "@oneoth3", en: "@oneoth3" },
     brandHoverClass:
       "hover:border-ink-primary/40 hover:bg-ink-primary/10 hover:text-ink-primary hover:shadow-[0_10px_24px_-6px_rgba(15,23,42,0.28)]",
     iconColorClass: "text-ink-primary",
   },
   {
     id: "youtube",
-    href: "https://www.youtube.com/",
+    href: "https://www.youtube.com/@onezerotwo4",
     label: { ar: "يوتيوب", en: "YouTube" },
-    handle: { ar: "مراجعات كاملة", en: "Full Reviews" },
+    handle: { ar: "@onezerotwo4", en: "@onezerotwo4" },
     brandHoverClass:
       "hover:border-[#FF0033]/60 hover:bg-[#FF0033]/10 hover:text-[#FF0033] hover:shadow-[0_10px_24px_-6px_rgba(255,0,51,0.4)]",
     iconColorClass: "text-[#FF0033]",
