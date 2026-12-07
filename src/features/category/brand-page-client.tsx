@@ -166,7 +166,7 @@ export function BrandPageClient({
           {/* Framed Brand Visual */}
           <div
             className={cn(
-              "relative aspect-[4/3] w-full overflow-hidden rounded-xl border",
+              "relative aspect-video w-full overflow-hidden rounded-xl border",
               isDark ? "border-white/10 bg-creator-elevated" : "border-card-border bg-canvas"
             )}
           >

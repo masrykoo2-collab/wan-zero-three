@@ -51,21 +51,21 @@ export function CategoryClient({ category, products, locale }: CategoryClientPro
     setSort("default");
   }
 
-  const isComingSoon = Boolean(category.comingSoon || products.length === 0);
+  const isComingSoon = Boolean(category.comingSoon);
 
   return (
     <div className="relative min-h-[70vh] bg-canvas pb-32 md:pb-16">
       <div className={cn(isComingSoon && "pointer-events-none select-none blur-md opacity-55 transition-all")}>
       {/* Static image-only category banner */}
       <figure className="px-4 pt-4 sm:px-6">
-        <div className="relative mx-auto aspect-video w-full max-w-[var(--max-width-content)] overflow-hidden rounded-2xl border border-card-border bg-[#0b111a] shadow-[var(--shadow-card)] sm:aspect-auto sm:h-72 lg:h-[380px]">
+        <div className="relative mx-auto aspect-video w-full max-w-[var(--max-width-content)] overflow-hidden rounded-2xl border border-card-border bg-[#0b111a] shadow-[var(--shadow-card)]">
           <Image
             src={category.bannerImage ?? category.image}
             alt={catName}
             fill
             priority
             sizes="(max-width: 640px) 100vw, (max-width: 1280px) 96vw, 1280px"
-            className="object-contain object-center"
+            className="object-cover object-center"
           />
         </div>
       </figure>

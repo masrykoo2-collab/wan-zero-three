@@ -6,14 +6,14 @@ export const CATEGORIES: Category[] = [
     slug: "smart-watches",
     name: { ar: "الساعات الذكية", en: "Smart Watches" },
     description: { ar: "أفضل الساعات الذكية بأحدث المواصفات وأقل الأسعار", en: "Best smart watches with latest specs and best prices" },
-    image: "/images/category-smartwatches-ad.png",
+    image: "/images/cat-03-smartwatches-ad-1280x720.png",
     sortOrder: 1,
   },
   {
     slug: "airpods-earbuds",
     name: { ar: "الإيربودز والسماعات", en: "AirPods & Earbuds" },
     description: { ar: "سماعات لاسلكية بجودة صوت احترافية", en: "Wireless earbuds with professional sound quality" },
-    image: "/images/category-earbuds-ad.png",
+    image: "/images/cat-02-earbuds-ad-1280x720.png",
     sortOrder: 2,
   },
   {
@@ -27,14 +27,14 @@ export const CATEGORIES: Category[] = [
     slug: "power-charging",
     name: { ar: "الطاقة والشحن", en: "Power & Charging" },
     description: { ar: "باور بانك وشواحن سريعة لجميع الأجهزة", en: "Power banks and fast chargers for all devices" },
-    image: "/images/category-chargers-ad.png",
+    image: "/images/cat-01-chargers-ad-1280x720.png",
     sortOrder: 4,
   },
   {
     slug: "creator-gear",
     name: { ar: "معدات صُنّاع المحتوى", en: "Creator Gear" },
     description: { ar: "معدات احترافية لصناعة المحتوى الرقمي", en: "Professional equipment for digital content creation" },
-    image: "/images/creator-rig.jpg",
+    image: "/images/cat-06-microphones-ad-1280x720.png",
     sortOrder: 5,
   },
   {
@@ -55,15 +55,14 @@ export const CATEGORIES: Category[] = [
     slug: "projectors",
     name: { ar: "البروجيكتور المحمول", en: "Mini Projectors" },
     description: { ar: "أجهزة عرض محمولة للترفيه والعمل", en: "Portable projectors for entertainment and work" },
-    image: "/images/projector-mini.jpg",
+    image: "/images/cat-15-projector-ad-1280x720.png",
     sortOrder: 8,
-    comingSoon: true,
   },
   {
     slug: "speakers",
     name: { ar: "السبيكر", en: "Speakers" },
     description: { ar: "سبيكرات لاسلكية قوية للحفلات والاستخدام اليومي", en: "Powerful wireless speakers for parties and everyday use" },
-    image: "/images/category-speakers-ad.png",
+    image: "/images/cat-05-speakers-ad-1280x720.png",
     sortOrder: 9,
   },
 ];
@@ -78,21 +77,23 @@ const CATEGORY_ITEMS: Array<{
 }> = [
   { id: "cat-1", slug: "airpods-earbuds", icon: "earbuds", navigationName: { ar: "إيربودز", en: "Earbuds" }, productCategorySlug: "airpods-earbuds" },
   { id: "cat-2", slug: "smart-watches", icon: "smartwatch", navigationName: { ar: "ساعة سمارت", en: "Smartwatch" }, productCategorySlug: "smart-watches" },
-  { id: "cat-3", slug: "headphones", icon: "headphones", navigationName: { ar: "هيدفون", en: "Headphones" }, productCategorySlug: "headphones", bannerImage: "/images/category-headphones-ad.png" },
+  { id: "cat-3", slug: "headphones", icon: "headphones", navigationName: { ar: "هيدفون", en: "Headphones" }, productCategorySlug: "headphones", bannerImage: "/images/cat-04-headphones-ad-1280x720.png" },
   { id: "cat-4", slug: "power-charging", icon: "charger", navigationName: { ar: "شاحن", en: "Charger" }, productCategorySlug: "power-charging" },
-  { id: "cat-5", slug: "power-bank", icon: "powerbank", navigationName: { ar: "باور بانك", en: "Power Bank" }, productCategorySlug: "power-bank" },
+  { id: "cat-5", slug: "power-bank", icon: "powerbank", navigationName: { ar: "باور بانك", en: "Power Bank" }, productCategorySlug: "power-bank", bannerImage: "/images/cat-10-powerbank-ad-1280x720.png" },
   { id: "cat-6", slug: "phone-cases", icon: "android-case", navigationName: { ar: "جراب أندرويد", en: "Android Case" }, productCategorySlug: "phone-cases" },
   { id: "cat-7", slug: "iphone-case", icon: "iphone-case", navigationName: { ar: "جراب آيفون", en: "iPhone Case" }, productCategorySlug: "iphone-case" },
-  { id: "cat-8", slug: "creator-gear", icon: "mic", navigationName: { ar: "مايك تسجيل احترافي", en: "Pro Mic" }, productCategorySlug: "creator-gear", bannerImage: "/images/category-microphones-ad.png" },
-  { id: "cat-9", slug: "pro-lighting", icon: "lighting", navigationName: { ar: "إضاءة احترافية", en: "Pro Lighting" }, productCategorySlug: "pro-lighting", bannerImage: "/images/category-lighting-ad.png" },
-  { id: "cat-10", slug: "tripod", icon: "tripod", navigationName: { ar: "ترايبود", en: "Tripod" }, productCategorySlug: "tripod", bannerImage: "/images/creator-rig.jpg" },
-  { id: "cat-11", slug: "android-tv", icon: "android-tv", navigationName: { ar: "Android TV", en: "Android TV" } },
+  { id: "cat-8", slug: "creator-gear", icon: "mic", navigationName: { ar: "مايك تسجيل احترافي", en: "Pro Mic" }, productCategorySlug: "creator-gear", bannerImage: "/images/cat-09-pro-mic-ad-1280x720.png" },
+  { id: "cat-9", slug: "pro-lighting", icon: "lighting", navigationName: { ar: "إضاءة احترافية", en: "Pro Lighting" }, productCategorySlug: "pro-lighting", bannerImage: "/images/cat-08-pro-lighting-ad-1280x720.png" },
+  { id: "cat-10", slug: "tripod", icon: "tripod", navigationName: { ar: "ترايبود", en: "Tripod" }, productCategorySlug: "tripod", bannerImage: "/images/cat-13-tripod-ad-1280x720.png" },
+  { id: "cat-11", slug: "android-tv", icon: "android-tv", navigationName: { ar: "Android TV", en: "Android TV" }, bannerImage: "/images/cat-14-android-tv-ad-1280x720.png" },
   { id: "cat-12", slug: "projectors", icon: "projector", navigationName: { ar: "بروجيكتور", en: "Projector" }, productCategorySlug: "projectors" },
-  { id: "cat-13", slug: "gaming-stick", icon: "gaming-stick", navigationName: { ar: "Gaming Stick", en: "Gaming Stick" } },
-  { id: "cat-14", slug: "led-strips", icon: "led-strip", navigationName: { ar: "شرائط إضاءة", en: "LED Strips" } },
-  { id: "cat-15", slug: "airpods-case", icon: "airpods-case", navigationName: { ar: "جراب إيربودز", en: "AirPods Case" }, productCategorySlug: "airpods-case", bannerImage: "/images/earbuds-pro.jpg" },
+  { id: "cat-13", slug: "gaming-stick", icon: "gaming-stick", navigationName: { ar: "Gaming Stick", en: "Gaming Stick" }, bannerImage: "/images/cat-12-game-stick-ad-1280x720.png" },
+  { id: "cat-14", slug: "led-strips", icon: "led-strip", navigationName: { ar: "شرائط إضاءة", en: "LED Strips" }, bannerImage: "/images/cat-07-lighting-ad-1280x720.png" },
+  { id: "cat-15", slug: "airpods-case", icon: "airpods-case", navigationName: { ar: "جراب إيربودز", en: "AirPods Case" }, productCategorySlug: "airpods-case", bannerImage: "/images/cat-11-airpods-case-ad-1280x720.png" },
   { id: "cat-16", slug: "speakers", icon: "speaker", navigationName: { ar: "سبيكر", en: "Speaker" }, productCategorySlug: "speakers" },
 ];
+
+const COMING_SOON_SLUGS = new Set(["led-strips", "phone-cases", "iphone-case"]);
 
 const COMING_SOON_COPY = {
   ar: "تتوفر المنتجات عند إطلاق هذه الفئة.",
@@ -119,7 +120,7 @@ export const BROWSE_CATEGORIES: BrowseCategory[] = CATEGORY_ITEMS.map((item, ind
     icon: item.icon,
     productCategorySlug: item.productCategorySlug,
     brands: getBrandsByCategory(item.slug),
-    comingSoon: existing?.comingSoon ?? !item.productCategorySlug,
+    comingSoon: COMING_SOON_SLUGS.has(item.slug),
     sortOrder: index + 1,
   };
 });
