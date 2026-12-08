@@ -137,3 +137,4 @@ for persistent orders, inventory reservation, authentication and payment.
 - Customer accounts, order history and saved addresses.
 - Payment gateway integration (not in Phase 1).
 - Official WhatsApp number / business account configuration.
+
