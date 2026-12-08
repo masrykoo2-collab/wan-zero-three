@@ -37,6 +37,7 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     sku: "OSW-805",
     reviewCoverImage: "/images/reviews/oraimo-watch-5-cover.png",
+    youtubeVideoUrl: "https://youtube.com/shorts/CvE3KeNcLBE",
     isNew: true,
     addedAt: "2026-12-06T00:00:00Z",
     specs: {
@@ -80,6 +81,7 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     sku: "WATCH-FIT-3",
     reviewCoverImage: "/images/reviews/huawei-watch-fit-3-cover.png",
+    youtubeVideoUrl: "https://youtube.com/shorts/cKAJW1WahdY",
     isNew: true,
     addedAt: "2026-12-06T00:00:00Z",
     specs: {
@@ -123,6 +125,7 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     sku: "XWATCH-3-WE",
     reviewCoverImage: "/images/reviews/infinix-xwatch-3-we-cover.png",
+    youtubeVideoUrl: "https://youtube.com/shorts/TAsgbssGx0s",
     isNew: true,
     addedAt: "2026-12-06T00:00:00Z",
     specs: {
@@ -166,6 +169,7 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     sku: "M2352W1",
     reviewCoverImage: "/images/reviews/redmi-watch-5-lite-cover.png",
+    youtubeVideoUrl: "https://youtube.com/shorts/fdAXgCUjEjc",
     isNew: true,
     addedAt: "2026-12-06T00:00:00Z",
     specs: {
@@ -210,6 +214,7 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     sku: "R50I-NC",
     reviewCoverImage: "/images/reviews/anker-soundcore-r50i-nc-cover.png",
+    youtubeVideoUrl: "https://youtube.com/shorts/QNs-onvzc1I",
     isNew: true,
     addedAt: "2026-12-06T00:00:00Z",
     specs: {
@@ -252,6 +257,7 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     sku: "OTW-330S",
     reviewCoverImage: "/images/reviews/oraimo-freepods-neo-cover.png",
+    youtubeVideoUrl: "https://youtube.com/shorts/9LL6GvtuesE",
     isNew: true,
     addedAt: "2026-12-06T00:00:00Z",
     specs: {
@@ -295,6 +301,7 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     sku: "INKAX-TWS",
     reviewCoverImage: "/images/reviews/inkax-tws-cover.png",
+    youtubeVideoUrl: "https://youtube.com/shorts/VwYRIe-Ee-8",
     isNew: true,
     addedAt: "2026-12-06T00:00:00Z",
     specs: {
@@ -335,6 +342,7 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     sku: "Q20I",
     reviewCoverImage: "/images/reviews/anker-soundcore-q20i-cover.png",
+    youtubeVideoUrl: "https://youtube.com/shorts/BOmJXMwqQwc",
     isNew: true,
     addedAt: "2026-12-06T00:00:00Z",
     specs: {
@@ -376,6 +384,7 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     sku: "OHP-610",
     reviewCoverImage: "/images/reviews/oraimo-boompop-2-cover.png",
+    youtubeVideoUrl: "https://youtube.com/shorts/Izmj8tarQGE",
     isNew: true,
     addedAt: "2026-12-06T00:00:00Z",
     specs: {
@@ -417,6 +426,7 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     sku: "OHP-915N",
     reviewCoverImage: "/images/reviews/oraimo-boompop-n-cover.png",
+    youtubeVideoUrl: "https://youtube.com/shorts/Age9oNV4fyw",
     isNew: true,
     addedAt: "2026-12-06T00:00:00Z",
     specs: {
@@ -460,6 +470,7 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     sku: "H10",
     reviewCoverImage: "/images/reviews/jnuobi-h10-cover.png",
+    youtubeVideoUrl: "https://youtube.com/shorts/VOGenuJDR8w",
     isNew: true,
     addedAt: "2026-12-06T00:00:00Z",
     specs: {
@@ -500,6 +511,7 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     sku: "OPB-7100Q",
     reviewCoverImage: "/images/reviews/oraimo-toast-22-5-byte-cover.png",
+    youtubeVideoUrl: "https://youtube.com/shorts/z1kiCJUXGos",
     isNew: true,
     addedAt: "2026-12-06T00:00:00Z",
     specs: {
@@ -542,6 +554,7 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     sku: "A110A",
     reviewCoverImage: "/images/reviews/anker-prime-a110a-cover.png",
+    youtubeVideoUrl: "https://youtube.com/shorts/VjujSE_Zx5o",
     isNew: true,
     addedAt: "2026-12-06T00:00:00Z",
     specs: {
@@ -583,6 +596,7 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     sku: "OCW-5451E",
     reviewCoverImage: "/images/reviews/oraimo-powergan-451-cover.png",
+    youtubeVideoUrl: "https://youtube.com/shorts/zs_G0i5hbzg",
     isNew: true,
     addedAt: "2026-12-06T00:00:00Z",
     specs: {
@@ -624,6 +638,7 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     sku: "A121D",
     reviewCoverImage: "/images/reviews/anker-nano-a121d-cover.png",
+    youtubeVideoUrl: "https://youtube.com/shorts/hAjiMfLBptE",
     isNew: true,
     addedAt: "2026-12-06T00:00:00Z",
     specs: {
@@ -666,6 +681,7 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     sku: "GM39",
     reviewCoverImage: "/images/reviews/general-gm39-cover.png",
+    youtubeVideoUrl: "https://youtube.com/shorts/fsvYMUU9c2g",
     isNew: true,
     addedAt: "2026-12-06T00:00:00Z",
     specs: {
@@ -704,6 +720,7 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     sku: "VM-10",
     reviewCoverImage: "/images/reviews/plokama-vm-10-cover.png",
+    youtubeVideoUrl: "https://youtube.com/shorts/pNb1zWj876M",
     isNew: true,
     addedAt: "2026-12-06T00:00:00Z",
     specs: {
@@ -741,6 +758,7 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     sku: "LARK-A1-COMBO",
     reviewCoverImage: "/images/reviews/hollyland-lark-a1-cover.png",
+    youtubeVideoUrl: "https://youtube.com/shorts/dw2ifGByaks",
     isNew: true,
     addedAt: "2026-12-06T00:00:00Z",
     specs: {
@@ -784,6 +802,7 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     sku: "LED20",
     reviewCoverImage: "/images/reviews/general-led20-cover.png",
+    youtubeVideoUrl: "https://youtube.com/shorts/BDi1MbCkr5M",
     isNew: true,
     addedAt: "2026-12-06T00:00:00Z",
     specs: {
@@ -821,6 +840,7 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     sku: "LIVE-P19-PRO",
     reviewCoverImage: "/images/reviews/plokama-live-p19-pro-cover.png",
+    youtubeVideoUrl: "https://youtube.com/shorts/uMcmyoVeozY",
     isNew: true,
     addedAt: "2026-12-06T00:00:00Z",
     specs: {
@@ -861,6 +881,7 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     sku: "OBS-682",
     reviewCoverImage: "/images/reviews/oraimo-spacebox-pro-cover.png",
+    youtubeVideoUrl: "https://youtube.com/shorts/IG3apkMTJnE",
     isNew: true,
     addedAt: "2026-12-06T00:00:00Z",
     specs: {
