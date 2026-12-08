@@ -23,13 +23,10 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
 import type { CartItem } from "@/types/commerce";
-import type { CouponResult } from "@/features/commerce/contracts";
-import { DEMO_COUPON, demoCommerceAdapter } from "@/features/commerce/services/demo-commerce-adapter";
 import { PRODUCTS } from "@/lib/commerce/data/products";
 import {
   FREE_SHIPPING_THRESHOLD,
@@ -241,10 +238,6 @@ interface CartContextValue {
   subtotal: number;
   shipping: number;
   total: number;
-  couponCode: string | null;
-  couponDiscount: number;
-  applyCoupon: (code: string) => Promise<CouponResult>;
-  removeCoupon: () => void;
   addItem: (item: CartItem) => void;
   removeItem: (productId: string, variantId?: string) => void;
   updateQty: (productId: string, variantId: string | undefined, quantity: number) => void;
@@ -254,7 +247,6 @@ interface CartContextValue {
 const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [coupon, setCoupon] = useState<{ code: string; discount: number } | null>(null);
   // Read browser storage after hydration so the first client render matches
   // the server's empty snapshot. The store then notifies subscribers once.
   useEffect(() => {
@@ -271,46 +263,32 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const removeItem = useCallback(
     (productId: string, variantId?: string) => {
       removeItemFromStore(productId, variantId);
-      if (cartItems.length === 1 && cartItems[0].productId === productId && cartItems[0].variantId === variantId) setCoupon(null);
     },
-    [cartItems]
+    []
   );
   const updateQty = useCallback(
     (productId: string, variantId: string | undefined, quantity: number) =>
       updateQtyInStore(productId, variantId, quantity),
     []
   );
-  const clearCart = useCallback(() => { clearStore(); setCoupon(null); }, []);
-  const applyCoupon = useCallback(async (code: string) => {
-    const result = await demoCommerceAdapter.validateCoupon(code, cartItems);
-    if (result.ok) setCoupon({ code: result.quote.code, discount: result.quote.discountEgp });
-    return result;
-  }, [cartItems]);
-  const removeCoupon = useCallback(() => setCoupon(null), []);
+  const clearCart = useCallback(() => { clearStore(); }, []);
 
   const value = useMemo<CartContextValue>(() => {
     const subtotal = computeSubtotal(cartItems);
     const shipping = computeShipping(subtotal);
-    const couponDiscount = coupon?.code === DEMO_COUPON.code
-      ? Math.round(subtotal * DEMO_COUPON.percent) / 100
-      : 0;
 
     return {
       items: cartItems,
       itemCount: computeItemCount(cartItems),
       subtotal,
       shipping,
-      total: computeTotal(subtotal, shipping) - couponDiscount,
-      couponCode: coupon?.code ?? null,
-      couponDiscount,
-      applyCoupon,
-      removeCoupon,
+      total: computeTotal(subtotal, shipping),
       addItem,
       removeItem,
       updateQty,
       clearCart,
     };
-  }, [cartItems, addItem, removeItem, updateQty, clearCart, coupon, applyCoupon, removeCoupon]);
+  }, [cartItems, addItem, removeItem, updateQty, clearCart]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { setRequestLocale } from "next-intl/server";
 import { AccountClient } from "@/features/account/account-client";
-import { getDemoSession } from "@/features/account/services/demo-session.server";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -25,12 +24,7 @@ export default async function AccountPage({ params }: PageProps) {
   setRequestLocale(locale);
   return (
     <Suspense fallback={<div className="min-h-[50vh]" />}>
-      <AccountContent locale={locale} />
+      <AccountClient locale={locale} />
     </Suspense>
   );
-}
-
-async function AccountContent({ locale }: { locale: string }) {
-  const session = await getDemoSession();
-  return <AccountClient locale={locale} isDemoSignedIn={Boolean(session)} />;
 }

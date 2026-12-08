@@ -40,9 +40,6 @@ export interface PendingOrder {
   subtotal: number;
   shipping: number;
   total: number;
-  couponCode?: string;
-  discount?: number;
-  demoOnly?: boolean;
 }
 
 export const PENDING_ORDER_KEY = "ozt_pending_order_v1";
@@ -156,8 +153,6 @@ export function buildOrderWhatsAppMessage(order: PendingOrder): string {
   const loc = order.locale;
   const lines: string[] = [];
 
-  if (order.demoOnly) lines.push(ar ? "⚠️ طلب تجريبي فقط — ليس طلبًا حقيقيًا" : "⚠️ DEMO ONLY — NOT A REAL ORDER");
-  if (order.demoOnly) lines.push(ar ? "⚠️ طلب تجريبي فقط — ليس طلبًا حقيقيًا" : "⚠️ DEMO ONLY — NOT A REAL ORDER");
   lines.push(ar ? "طلب جديد — One Zero Three" : "New order — One Zero Three");
   lines.push(ar ? `رقم الطلب: ${order.referenceId}` : `Order reference: ${order.referenceId}`);
   lines.push(
@@ -179,12 +174,6 @@ export function buildOrderWhatsAppMessage(order: PendingOrder): string {
 
   lines.push("——————————————");
   lines.push(`${ar ? "الإجمالي الفرعي" : "Subtotal"}: ${formatMoney(order.subtotal, loc)}`);
-  if (order.discount && order.discount > 0) {
-    lines.push(`${ar ? "كوبون تجريبي" : "Demo coupon"} ${order.couponCode ?? ""}: −${formatMoney(order.discount, loc)}`);
-  }
-  if (order.discount && order.discount > 0) {
-    lines.push(`${ar ? "كوبون تجريبي" : "Demo coupon"} ${order.couponCode ?? ""}: −${formatMoney(order.discount, loc)}`);
-  }
   lines.push(
     `${ar ? "الشحن" : "Shipping"}: ${
       order.shipping === 0 ? (ar ? "مجاني" : "Free") : formatMoney(order.shipping, loc)

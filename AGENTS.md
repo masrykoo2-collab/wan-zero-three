@@ -62,7 +62,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Environment and security
 
 - `.env.local` is ignored by Git. Never print, commit, copy to a client component, or include real values from environment files in logs, documentation, tests, screenshots, or bundles.
-- Current template variables are `NEXT_PUBLIC_WHATSAPP_NUMBER` and `NEXT_PUBLIC_SITE_URL` (both optional for local browsing). Local Demo auth can also read `DEMO_ACCOUNT_ENABLED`, `DEMO_ACCOUNT_PHONE`, `DEMO_ACCOUNT_PASSWORD_HASH`, and `DEMO_SESSION_SECRET`; Demo sign-in is explicitly development-only. Do not enable those Demo values in production.
+- Current template variables are `NEXT_PUBLIC_WHATSAPP_NUMBER` and `NEXT_PUBLIC_SITE_URL` (both optional for local browsing).
 - Do not place credentials or personal contact data in JSX, client code, or public environment variables. Use synthetic data in tests.
 
 ## Backend handoff gate

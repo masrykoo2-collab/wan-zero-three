@@ -18,7 +18,6 @@ import {
 import { QtyStepper, PriceTag } from "@/shared/ui";
 import { formatMoney } from "@/lib/commerce/format";
 import { localeHref } from "@/lib/i18n/locale-href";
-import { CouponField } from "@/features/commerce/coupon-field";
 
 interface CartClientProps {
   locale: string;
@@ -26,7 +25,7 @@ interface CartClientProps {
 
 export function CartClient({ locale }: CartClientProps) {
   const router = useRouter();
-  const { items, itemCount, subtotal, shipping, total, couponDiscount, updateQty, removeItem } =
+  const { items, itemCount, subtotal, shipping, total, updateQty, removeItem } =
     useCart();
 
   const isAr = locale === "ar";
@@ -169,8 +168,6 @@ export function CartClient({ locale }: CartClientProps) {
               {isAr ? "ملخص الطلب" : "Order Summary"}
             </h2>
 
-            <CouponField locale={locale} />
-
             <div className="flex flex-col gap-2.5 text-sm">
               <div className="flex justify-between gap-3">
                 <span className="text-ink-secondary">
@@ -180,7 +177,6 @@ export function CartClient({ locale }: CartClientProps) {
                   {formatMoney(subtotal, locale)}
                 </span>
               </div>
-              {couponDiscount > 0 && <div className="flex justify-between gap-3 text-success"><span>{isAr ? "خصم الكوبون (Demo)" : "Coupon discount (Demo)"}</span><span dir="ltr">−{formatMoney(couponDiscount, locale)}</span></div>}
               <div className="flex justify-between gap-3">
                 <span className="text-ink-secondary">
                   {isAr ? "الشحن" : "Shipping"}

@@ -74,13 +74,6 @@ describe("WhatsApp order message", () => {
     );
     expect(message).toContain("مجاني");
   });
-
-  it("labels Demo orders and includes coupon discounts", () => {
-    const message = buildOrderWhatsAppMessage(sampleOrder({ demoOnly: true, couponCode: "ONE003", discount: 200, total: 1875 }));
-    expect(message).toContain("ليس طلبًا حقيقيًا");
-    expect(message).toContain("ONE003");
-    expect(message).toContain("200 ج.م");
-  });
 });
 
 describe("pending order session storage", () => {

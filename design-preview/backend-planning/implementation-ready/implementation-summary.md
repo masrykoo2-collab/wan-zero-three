@@ -1,4 +1,6 @@
-# Implementation Summary — Account, Points, Wallet and Demo Coupon
+> **ملاحظة 2026-12-08:** أُزيل نظام الـ Demo (حساب تجريبي + كوبون ONE003) من شجرة العمل الحالية؛ لم يُعَد كتابة تاريخ Git. هذا التقرير سجل تاريخي للمرحلة، وأوصاف الـ Demo فيه لم تعد تصف المتجر الحالي.
+>
+> # Implementation Summary — Account, Points, Wallet and Demo Coupon
 
 This phase adds an interactive, local Demo experience on the existing Next.js App Router storefront. It does not add a production backend, database, API route, auth provider, OAuth credentials, or external messaging service.
 

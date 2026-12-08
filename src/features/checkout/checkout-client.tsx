@@ -25,7 +25,6 @@ import {
 import { IS_WHATSAPP_CONFIGURED } from "@/lib/commerce/config";
 import { localeHref } from "@/lib/i18n/locale-href";
 import { Link } from "@/lib/i18n/navigation";
-import { CouponField } from "@/features/commerce/coupon-field";
 
 // ── Egyptian governorates ──────────────────────────────────────────────────
 
@@ -164,7 +163,7 @@ interface CheckoutClientProps {
 
 export function CheckoutClient({ locale }: CheckoutClientProps) {
   const router = useRouter();
-  const { items, subtotal, shipping, total, couponCode, couponDiscount, clearCart } = useCart();
+  const { items, subtotal, shipping, total, clearCart } = useCart();
   const isAr = locale === "ar";
   const govs = isAr ? GOVERNORATES_AR : GOVERNORATES_EN;
 
@@ -235,9 +234,6 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
       subtotal,
       shipping,
       total,
-      couponCode: couponCode ?? undefined,
-      discount: couponDiscount,
-      demoOnly: true,
     };
 
     // Phase 1: the request is stored for this tab and handed to the store team
@@ -338,7 +334,6 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
                   );
                 })}
               </div>
-              <CouponField locale={locale} />
               <div className="flex flex-col gap-1.5 border-t border-[var(--surface-card-border)] pt-3 text-sm">
                 <div className="flex justify-between gap-3">
                   <span className="text-ink-secondary">{isAr ? "المنتجات" : "Subtotal"}</span>
@@ -352,7 +347,6 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
                     <span className="tabular-nums" dir="ltr">{formatMoney(shipping, locale)}</span>
                   )}
                 </div>
-                {couponDiscount > 0 && <div className="flex justify-between gap-3 text-success"><span>{isAr ? "خصم الكوبون (Demo)" : "Coupon discount (Demo)"}</span><span className="tabular-nums" dir="ltr">−{formatMoney(couponDiscount, locale)}</span></div>}
                 <div className="mt-1 flex justify-between gap-3 border-t border-[var(--surface-card-border)] pt-2 font-bold text-ink-primary">
                   <span>{isAr ? "الإجمالي" : "Total"}</span>
                   <span className="tabular-nums" dir="ltr">{formatMoney(total, locale)}</span>

@@ -1,4 +1,6 @@
-# Backend Integration Map
+> **ملاحظة 2026-12-08:** أُزيل نظام الـ Demo (حساب تجريبي + كوبون ONE003 + adapters) من شجرة العمل الحالية؛ لم يُعَد كتابة تاريخ Git. هذا الملف سجل تاريخي، وأوصاف الـ Demo فيه لم تعد تصف المتجر الحالي.
+>
+> # Backend Integration Map
 
 The current UI is coupled to typed interfaces and Demo adapters rather than hypothetical endpoints. There is deliberately no Backend adapter implementation and no fake API route.
 

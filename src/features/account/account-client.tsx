@@ -11,14 +11,12 @@ import {
 } from "@phosphor-icons/react";
 import { Link, usePathname } from "@/lib/i18n/navigation";
 import { getSupportWhatsAppUrl } from "@/lib/commerce/orders";
-import { signOutDemoAction } from "./services/demo-auth-actions";
 
 interface AccountClientProps {
   locale: string;
-  isDemoSignedIn: boolean;
 }
 
-export function AccountClient({ locale, isDemoSignedIn }: AccountClientProps) {
+export function AccountClient({ locale }: AccountClientProps) {
   const pathname = usePathname();
   const isAr = locale === "ar";
   const nextLocale = isAr ? "en" : "ar";
@@ -36,23 +34,8 @@ export function AccountClient({ locale, isDemoSignedIn }: AccountClientProps) {
             {isAr ? "حسابي" : "My Account"}
           </h1>
           <p className="mt-1 text-sm text-ink-secondary">
-            {isDemoSignedIn ? (isAr ? "مرحبًا بك في حساب Demo" : "Welcome to your Demo account") : (isAr ? "مرحباً بك في One Zero Three" : "Welcome to One Zero Three")}
+            {isAr ? "مرحباً بك في One Zero Three" : "Welcome to One Zero Three"}
           </p>
-        </div>
-
-        {/* Demo sign in and account entry points */}
-        <div className="flex flex-col gap-3 rounded-2xl border border-[var(--surface-card-border)] bg-card p-5">
-          <div className="rounded-xl border border-accent/20 bg-accent/10 px-4 py-3 text-center text-sm leading-relaxed text-accent">
-            {isDemoSignedIn ? (isAr ? "تم تسجيل الدخول في وضع Demo المحلي. الأرصدة والسجلات تجريبية." : "Signed in to local Demo mode. Balances and activity are sample data.") : isAr
-              ? "هذه تجربة حساب Demo محلية؛ النقاط والمحفظة المعروضة بيانات تجريبية فقط."
-              : "Local Demo account experience. Points and wallet balances are sample data only."}
-          </div>
-          {isDemoSignedIn ? <form action={signOutDemoAction}><button className="min-h-12 w-full rounded-xl border border-[var(--border-interactive)] bg-card px-4 py-3 text-sm font-semibold text-ink-primary">{isAr ? "تسجيل الخروج" : "Sign out"}</button></form> : <Link href="/account/login" className="flex min-h-12 items-center justify-center rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-white hover:bg-accent-hover">{isAr ? "تسجيل الدخول للحساب التجريبي" : "Sign in to Demo account"}</Link>}
-          <div className="grid grid-cols-2 gap-3">
-            <Link href="/account/points" className="rounded-xl border border-[var(--border-interactive)] bg-canvas p-4 text-center text-sm font-medium text-ink-primary">{isAr ? "النقاط" : "Points"}</Link>
-            <Link href="/account/wallet" className="rounded-xl border border-[var(--border-interactive)] bg-canvas p-4 text-center text-sm font-medium text-ink-primary">{isAr ? "المحفظة" : "Wallet"}</Link>
-          </div>
-          <Link href="/account/register" className="text-center text-sm text-accent underline underline-offset-4">{isAr ? "إنشاء حساب (معاينة)" : "Create account (preview)"}</Link>
         </div>
 
         {/* Available Now */}

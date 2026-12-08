@@ -105,7 +105,6 @@ export function OrderSuccessClient({ locale }: OrderSuccessClientProps) {
       <div className="mx-auto flex max-w-lg flex-col gap-5 px-4 py-8">
         {/* Success hero */}
         <div className="flex flex-col items-center gap-4 text-center">
-          {order.demoOnly && <p className="w-full rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-sm font-semibold text-warning">{isAr ? "معاينة Demo فقط — لم يُحفظ الطلب على الخادم ولم يتم تأكيده." : "Demo preview only — this request was not saved on a server or confirmed."}</p>}
           <div
             className={cn(
               "flex h-20 w-20 items-center justify-center rounded-full bg-success/15",
@@ -240,7 +239,6 @@ export function OrderSuccessClient({ locale }: OrderSuccessClientProps) {
                 {formatMoney(order.subtotal, locale)}
               </span>
             </div>
-            {!!order.discount && order.discount > 0 && <div className="flex justify-between gap-3 text-success"><span>{isAr ? "خصم الكوبون التجريبي" : "Demo coupon discount"} {order.couponCode}</span><span className="tabular-nums" dir="ltr">−{formatMoney(order.discount, locale)}</span></div>}
             <div className="flex justify-between gap-3">
               <span className="text-ink-secondary">
                 {isAr ? "الشحن" : "Shipping"}
