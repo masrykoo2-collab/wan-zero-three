@@ -23,6 +23,8 @@ import {
   type PendingOrder,
 } from "@/lib/commerce/orders";
 import { IS_WHATSAPP_CONFIGURED } from "@/lib/commerce/config";
+import { IS_DB_CHECKOUT } from "@/lib/supabase/env";
+import { placeOrderAction } from "./actions";
 import { localeHref } from "@/lib/i18n/locale-href";
 import { Link } from "@/lib/i18n/navigation";
 
@@ -179,6 +181,7 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
   });
   const [touched, setTouched] = useState<Partial<Record<FieldKey, boolean>>>({});
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   const getState = useCallback(
     (key: FieldKey): FieldState => {
@@ -204,7 +207,7 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
     setTouched((t) => ({ ...t, [key]: true }));
   }
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
     setTouched(Object.fromEntries(REQUIRED_FIELDS.map((k) => [k, true])));
 
@@ -214,6 +217,90 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
     if (hasErrors || items.length === 0) return;
 
     setSubmitting(true);
+    setSubmitError("");
+
+    // Phase 5 DB checkout: save server-side first (prices/shipping
+    // recomputed there), clear the cart only after a saved order.
+    // Any failure keeps the cart and form exactly as they are.
+    if (IS_DB_CHECKOUT) {
+      const KEY = "ozt_checkout_idempotency_key";
+      let idempotencyKey = "";
+      try {
+        idempotencyKey = window.sessionStorage.getItem(KEY) ?? "";
+        if (!idempotencyKey) {
+          idempotencyKey = crypto.randomUUID();
+          window.sessionStorage.setItem(KEY, idempotencyKey);
+        }
+      } catch {
+        idempotencyKey = crypto.randomUUID();
+      }
+      const result = await placeOrderAction({
+        idempotencyKey,
+        items: items.map((item) => ({
+          productId: item.productId,
+          variantId: item.variantId,
+          quantity: item.quantity,
+        })),
+        customer: {
+          fullName: form.fullName.trim(),
+          phone: form.phone,
+          altPhone: form.altPhone.trim() || undefined,
+          governorate: form.governorate,
+          city: form.city.trim(),
+          address: form.address.trim(),
+          landmark: form.landmark.trim() || undefined,
+          notes: form.notes.trim() || undefined,
+        },
+        locale: isAr ? "ar" : "en",
+      });
+      if (!result.ok) {
+        setSubmitting(false);
+        setSubmitError(
+          result.code === "OUT_OF_STOCK"
+            ? isAr
+              ? "أحد المنتجات نفد من المخزون. راجع سلتك وحاول مرة أخرى."
+              : "One of the items is out of stock. Review your cart and try again."
+            : isAr
+              ? "تعذر حفظ الطلب. سلتك كما هي — حاول مرة أخرى."
+              : "Could not save the order. Your cart is untouched — please try again.",
+        );
+        return;
+      }
+      const savedOrder: PendingOrder = {
+        referenceId: result.referenceId,
+        createdAt: new Date().toISOString(),
+        locale: isAr ? "ar" : "en",
+        customer: {
+          fullName: form.fullName.trim(),
+          phone: form.phone.replace(/[\s-]/g, ""),
+          altPhone: form.altPhone.trim() || undefined,
+          governorate: form.governorate,
+          city: form.city.trim(),
+          address: form.address.trim(),
+          landmark: form.landmark.trim() || undefined,
+          notes: form.notes.trim() || undefined,
+        },
+        items: mapCartItemsToOrderLines(items),
+        subtotal: result.subtotal,
+        shipping: result.shipping,
+        total: result.total,
+        whatsappUrl: result.whatsappUrl,
+      };
+      savePendingOrder(savedOrder);
+      try {
+        window.sessionStorage.removeItem(KEY);
+      } catch {
+        // ignore
+      }
+      clearCart();
+      router.push(
+        localeHref(
+          locale,
+          `/order/success?ref=${encodeURIComponent(result.referenceId)}`,
+        ),
+      );
+      return;
+    }
 
     const referenceId = createOrderReference();
     const order: PendingOrder = {
@@ -599,6 +686,16 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
                     : "After confirming, the order page shows your full summary. The official WhatsApp handoff is enabled before launch."}
               </p>
             </div>
+
+            {submitError ? (
+              <p
+                role="alert"
+                className="flex items-center gap-2 rounded-2xl border border-error/30 bg-error/5 p-4 text-sm text-error"
+              >
+                <Warning size={16} aria-hidden />
+                {submitError}
+              </p>
+            ) : null}
 
             {/* Submit */}
             <button

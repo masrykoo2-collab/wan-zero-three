@@ -5,6 +5,18 @@ const withNextIntl = createNextIntlPlugin("./src/lib/i18n/request.ts");
 
 const isDev = process.env.NODE_ENV === "development";
 
+// Browser Supabase calls (auth/MFA) need the project origin in
+// connect-src; derived from env so no project ref is hardcoded here.
+const supabaseOrigin = (() => {
+  try {
+    return process.env.NEXT_PUBLIC_SUPABASE_URL
+      ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin
+      : "";
+  } catch {
+    return "";
+  }
+})();
+
 const securityHeaders = [
   { key: "X-DNS-Prefetch-Control", value: "on" },
   { key: "X-Frame-Options", value: "DENY" },
@@ -19,7 +31,7 @@ const securityHeaders = [
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
       "img-src 'self' data: blob:",
-      "connect-src 'self'",
+      `connect-src 'self'${supabaseOrigin ? ` ${supabaseOrigin}` : ""}`,
       "frame-src 'self' https://www.youtube-nocookie.com",
       "frame-ancestors 'none'",
       "form-action 'self'",
