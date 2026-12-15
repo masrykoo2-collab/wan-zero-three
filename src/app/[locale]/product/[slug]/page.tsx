@@ -16,7 +16,7 @@ interface PageProps {
 
 export async function generateStaticParams() {
   return routing.locales.flatMap((locale) =>
-    PRODUCTS.map((product) => ({ locale, slug: product.slug }))
+    (PRODUCTS.length ? PRODUCTS : [{ slug: "coming-soon" }]).map((product) => ({ locale, slug: product.slug }))
   );
 }
 

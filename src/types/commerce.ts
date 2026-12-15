@@ -21,7 +21,8 @@ export type CategoryIconKey =
   | "earbuds" | "smartwatch" | "headphones" | "charger"
   | "powerbank" | "android-case" | "iphone-case" | "mic"
   | "lighting" | "tripod" | "android-tv" | "projector"
-  | "gaming-stick" | "led-strip" | "airpods-case" | "speaker";
+  | "gaming-stick" | "led-strip" | "airpods-case" | "speaker"
+  | "computer" | "cables" | "holder" | "gaming" | "other";
 
 export interface CategoryBrand {
   id: string;

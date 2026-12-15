@@ -17,6 +17,10 @@ import {
   LightbulbFilament,
   ShieldCheck,
   SpeakerHigh,
+  Desktop,
+  PlugsConnected,
+  PushPin,
+  SquaresFour,
 } from "@phosphor-icons/react";
 import type { CategoryIconKey } from "./types";
 
@@ -55,5 +59,15 @@ export function CategoryIcon({ iconKey }: { iconKey: CategoryIconKey }) {
       return <ShieldCheck {...props} />;
     case "speaker":
       return <SpeakerHigh {...props} />;
+    case "computer":
+      return <Desktop {...props} />;
+    case "cables":
+      return <PlugsConnected {...props} />;
+    case "holder":
+      return <PushPin {...props} />;
+    case "gaming":
+      return <GameController {...props} />;
+    case "other":
+      return <SquaresFour {...props} />;
   }
 }
