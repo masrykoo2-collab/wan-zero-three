@@ -38,7 +38,7 @@ export function ProductGallery({ images, alt, locale }: ProductGalleryProps) {
           fill
           priority
           sizes="(max-width: 768px) 100vw, 55vw"
-          className="object-cover transition-opacity duration-300"
+          className="object-contain transition-opacity duration-300"
         />
 
         {safeImages.length > 1 && (

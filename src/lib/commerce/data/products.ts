@@ -6,7 +6,53 @@
 
 import type { Product } from "@/types/commerce";
 
-export const PRODUCTS: Product[] = [];
+export const PRODUCTS: Product[] = [
+  {
+    id: "kisonli-c100",
+    slug: "kisonli-c100",
+    name: { ar: "سبيكر محمول كيسونلي Kisonli C100", en: "Kisonli C100 Portable Speaker" },
+    shortDescription: {
+      ar: "سبيكر بلوتوث ميني مغناطيسي 5 وات بإضاءة RGB وشحن Type-C",
+      en: "Mini magnetic Bluetooth speaker, 5W, RGB lighting, Type-C charging",
+    },
+    longDescription: {
+      ar: "سبيكر كيسونلي C100 ميني بحجم الجيب، بقدرة 5 وات وإضاءة RGB، وقاعدته مغناطيس تلزقه على أي سطح معدن. بيدعم TWS تربط اتنين مع بعض، وبيتشحن بكابل Type-C. الألوان: أسود / أزرق / بينك.",
+      en: "Pocket-size Kisonli C100 mini speaker with 5W output, RGB lighting and a magnetic base. Supports TWS pairing and Type-C charging. Colors: black / blue / pink.",
+    },
+    categorySlug: "speakers",
+    brandId: "kisonli",
+    image: "/images/products/kisonli-c100/4.jpg",
+    gallery: [
+      "/images/products/kisonli-c100/5.jpg",
+      "/images/products/kisonli-c100/6.jpg",
+      "/images/products/kisonli-c100/7.jpg",
+      "/images/products/kisonli-c100/8.jpg",
+      "/images/products/kisonli-c100/9.jpg",
+      "/images/products/kisonli-c100/10.jpg",
+      "/images/products/kisonli-c100/11.jpg",
+      "/images/products/kisonli-c100/12.jpg",
+      "/images/products/kisonli-c100/13.jpg",
+    ],
+    compatibility: ["USB-C"],
+    variants: [
+      { id: "black", label: { ar: "أسود", en: "Black" }, colorHex: "#111111", inStock: false },
+      { id: "blue", label: { ar: "أزرق", en: "Blue" }, colorHex: "#38bdf8", inStock: false },
+      { id: "pink", label: { ar: "بينك", en: "Pink" }, colorHex: "#f472b6", inStock: false },
+    ],
+    price: 240,
+    inStock: false,
+    sku: "C100",
+    addedAt: "2026-12-15",
+    specs: {
+      model: { ar: "C100", en: "C100" },
+      power: { ar: "5 وات", en: "5W" },
+      connection: { ar: "بلوتوث + TWS", en: "Bluetooth + TWS" },
+      mount: { ar: "قاعدة مغناطيس", en: "Magnetic base" },
+      lighting: { ar: "RGB", en: "RGB" },
+      charging: { ar: "Type-C", en: "Type-C" },
+    },
+  },
+];
 
 /** Look up a product by its slug. Returns null if not found. */
 export function getProductBySlug(slug: string): Product | null {
