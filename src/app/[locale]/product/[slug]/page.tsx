@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
+import { PRODUCTS } from "@/lib/commerce/data/products";
 import {
-  getProductBySlug,
-  getRelatedProducts,
-  PRODUCTS,
-} from "@/lib/commerce/data/products";
+  getCatalogProductBySlug,
+  getRelatedCatalogProducts,
+} from "@/lib/backend/catalog-service";
 import { routing } from "@/lib/i18n/routing";
+import { BRANDS } from "@/lib/commerce/data/brands";
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://wan-zero-three.vercel.app";
 import { ProductDetailClient } from "@/features/product/components/product-detail-client";
 
 interface PageProps {
@@ -24,7 +27,7 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { locale, slug } = await params;
-  const product = getProductBySlug(slug);
+  const product = await getCatalogProductBySlug(slug);
   if (!product) return {};
 
   const isAr = locale === "ar";
@@ -33,14 +36,27 @@ export async function generateMetadata({
     product.shortDescription[isAr ? "ar" : "en"] ??
     product.shortDescription.ar;
 
+  const url = `${siteUrl}/${locale}/product/${product.slug}`;
   return {
-    title: `${name} — One Zero Three`,
-    description,
+    title: `${name} | السعر والمواصفات — One Zero Three`,
+    description: `${description} — السعر ${product.price} جنيه في One Zero Three.`,
+    alternates: {
+      canonical: url,
+      languages: {
+        ar: `${siteUrl}/ar/product/${product.slug}`,
+        en: `${siteUrl}/en/product/${product.slug}`,
+      },
+    },
+    robots: { index: true, follow: true },
     openGraph: {
       title: name,
       description,
+      url,
+      siteName: "One Zero Three",
+      locale: isAr ? "ar_EG" : "en_US",
       images: [{ url: product.image, alt: name }],
     },
+    twitter: { card: "summary_large_image", title: name, description, images: [product.image] },
   };
 }
 
@@ -56,17 +72,41 @@ async function ProductPageContent({ params }: PageProps) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
 
-  const product = getProductBySlug(slug);
+  const product = await getCatalogProductBySlug(slug);
   if (!product) notFound();
 
-  const related = getRelatedProducts(product, 3);
+  const related = await getRelatedCatalogProducts(product, 3);
+  const isAr = locale === "ar";
+  const brand = BRANDS.find((b) => b.id === product.brandId);
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name[isAr ? "ar" : "en"] ?? product.name.ar,
+    description: product.shortDescription[isAr ? "ar" : "en"] ?? product.shortDescription.ar,
+    image: [product.image, ...(product.gallery ?? [])],
+    sku: product.sku ?? product.id,
+    ...(brand ? { brand: { "@type": "Brand", name: brand.name.en } } : {}),
+    offers: {
+      "@type": "Offer",
+      url: `${siteUrl}/${locale}/product/${product.slug}`,
+      priceCurrency: "EGP",
+      price: product.price,
+      availability: product.inStock
+        ? "https://schema.org/InStock"
+        : "https://schema.org/OutOfStock",
+      seller: { "@type": "Organization", name: "One Zero Three" },
+    },
+  };
 
   return (
-    <ProductDetailClient
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <ProductDetailClient
       product={product}
       locale={locale}
-      relatedProducts={related}
-    />
+        relatedProducts={related}
+      />
+    </>
   );
 }
 

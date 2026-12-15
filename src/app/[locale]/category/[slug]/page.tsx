@@ -33,9 +33,15 @@ export async function generateMetadata({
   const description =
     category.description[isAr ? "ar" : "en"] ?? category.description.ar;
 
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://wan-zero-three.vercel.app";
   return {
     title: `${name} — One Zero Three`,
     description,
+    alternates: {
+      canonical: `${siteUrl}/${locale}/category/${slug}`,
+      languages: { ar: `${siteUrl}/ar/category/${slug}`, en: `${siteUrl}/en/category/${slug}` },
+    },
+    robots: { index: true, follow: true },
     openGraph: {
       title: name,
       description,
