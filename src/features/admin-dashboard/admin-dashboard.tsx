@@ -1,7 +1,8 @@
 "use client";
 import { useMemo, useState } from "react";
+import { ProductForm, type DashProductFull } from "./product-form";
 
-export interface DashProduct { id: string; slug: string; name: string; category: string; brand: string; price: number; inStock: boolean; image: string; video: string; images: number; }
+export type DashProduct = DashProductFull & { images: number };
 export interface DashCategory { slug: string; name: string; count: number; brands: number; }
 export interface DashBrand { id: string; name: string; categories: string[]; count: number; }
 export interface DashBanner { id: string; title: string; image: string; }
@@ -19,6 +20,9 @@ export function AdminDashboard({ products, categories, brands, banners, gateStat
   const [section, setSection] = useState<Section>("overview");
   const [query, setQuery] = useState(""); const [cat, setCat] = useState("all"); const [brand, setBrand] = useState("all");
   const [page, setPage] = useState(1); const [edits, setEdits] = useState<Record<string, Edit>>(() => { try { return JSON.parse(localStorage.getItem("o103-admin-edits") ?? "{}"); } catch { return {}; } });
+  const [custom, setCustom] = useState<DashProductFull[]>(() => { try { return JSON.parse(localStorage.getItem("o103-admin-custom-products") ?? "[]"); } catch { return []; } });
+  const [deleted, setDeleted] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem("o103-admin-deleted") ?? "[]"); } catch { return []; } });
+  const [formProduct, setFormProduct] = useState<DashProductFull | null | undefined>(undefined);
   const [orderQuery, setOrderQuery] = useState(""); const [orderStatus, setOrderStatus] = useState("all"); const [selectedOrder, setSelectedOrder] = useState<null>(null);
   const [policies, setPolicies] = useState(() => { try { return { returns: "الاستبدال والاسترجاع خلال 14 يوم. عيب الصناعة: استبدال جديد وشحن مجاني بالكامل. الاسترجاع بدون عيب: خصم مصاريف شحن المرتجع فقط، وتحويل المبلغ فور استلام المنتج وفحصه.", shipping: "الشحن 75 ج.م، ومجاني من 3,000 ج.م. التوصيل خلال يومين عمل داخل القاهرة والجيزة، و4 أيام عمل لباقي المحافظات.", privacy: "", terms: "", ...JSON.parse(localStorage.getItem("o103-admin-policies") ?? "{}") }; } catch { return { returns: "", shipping: "", privacy: "", terms: "" }; } });
   const [identity, setIdentity] = useState(() => { try { return { storeName: "One Zero Three — وان زيرو ثري", primary: "#0284c7", accent: "#0f172a", logo: "", ...JSON.parse(localStorage.getItem("o103-admin-identity") ?? "{}") }; } catch { return { storeName: "One Zero Three", primary: "#0284c7", accent: "#0f172a", logo: "" }; } });
@@ -26,7 +30,18 @@ export function AdminDashboard({ products, categories, brands, banners, gateStat
   const saveLocal = (k: string, v: object) => localStorage.setItem(k, JSON.stringify(v));
   const [settings, setSettings] = useState({ whatsapp: "201094885643", shipping: 75, freeFrom: 3000, youtube: "https://www.youtube.com/@oneoth", instagram: "", facebook: "", tiktok: "" });
   const saveEdit = (id: string, e: Edit) => setEdits((p) => { const n = { ...p, [id]: { ...p[id], ...e } }; localStorage.setItem("o103-admin-edits", JSON.stringify(n)); return n; });
-  const merged = useMemo(() => products.map((p) => ({ ...p, ...edits[p.id] })), [products, edits]);
+  const merged = useMemo(() => [...custom.map((p) => ({ ...p, images: p.imagesList.length })), ...products.filter((p) => !deleted.includes(p.id)).map((p) => ({ ...p, ...edits[p.id], images: (edits[p.id] as Partial<DashProductFull> | undefined)?.imagesList?.length ?? p.images }))], [products, edits, custom, deleted]);
+  const saveProduct = (prod: DashProductFull) => {
+    if (custom.some((p) => p.id === prod.id)) { const n = custom.map((p) => p.id === prod.id ? prod : p); setCustom(n); localStorage.setItem("o103-admin-custom-products", JSON.stringify(n)); }
+    else if (products.some((p) => p.id === prod.id)) saveEdit(prod.id, prod as unknown as Edit);
+    else { const n = [prod, ...custom]; setCustom(n); localStorage.setItem("o103-admin-custom-products", JSON.stringify(n)); }
+    setFormProduct(undefined);
+  };
+  const deleteProduct = (prod: DashProduct) => {
+    if (!window.confirm(`حذف «${prod.name}» من الداشبورد؟`)) return;
+    if (custom.some((p) => p.id === prod.id)) { const n = custom.filter((p) => p.id !== prod.id); setCustom(n); localStorage.setItem("o103-admin-custom-products", JSON.stringify(n)); }
+    else { const n = [...deleted, prod.id]; setDeleted(n); localStorage.setItem("o103-admin-deleted", JSON.stringify(n)); }
+  };
   const filtered = useMemo(() => merged.filter((p) => (cat === "all" || p.category === cat) && (brand === "all" || p.brand === brand) && (!query || p.name.toLowerCase().includes(query.toLowerCase()) || p.slug.includes(query.toLowerCase()))), [merged, cat, brand, query]);
   const pageItems = filtered.slice((page - 1) * 25, page * 25);
   const inStock = merged.filter((p) => p.inStock).length;
@@ -34,7 +49,7 @@ export function AdminDashboard({ products, categories, brands, banners, gateStat
   const catName = (s: string) => categories.find((c) => c.slug === s)?.name ?? s;
   const brandName = (s: string) => brands.find((b) => b.id === s)?.name ?? s;
   const exportEdits = () => {
-    const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), edits, settings, policies, identity, seo }, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), edits, customProducts: custom, deletedProductIds: deleted, settings, policies, identity, seo }, null, 2)], { type: "application/json" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "one-zero-three-admin-edits.json"; a.click(); URL.revokeObjectURL(a.href);
   };
   const card = "rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900";
@@ -70,7 +85,8 @@ export function AdminDashboard({ products, categories, brands, banners, gateStat
           </>}
 
           {section === "products" && <>
-            <h1 className="mb-4 text-2xl font-black">المنتجات <span className="text-base text-slate-500">({fmt(filtered.length)})</span></h1>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h1 className="text-2xl font-black">المنتجات <span className="text-base text-slate-500">({fmt(filtered.length)})</span></h1>
+            <button onClick={() => setFormProduct(null)} className="rounded-xl bg-sky-600 px-5 py-2.5 font-black text-white">+ إضافة منتج</button></div>
             <div className="mb-4 grid gap-2 md:grid-cols-3">
               <input className={input} placeholder="ابحث بالاسم أو الرابط…" value={query} onChange={(e) => { setQuery(e.target.value); setPage(1); }} />
               <select className={input} value={cat} onChange={(e) => { setCat(e.target.value); setPage(1); }}><option value="all">كل الفئات</option>{categories.map((c) => <option key={c.slug} value={c.slug}>{c.name} ({fmt(c.count)})</option>)}</select>
@@ -81,10 +97,14 @@ export function AdminDashboard({ products, categories, brands, banners, gateStat
                 <div key={p.id} className={`${card} flex flex-col gap-3 sm:flex-row sm:items-center`}>
                   <img src={p.image} alt="" className="h-20 w-20 shrink-0 rounded-xl object-cover" loading="lazy" />
                   <div className="min-w-0 flex-1"><div className="font-bold leading-snug">{p.name}</div>
-                    <div className="mt-1 text-xs text-slate-500">{catName(p.category)} · {brandName(p.brand)} · {fmt(p.images)} صورة · {p.video ? "له فيديو" : "من غير فيديو"}</div></div>
+                    <div className="mt-1 text-xs text-slate-500">{catName(p.category)} · {brandName(p.brand)} · {fmt(p.images)} صورة · {p.video ? "له فيديو" : "من غير فيديو"}{p.bestSeller ? " · الأكثر مبيعًا 🔥" : ""}{p.featured ? " · مميز" : ""}{p.relatedIds?.length ? ` · اقتراح لـ${fmt(p.relatedIds.length)} منتج` : ""}</div></div>
                   <label className="text-xs font-bold">السعر (ج.م)<input type="number" min={0} className={`${input} mt-1 w-28`} value={p.price} onChange={(e) => saveEdit(p.id, { price: Number(e.target.value) })} /></label>
                   <label className="flex items-center gap-2 text-sm font-bold"><input type="checkbox" checked={p.inStock} onChange={(e) => saveEdit(p.id, { inStock: e.target.checked })} /> متوفر</label>
                   <label className="text-xs font-bold">رابط فيديو الشرح<input dir="ltr" className={`${input} mt-1 w-52`} placeholder="https://youtube.com/…" value={p.video} onChange={(e) => saveEdit(p.id, { video: e.target.value })} /></label>
+                  <div className="flex gap-2">
+                    <button onClick={() => setFormProduct(p)} className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-black text-white">تعديل كامل</button>
+                    <button onClick={() => deleteProduct(p)} className="rounded-xl bg-red-600 px-4 py-2 text-sm font-black text-white">حذف</button>
+                  </div>
                 </div>
               ))}
               {pageItems.length === 0 && <div className={card}>مفيش منتجات مطابقة.</div>}
@@ -180,6 +200,7 @@ export function AdminDashboard({ products, categories, brands, banners, gateStat
               <label className="text-sm font-bold">شحن مجاني من (ج.م)<input type="number" className={`${input} mt-1`} value={settings.freeFrom} onChange={(e) => setSettings({ ...settings, freeFrom: Number(e.target.value) })} /></label>
             </div></>}
 
+          {formProduct !== undefined && <ProductForm initial={formProduct} categories={categories.map((c) => ({ value: c.slug, label: c.name }))} brands={brands.map((b) => ({ value: b.id, label: b.name }))} allProducts={merged.map((p) => ({ id: p.id, name: p.name }))} onSave={saveProduct} onClose={() => setFormProduct(undefined)} />}
           <button onClick={exportEdits} className="mt-6 rounded-xl bg-sky-600 px-5 py-2.5 font-black text-white">تصدير التعديلات والإعدادات JSON</button>
         </main>
       </div>

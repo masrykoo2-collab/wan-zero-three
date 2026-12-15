@@ -27,6 +27,10 @@ async function AdminContent() {
       products={PRODUCTS.map((p) => ({
         id: p.id, slug: p.slug, name: p.name.ar, category: p.categorySlug, brand: p.brandId ?? "",
         price: p.price, inStock: p.inStock, image: p.image, video: p.youtubeVideoUrl ?? "",
+        imagesList: [p.image, ...(p.gallery ?? []).filter((g) => g !== p.image)],
+        description: p.longDescription?.ar ?? p.shortDescription?.ar ?? "",
+        featured: Boolean(p.featured), bestSeller: Boolean((p.salesCount ?? 0) > 0),
+        relatedIds: [], videoCoverMobile: p.reviewCoverImage ?? "", videoCoverDesktop: p.reviewCoverImage ?? "",
         images: 1 + (p.gallery?.filter((g) => g !== p.image).length ?? 0),
       }))}
       categories={CATEGORIES.map((c) => ({ slug: c.slug, name: c.name.ar, count: count((p) => p.categorySlug === c.slug), brands: getBrandsByCategory(c.slug).length }))}
