@@ -3,6 +3,10 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { PRODUCTS } from "@/lib/commerce/data/products";
+import {
+  getCatalogProductBySlug,
+  getRelatedCatalogProducts,
+} from "@/lib/backend/catalog-service";
 import { routing } from "@/lib/i18n/routing";
 import { BRANDS } from "@/lib/commerce/data/brands";
 
@@ -23,7 +27,7 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { locale, slug } = await params;
-  const product = PRODUCTS.find((item) => item.slug === slug);
+  const product = await getCatalogProductBySlug(slug);
   if (!product) return {};
 
   const isAr = locale === "ar";
@@ -68,10 +72,10 @@ async function ProductPageContent({ params }: PageProps) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
 
-  const product = PRODUCTS.find((item) => item.slug === slug);
+  const product = await getCatalogProductBySlug(slug);
   if (!product) notFound();
 
-  const related = PRODUCTS.filter((item) => item.categorySlug === product.categorySlug && item.slug !== product.slug).slice(0, 3);
+  const related = await getRelatedCatalogProducts(product, 3);
   const isAr = locale === "ar";
   const brand = BRANDS.find((b) => b.id === product.brandId);
   const jsonLd = {
