@@ -6,6 +6,18 @@
 
 import type { Product } from "@/types/commerce";
 import { SPEAKER_PRODUCTS } from "./speakers.generated";
+import { COMPUTER_PRODUCTS } from "./computer.generated";
+import { CHARGERS_PRODUCTS } from "./chargers.generated";
+import { CABLES_PRODUCTS } from "./cables.generated";
+import { SMART_WATCHES_PRODUCTS } from "./smart-watches.generated";
+import { POWER_BANK_PRODUCTS } from "./power-bank.generated";
+import { AIRPODS_EARBUDS_PRODUCTS } from "./airpods-earbuds.generated";
+import { HEADPHONES_PRODUCTS } from "./headphones.generated";
+import { LIGHTING_PHOTOGRAPHY_PRODUCTS } from "./lighting-photography.generated";
+import { HOLDERS_PRODUCTS } from "./holders.generated";
+import { PHONE_CASES_PRODUCTS } from "./phone-cases.generated";
+import { GAMING_PRODUCTS } from "./gaming.generated";
+import { OTHER_PRODUCTS } from "./other.generated";
 
 export const PRODUCTS: Product[] = [
   {
@@ -54,6 +66,18 @@ export const PRODUCTS: Product[] = [
     },
   },
   ...SPEAKER_PRODUCTS,
+  ...COMPUTER_PRODUCTS,
+  ...CHARGERS_PRODUCTS,
+  ...CABLES_PRODUCTS,
+  ...SMART_WATCHES_PRODUCTS,
+  ...POWER_BANK_PRODUCTS,
+  ...AIRPODS_EARBUDS_PRODUCTS,
+  ...HEADPHONES_PRODUCTS,
+  ...LIGHTING_PHOTOGRAPHY_PRODUCTS,
+  ...HOLDERS_PRODUCTS,
+  ...PHONE_CASES_PRODUCTS,
+  ...GAMING_PRODUCTS,
+  ...OTHER_PRODUCTS,
 ];
 
 /** Look up a product by its slug. Returns null if not found. */
