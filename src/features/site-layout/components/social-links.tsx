@@ -60,9 +60,9 @@ export const SOCIAL_LINKS: SocialLinkItem[] = [
   },
   {
     id: "youtube",
-    href: "https://www.youtube.com/@onezerotwo4",
+    href: "https://www.youtube.com/@oneoth",
     label: { ar: "يوتيوب", en: "YouTube" },
-    handle: { ar: "@onezerotwo4", en: "@onezerotwo4" },
+    handle: { ar: "@oneoth", en: "@oneoth" },
     brandHoverClass:
       "hover:border-[#FF0033]/60 hover:bg-[#FF0033]/10 hover:text-[#FF0033] hover:shadow-[0_10px_24px_-6px_rgba(255,0,51,0.4)]",
     iconColorClass: "text-[#FF0033]",
