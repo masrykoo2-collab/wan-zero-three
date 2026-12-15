@@ -3,10 +3,6 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { PRODUCTS } from "@/lib/commerce/data/products";
-import {
-  getCatalogProductBySlug,
-  getRelatedCatalogProducts,
-} from "@/lib/backend/catalog-service";
 import { routing } from "@/lib/i18n/routing";
 import { BRANDS } from "@/lib/commerce/data/brands";
 
@@ -27,7 +23,7 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { locale, slug } = await params;
-  const product = await getCatalogProductBySlug(slug);
+  const product = PRODUCTS.find((item) => item.slug === slug);
   if (!product) return {};
 
   const isAr = locale === "ar";
@@ -72,10 +68,10 @@ async function ProductPageContent({ params }: PageProps) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
 
-  const product = await getCatalogProductBySlug(slug);
+  const product = PRODUCTS.find((item) => item.slug === slug);
   if (!product) notFound();
 
-  const related = await getRelatedCatalogProducts(product, 3);
+  const related = PRODUCTS.filter((item) => item.categorySlug === product.categorySlug && item.slug !== product.slug).slice(0, 3);
   const isAr = locale === "ar";
   const brand = BRANDS.find((b) => b.id === product.brandId);
   const jsonLd = {
@@ -83,7 +79,7 @@ async function ProductPageContent({ params }: PageProps) {
     "@type": "Product",
     name: product.name[isAr ? "ar" : "en"] ?? product.name.ar,
     description: product.shortDescription[isAr ? "ar" : "en"] ?? product.shortDescription.ar,
-    image: [product.image, ...(product.gallery ?? [])],
+    image: [product.image, ...(product.gallery ?? [])].map((src) => src.startsWith("http") ? src : `${siteUrl}${src}`),
     sku: product.sku ?? product.id,
     ...(brand ? { brand: { "@type": "Brand", name: brand.name.en } } : {}),
     offers: {
