@@ -55,7 +55,7 @@ export function ProductDetailClient({
     product.longDescription[isAr ? "ar" : "en"] ?? product.longDescription.ar;
   const displayPrice = selectedVariant?.price ?? product.price;
   const inStock = Boolean(selectedVariant?.inStock ?? product.inStock);
-  const gallery = product.gallery?.length ? product.gallery : [product.image];
+  const gallery = [...new Set([product.image, ...(product.gallery ?? [])])];
 
   function addSelection() {
     if (!inStock) return;
@@ -90,7 +90,7 @@ export function ProductDetailClient({
   return (
     <div className="min-h-screen bg-canvas pb-40 md:pb-16">
       {/* Top bar */}
-      <div className="sticky top-0 z-30 glass border-b border-[var(--surface-card-border)] px-4 py-3">
+      <div className="glass border-b border-[var(--surface-card-border)] px-4 py-3 md:sticky md:top-0 md:z-30">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
           <Link
             href={`/category/${product.categorySlug}`}
@@ -119,12 +119,12 @@ export function ProductDetailClient({
       </div>
 
       <div className="mx-auto max-w-6xl px-4 py-6">
-        <div className="grid gap-8 md:grid-cols-[55fr_45fr]">
+        <div className="grid min-w-0 gap-8 md:grid-cols-[55fr_45fr]">
           {/* Gallery */}
           <ProductGallery images={gallery} alt={name} locale={locale} />
 
           {/* Info panel */}
-          <div className="flex flex-col gap-5">
+          <div className="flex min-w-0 flex-col gap-5">
             {/* Name + badges */}
             <div className="flex flex-col gap-2">
               {product.isNew && (

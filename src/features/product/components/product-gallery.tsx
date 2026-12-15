@@ -27,9 +27,9 @@ export function ProductGallery({ images, alt, locale }: ProductGalleryProps) {
   const endLabel = isRtl ? "الصورة السابقة" : "Next image";
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex w-full min-w-0 max-w-full flex-col gap-3">
       {/* Main image */}
-      <div className="relative aspect-square overflow-hidden rounded-2xl bg-canvas">
+      <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-canvas">
         <Image
           src={safeImages[current]}
           alt={
@@ -75,7 +75,7 @@ export function ProductGallery({ images, alt, locale }: ProductGalleryProps) {
 
       {/* Thumbnails */}
       {safeImages.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto pb-1" role="list">
+        <div className="flex w-full min-w-0 max-w-full gap-2 overflow-x-auto pb-1" role="list">
           {safeImages.map((src, i) => (
             <button
               key={`${src}-${i}`}
