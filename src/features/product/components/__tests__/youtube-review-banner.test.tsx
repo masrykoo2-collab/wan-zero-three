@@ -12,11 +12,13 @@ describe("YouTube product review preview", () => {
     expect(getYouTubeVideoId("not a URL")).toBeNull();
   });
 
-  it("hides the banner when a product has no video URL", () => {
+  it("links to the One Zero Three channel when a product has no video URL", () => {
     const { container } = render(
       <YouTubeReviewBanner fallbackImage="/images/earbuds-pro.jpg" productName="Test product" locale="en" />
     );
-    expect(container.querySelector("button")).toBeNull();
+    expect(screen.getByText("Watch on the One Zero Three channel")).toBeTruthy();
+    const link = screen.getByRole("link", { name: /One Zero Three YouTube channel/i });
+    expect(link.getAttribute("href")).toBe("https://www.youtube.com/@onezerothreee");
     expect(container.querySelector("iframe")).toBeNull();
   });
 

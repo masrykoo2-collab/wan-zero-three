@@ -103,15 +103,21 @@ export function YouTubeReviewBanner({ videoUrl, coverImage, fallbackImage, produ
 
   const title = isAr ? "شاهد فتح العلبة والمراجعة الكاملة" : "Watch the unboxing and full review";
 
-  // No explanation video yet: keep the section visible as a clean placeholder
-  // (cover/product image, no fake link) so the slot is ready per product.
+  // No own explanation video yet: the cover/button opens the One Zero Three
+  // YouTube channel (owner request 2026-12-15).
   if (!videoId) {
     return (
       <section aria-label={isAr ? "فيديو شرح المنتج" : "Product explanation video"}>
         <h2 className="mb-2 text-sm font-semibold text-ink-primary">
           {isAr ? "فيديو شرح المنتج" : "Product explanation video"}
         </h2>
-        <div className="relative mb-6 block aspect-video w-full overflow-hidden rounded-2xl border border-card-border bg-[#181818] shadow-[var(--shadow-card)]">
+        <a
+          href="https://www.youtube.com/@onezerothreee"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={isAr ? "شاهد على قناة One Zero Three على YouTube" : "Watch on the One Zero Three YouTube channel"}
+          className="group relative mb-6 block aspect-video w-full overflow-hidden rounded-2xl border border-card-border bg-[#181818] shadow-[var(--shadow-card)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
           <ReviewCoverImage sources={[coverImage ?? fallbackImage]} />
           <span className="absolute inset-0 bg-black/55" aria-hidden="true" />
           <span className="absolute start-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/50 px-2 py-1 text-white sm:start-4 sm:top-4" aria-hidden="true">
@@ -123,10 +129,10 @@ export function YouTubeReviewBanner({ videoUrl, coverImage, fallbackImage, produ
               <Play size={26} weight="fill" />
             </span>
             <span className="text-sm font-medium">
-              {isAr ? "لا يوجد فيديو شرح بعد" : "No explanation video yet"}
+              {isAr ? "شاهد على قناة One Zero Three" : "Watch on the One Zero Three channel"}
             </span>
           </span>
-        </div>
+        </a>
       </section>
     );
   }
