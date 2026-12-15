@@ -12,8 +12,6 @@ interface YouTubeReviewBannerProps {
   locale: string;
 }
 
-const DEFAULT_YOUTUBE_URL = "https://www.youtube.com/watch?v=sMRQRVTfCYw";
-
 export function getYouTubeVideoId(videoUrl?: string): string | null {
   if (!videoUrl) return null;
 
@@ -60,7 +58,7 @@ export function YouTubeReviewBanner({ videoUrl, coverImage, fallbackImage, produ
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
-  const videoId = getYouTubeVideoId(videoUrl ?? (coverImage ? DEFAULT_YOUTUBE_URL : undefined));
+  const videoId = getYouTubeVideoId(videoUrl);
 
   useEffect(() => {
     if (!open) return;
@@ -103,7 +101,35 @@ export function YouTubeReviewBanner({ videoUrl, coverImage, fallbackImage, produ
     };
   }, [open]);
 
-  if (!videoId) return null;
+  const title = isAr ? "شاهد فتح العلبة والمراجعة الكاملة" : "Watch the unboxing and full review";
+
+  // No explanation video yet: keep the section visible as a clean placeholder
+  // (cover/product image, no fake link) so the slot is ready per product.
+  if (!videoId) {
+    return (
+      <section aria-label={isAr ? "فيديو شرح المنتج" : "Product explanation video"}>
+        <h2 className="mb-2 text-sm font-semibold text-ink-primary">
+          {isAr ? "فيديو شرح المنتج" : "Product explanation video"}
+        </h2>
+        <div className="relative mb-6 block aspect-video w-full overflow-hidden rounded-2xl border border-card-border bg-[#181818] shadow-[var(--shadow-card)]">
+          <ReviewCoverImage sources={[coverImage ?? fallbackImage]} />
+          <span className="absolute inset-0 bg-black/55" aria-hidden="true" />
+          <span className="absolute start-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/50 px-2 py-1 text-white sm:start-4 sm:top-4" aria-hidden="true">
+            <YoutubeLogo size={16} weight="fill" className="text-[#FF0033]" />
+            <span className="text-xs font-medium">YouTube</span>
+          </span>
+          <span className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-white" aria-hidden="true">
+            <span className="flex h-14 w-14 items-center justify-center rounded-full border border-white/50 bg-black/45 backdrop-blur-sm sm:h-16 sm:w-16">
+              <Play size={26} weight="fill" />
+            </span>
+            <span className="text-sm font-medium">
+              {isAr ? "لا يوجد فيديو شرح بعد" : "No explanation video yet"}
+            </span>
+          </span>
+        </div>
+      </section>
+    );
+  }
 
   // Cover priority: the product's own uploaded cover (1280x720) always wins,
   // then YouTube's high-res thumbnail, then the standard one, then the product image.
@@ -113,10 +139,12 @@ export function YouTubeReviewBanner({ videoUrl, coverImage, fallbackImage, produ
     `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
     fallbackImage,
   ].filter((src): src is string => Boolean(src));
-  const title = isAr ? "شاهد فتح العلبة والمراجعة الكاملة" : "Watch the unboxing and full review";
 
   return (
     <>
+      <h2 className="mb-2 text-sm font-semibold text-ink-primary">
+        {isAr ? "فيديو شرح المنتج" : "Product explanation video"}
+      </h2>
       <button
         ref={triggerRef}
         type="button"

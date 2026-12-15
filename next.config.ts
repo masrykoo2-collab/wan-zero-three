@@ -18,7 +18,7 @@ const securityHeaders = [
       `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
-      "img-src 'self' data: blob:",
+      "img-src 'self' data: blob: https://pub-a10a82443dc942c5abd18eba7e9441f9.r2.dev https://i.ytimg.com",
       "connect-src 'self'",
       "frame-src 'self' https://www.youtube-nocookie.com",
       "frame-ancestors 'none'",
@@ -50,6 +50,7 @@ const nextConfig: NextConfig = {
     // YouTube review thumbnails are loaded only for products with a verified video ID.
     remotePatterns: [
       { protocol: "https", hostname: "i.ytimg.com", pathname: "/vi/**" },
+      { protocol: "https", hostname: "pub-a10a82443dc942c5abd18eba7e9441f9.r2.dev", pathname: "/**" },
     ],
   },
 

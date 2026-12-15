@@ -5,6 +5,7 @@
  */
 
 import type { Product } from "@/types/commerce";
+import { SPEAKER_PRODUCTS } from "./speakers.generated";
 
 export const PRODUCTS: Product[] = [
   {
@@ -52,6 +53,7 @@ export const PRODUCTS: Product[] = [
       charging: { ar: "Type-C", en: "Type-C" },
     },
   },
+  ...SPEAKER_PRODUCTS,
 ];
 
 /** Look up a product by its slug. Returns null if not found. */
