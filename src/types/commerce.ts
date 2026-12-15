@@ -30,6 +30,8 @@ export interface CategoryBrand {
   slug: string;
   /** Categories where this manufacturer appears (dashboard-editable). */
   categorySlugs: string[];
+  /** Display order within each category (brand rank differs per category). */
+  categorySortOrders?: Record<string, number>;
   name: LocalizedString;
   tagline?: LocalizedString;
   description?: LocalizedString;
@@ -112,6 +114,8 @@ export interface Product {
   sku?: string;
   /** Whether this product is featured on the homepage. */
   featured?: boolean;
+  /** Real units sold, when tracked. Absent = unknown, never faked. */
+  salesCount?: number;
   /** Optional YouTube reference. Review videos remain preview-only until playback is explicitly enabled. */
   youtubeVideoUrl?: string;
   reviewCoverImage?: string;

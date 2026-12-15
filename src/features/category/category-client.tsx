@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils/cn";
 import { Link } from "@/lib/i18n/navigation";
 import { localeHref } from "@/lib/i18n/locale-href";
 import { ProductCard } from "@/shared/ui";
-import { BrandShowcaseGrid } from "@/features/category/components/brand-showcase-grid";
 import type { Category, Product } from "@/types/commerce";
 
 interface CategoryClientProps {
@@ -17,39 +16,78 @@ interface CategoryClientProps {
 }
 
 type SortKey = "default" | "price-asc" | "price-desc";
+type QuickFilter = "all" | "best-sellers" | "under-500" | "lowest-price";
 
 export function CategoryClient({ category, products, locale }: CategoryClientProps) {
   const isAr = locale === "ar";
   const catName = category.name[isAr ? "ar" : "en"] ?? category.name.ar;
   const catDesc = category.description[isAr ? "ar" : "en"] ?? category.description.ar;
-  const brands = category.brands ?? [];
+  const brands = useMemo(() => category.brands ?? [], [category.brands]);
 
   const [sort, setSort] = useState<SortKey>("default");
   const [filterInStock, setFilterInStock] = useState(false);
   const [selectedBrand, setSelectedBrand] = useState("all");
+  const [quick, setQuick] = useState<QuickFilter>("all");
+
+  // Brand chips: registry brands for this category + any brandId present in
+  // products but not registered yet. Counts come from real products only.
+  const brandChips = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const product of products) {
+      if (product.brandId) counts.set(product.brandId, (counts.get(product.brandId) ?? 0) + 1);
+    }
+    const chips = brands.map((brand) => ({
+      id: brand.id,
+      name: brand.name[isAr ? "ar" : "en"] ?? brand.name.ar,
+      count: counts.get(brand.id) ?? 0,
+    }));
+    for (const [id, count] of counts) {
+      if (!chips.some((chip) => chip.id === id)) chips.push({ id, name: id, count });
+    }
+    return chips;
+  }, [brands, products, isAr]);
 
   const visibleProducts = useMemo(() => {
     let list = products.filter((product) =>
       selectedBrand === "all" || product.brandId === selectedBrand
     );
     if (filterInStock) list = list.filter((product) => product.inStock);
+    if (quick === "under-500") list = list.filter((product) => product.price < 500);
+    if (quick === "lowest-price") list = [...list].sort((a, b) => a.price - b.price);
+    if (quick === "best-sellers") {
+      // No sales field yet on most products: rank by real salesCount when
+      // present, then featured, then newest. Nothing is invented.
+      list = [...list].sort((a, b) =>
+        (b.salesCount ?? 0) - (a.salesCount ?? 0) ||
+        Number(b.featured ?? false) - Number(a.featured ?? false) ||
+        b.addedAt.localeCompare(a.addedAt)
+      );
+    }
     if (sort === "price-asc") list = [...list].sort((a, b) => a.price - b.price);
     if (sort === "price-desc") list = [...list].sort((a, b) => b.price - a.price);
     return list;
-  }, [products, selectedBrand, filterInStock, sort]);
+  }, [products, selectedBrand, filterInStock, sort, quick]);
 
   const sortOptions: { key: SortKey; label: string }[] = [
     { key: "default", label: isAr ? "الافتراضي" : "Default" },
     { key: "price-asc", label: isAr ? "السعر: الأقل" : "Price: Low" },
     { key: "price-desc", label: isAr ? "السعر: الأعلى" : "Price: High" },
   ];
-  const hasFilters = selectedBrand !== "all" || filterInStock || sort !== "default";
+  const hasFilters = selectedBrand !== "all" || filterInStock || sort !== "default" || quick !== "all";
 
   function resetFilters() {
     setSelectedBrand("all");
     setFilterInStock(false);
     setSort("default");
+    setQuick("all");
   }
+
+  const quickOptions: { key: QuickFilter; label: string }[] = [
+    { key: "all", label: isAr ? "الكل" : "All" },
+    { key: "best-sellers", label: isAr ? "الأكثر مبيعًا 🔥" : "Best sellers 🔥" },
+    { key: "under-500", label: isAr ? "تحت 500 ج" : "Under 500 EGP" },
+    { key: "lowest-price", label: isAr ? "الأقل سعرًا" : "Lowest price" },
+  ];
 
   const isComingSoon = Boolean(category.comingSoon);
 
@@ -79,19 +117,63 @@ export function CategoryClient({ category, products, locale }: CategoryClientPro
                 {isAr ? "تصفح حسب العلامة" : "BROWSE BY BRAND"}
               </p>
             )}
-            <h1 id="category-title" className="text-heading-4 mt-1 text-ink-primary sm:text-heading-3">
-              {catName}
-            </h1>
+            <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <h1 id="category-title" className="text-heading-4 text-ink-primary sm:text-heading-3">
+                {catName}
+              </h1>
+              <span className="text-body-sm text-ink-muted">
+                {products.length} {isAr ? "منتج" : "products"}
+              </span>
+            </div>
             <p className="text-body-sm mt-1 max-w-2xl text-ink-secondary">{catDesc}</p>
           </div>
 
-          {brands.length > 0 && (
-            <BrandShowcaseGrid
-              categorySlug={category.slug}
-              brands={brands}
-              isAr={isAr}
-            />
+          {brandChips.length > 0 && (
+            <div className="mt-4 flex gap-2 overflow-x-auto pb-1" role="group" aria-label={isAr ? "براندات الفئة" : "Category brands"}>
+              {brandChips.map((chip) => {
+                const selected = selectedBrand === chip.id;
+                return (
+                  <button
+                    key={chip.id}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setSelectedBrand(selected ? "all" : chip.id)}
+                    className={cn(
+                      "flex min-h-14 shrink-0 flex-col items-center justify-center rounded-2xl border px-5 py-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+                      selected
+                        ? "border-accent bg-accent text-white"
+                        : "border-card-border bg-card text-ink-primary hover:border-accent"
+                    )}
+                  >
+                    <span className="text-sm font-bold" dir="auto">{chip.name}</span>
+                    <span className={cn("text-xs", selected ? "text-white/85" : "text-ink-muted")}>{chip.count}</span>
+                  </button>
+                );
+              })}
+            </div>
           )}
+
+          <div className="mt-3 flex gap-2 overflow-x-auto pb-1" role="group" aria-label={isAr ? "فلاتر سريعة" : "Quick filters"}>
+            {quickOptions.map((option) => {
+              const selected = quick === option.key;
+              return (
+                <button
+                  key={option.key}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => { setQuick(option.key); if (option.key === "all") setSelectedBrand("all"); }}
+                  className={cn(
+                    "min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+                    selected
+                      ? "border-ink-primary bg-ink-primary text-canvas"
+                      : "border-card-border bg-card text-ink-secondary hover:border-accent"
+                  )}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </section>
 
@@ -128,7 +210,7 @@ export function CategoryClient({ category, products, locale }: CategoryClientPro
             )}
           >
             <Funnel size={16} aria-hidden="true" />
-            {isAr ? "المتوفر فقط" : "In stock only"}
+            {isAr ? "تصفية: المتوفر فقط" : "Filter: In stock only"}
           </button>
 
           <label className="inline-flex min-h-11 items-center gap-2 text-sm text-ink-secondary">
