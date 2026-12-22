@@ -1,0 +1,15 @@
+-- One Zero Three — migration 0004 (DEV review record, 2026-12-22)
+-- public_product_variants was flagged UNRESTRICTED in the dashboard.
+-- Verified on DEV (vtxrizsqcrvkbiuobqyq) with anon publishable key:
+--   * view columns: variant_id, product_id, label_ar/en, price_egp,
+--     in_stock (boolean), sku, sort_order, color_hex — no stock quantities.
+--   * an inactive product + active variant inserted for the probe was
+--     invisible to anon in both products and the view (probe deleted).
+--   * anon PATCH on products -> 401 permission denied.
+--   * anon SELECT on product_variants (stock table) -> 401.
+-- Conclusion: the view already filters inactive products/variants and
+-- exposes no quantities, so the storefront may read it as anon.
+-- No DDL change is applied by this file; it records the review so the
+-- live-switch phase re-checks the same properties on the main project
+-- before relying on the view there.
+select 1;

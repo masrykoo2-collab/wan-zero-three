@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { setRequestLocale } from "next-intl/server";
 import { PRODUCTS } from "@/lib/commerce/data/products";
 import { routing } from "@/lib/i18n/routing";
@@ -8,6 +9,12 @@ import { BRANDS } from "@/lib/commerce/data/brands";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://wan-zero-three.vercel.app";
 import { ProductDetailClient } from "@/features/product/components/product-detail-client";
+import {
+  IS_SUPABASE_CATALOG,
+  getSupabaseProductBySlug,
+  listSupabaseRelatedProducts,
+} from "@/lib/supabase/catalog-server";
+
 
 interface PageProps {
   params: Promise<{ locale: string; slug: string }>;
@@ -23,7 +30,9 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { locale, slug } = await params;
-  const product = PRODUCTS.find((item) => item.slug === slug);
+  const product = IS_SUPABASE_CATALOG
+    ? await getSupabaseProductBySlug(slug)
+    : PRODUCTS.find((item) => item.slug === slug);
   if (!product) return {};
 
   const isAr = locale === "ar";
@@ -67,11 +76,17 @@ export default function ProductPage({ params }: PageProps) {
 async function ProductPageContent({ params }: PageProps) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
+  // CATALOG_SOURCE=supabase: render per-request so dashboard edits show immediately.
+  if (IS_SUPABASE_CATALOG) await connection();
 
-  const product = PRODUCTS.find((item) => item.slug === slug);
+  const product = IS_SUPABASE_CATALOG
+    ? await getSupabaseProductBySlug(slug)
+    : PRODUCTS.find((item) => item.slug === slug);
   if (!product) notFound();
 
-  const related = PRODUCTS.filter((item) => item.categorySlug === product.categorySlug && item.slug !== product.slug).slice(0, 3);
+  const related = IS_SUPABASE_CATALOG
+    ? await listSupabaseRelatedProducts(product)
+    : PRODUCTS.filter((item) => item.categorySlug === product.categorySlug && item.slug !== product.slug).slice(0, 3);
   const isAr = locale === "ar";
   const brand = BRANDS.find((b) => b.id === product.brandId);
   const jsonLd = {

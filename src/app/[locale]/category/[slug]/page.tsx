@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { setRequestLocale } from "next-intl/server";
 import { BROWSE_CATEGORIES, CATEGORIES, getCategoryPage } from "@/lib/commerce/data/categories";
 import { getProductsByCategory } from "@/lib/commerce/data/products";
 import { routing } from "@/lib/i18n/routing";
 import { CategoryClient } from "@/features/category/category-client";
+import {
+  IS_SUPABASE_CATALOG,
+  listSupabaseProductsByCategory,
+} from "@/lib/supabase/catalog-server";
+
 
 interface PageProps {
   params: Promise<{ locale: string; slug: string }>;
@@ -61,11 +67,15 @@ export default function CategoryPage({ params }: PageProps) {
 async function CategoryPageContent({ params }: PageProps) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
+  // CATALOG_SOURCE=supabase: render per-request so dashboard edits show immediately.
+  if (IS_SUPABASE_CATALOG) await connection();
 
   const category = getCategoryPage(slug);
   if (!category) notFound();
 
-  const products = getProductsByCategory(category.productCategorySlug ?? slug);
+  const products = IS_SUPABASE_CATALOG
+    ? await listSupabaseProductsByCategory(category.productCategorySlug ?? slug)
+    : getProductsByCategory(category.productCategorySlug ?? slug);
 
   return (
     <CategoryClient

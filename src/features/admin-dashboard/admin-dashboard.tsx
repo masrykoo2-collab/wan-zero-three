@@ -28,10 +28,21 @@ export function AdminDashboard({ products, categories, brands, banners, gateStat
   const [identity, setIdentity] = useState(() => { try { return { storeName: "One Zero Three — وان زيرو ثري", primary: "#0284c7", accent: "#0f172a", logo: "", ...JSON.parse(localStorage.getItem("o103-admin-identity") ?? "{}") }; } catch { return { storeName: "One Zero Three", primary: "#0284c7", accent: "#0f172a", logo: "" }; } });
   const [seo, setSeo] = useState(() => { try { return { title: "One Zero Three — إكسسوارات الموبايل ومعدات صُنّاع المحتوى", description: "One Zero Three — أفضل سعر في مصر لإكسسوارات الموبايل، السماعات، الساعات الذكية، الشواحن، ومعدات صناعة المحتوى.", keywords: "إكسسوارات موبايل، سماعات، ساعات ذكية، شواحن، باور بنك، One Zero Three", ogImage: "", ...JSON.parse(localStorage.getItem("o103-admin-seo") ?? "{}") }; } catch { return { title: "", description: "", keywords: "", ogImage: "" }; } });
   const saveLocal = (k: string, v: object) => localStorage.setItem(k, JSON.stringify(v));
+  const [saveStatus, setSaveStatus] = useState("");
   const [settings, setSettings] = useState({ whatsapp: "201094885643", shipping: 75, freeFrom: 3000, youtube: "https://www.youtube.com/@oneoth", instagram: "", facebook: "", tiktok: "" });
   const saveEdit = (id: string, e: Edit) => setEdits((p) => { const n = { ...p, [id]: { ...p[id], ...e } }; localStorage.setItem("o103-admin-edits", JSON.stringify(n)); return n; });
   const merged = useMemo(() => [...custom.map((p) => ({ ...p, images: p.imagesList.length })), ...products.filter((p) => !deleted.includes(p.id)).map((p) => ({ ...p, ...edits[p.id], images: (edits[p.id] as Partial<DashProductFull> | undefined)?.imagesList?.length ?? p.images }))], [products, edits, custom, deleted]);
+  const persistProduct = async (prod: DashProductFull) => {
+    if (gateState !== "ok") return;
+    setSaveStatus("بيتحفظ في قاعدة البيانات…");
+    try {
+      const res = await fetch("/api/admin/products", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ product: prod }) });
+      const data = await res.json().catch(() => ({}));
+      setSaveStatus(res.ok ? `اتحفظ في قاعدة البيانات وظهر في الموقع فورًا${data.skippedDataUrls ? ` (صور محلية لسه محتاجة رفع R2: ${data.skippedDataUrls})` : ""}` : `الحفظ في قاعدة البيانات فشل: ${data.error ?? res.status}`);
+    } catch { setSaveStatus("الحفظ في قاعدة البيانات فشل: تعذر الاتصال بالسيرفر"); }
+  };
   const saveProduct = (prod: DashProductFull) => {
+    void persistProduct(prod);
     if (custom.some((p) => p.id === prod.id)) { const n = custom.map((p) => p.id === prod.id ? prod : p); setCustom(n); localStorage.setItem("o103-admin-custom-products", JSON.stringify(n)); }
     else if (products.some((p) => p.id === prod.id)) saveEdit(prod.id, prod as unknown as Edit);
     else { const n = [prod, ...custom]; setCustom(n); localStorage.setItem("o103-admin-custom-products", JSON.stringify(n)); }
@@ -39,6 +50,12 @@ export function AdminDashboard({ products, categories, brands, banners, gateStat
   };
   const deleteProduct = (prod: DashProduct) => {
     if (!window.confirm(`حذف «${prod.name}» من الداشبورد؟`)) return;
+    if (gateState === "ok") {
+      setSaveStatus("بيتحذف من الموقع…");
+      void fetch("/api/admin/products", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: prod.id }) })
+        .then(async (res) => { const data = await res.json().catch(() => ({})); setSaveStatus(res.ok ? "اتحذف من الموقع فورًا (مخفي من قاعدة البيانات)" : `الحذف فشل: ${data.error ?? res.status}`); })
+        .catch(() => setSaveStatus("الحذف فشل: تعذر الاتصال بالسيرفر"));
+    }
     if (custom.some((p) => p.id === prod.id)) { const n = custom.filter((p) => p.id !== prod.id); setCustom(n); localStorage.setItem("o103-admin-custom-products", JSON.stringify(n)); }
     else { const n = [...deleted, prod.id]; setDeleted(n); localStorage.setItem("o103-admin-deleted", JSON.stringify(n)); }
   };
@@ -69,7 +86,7 @@ export function AdminDashboard({ products, categories, brands, banners, gateStat
         <main className="min-w-0 flex-1 p-4 md:p-7">
           <div className="mb-5 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm leading-relaxed text-amber-900">
             {gateState === "ok"
-              ? <><b>نسخة تجربة Supabase:</b> دخول الأدمن وكود الحماية (aal2) متحققين. التعديلات لسه بتتحفظ محليًا/مسودة لحد مرحلة الحفظ الدائم الكاملة.</>
+              ? <><b>نسخة تجربة Supabase:</b> دخول الأدمن وكود الحماية (aal2) متحققين. تعديلات المنتجات بتتحفظ في قاعدة البيانات التجريبية وتظهر في صفحات المنتج والفئات فورًا.{saveStatus ? <> — <b>{saveStatus}</b></> : null}</>
               : <><b>مرحلة 1 محلية:</b> البيانات حقيقية من كتالوج الموقع. التعديلات بتتحفظ في متصفحك بس وتقدر تصدّرها JSON — الحفظ الدائم على Supabase وتفعيل دخول الأدمن + TOTP في المرحلة الجاية. (بوابة الدخول لسه غير مهيأة في البيئة دي.)</>}
           </div>
 
