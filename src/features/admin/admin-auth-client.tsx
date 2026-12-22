@@ -39,29 +39,43 @@ export function AdminAuthClient({
 
   const adminHome = localeHref(locale, "/admin");
 
+  // MFA steps run through our own server (/api/admin/mfa): the
+  // browser cannot always reach supabase.co directly ("Failed to
+  // fetch"), while sign-in already works via the server callback.
   async function loadFactors() {
-    const supabase = createSupabaseBrowserClient();
-    if (!supabase) { setUnconfigured(true); return; }
-    const { data: sessionData } = await supabase.auth.getSession();
-    if (!sessionData.session) { setSignedIn(false); return; }
-    setSignedIn(true);
-    const { data: aalData } =
-      await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-    if (aalData) setAal(aalData.currentLevel);
-    const { data, error: listError } =
-      await supabase.auth.mfa.listFactors();
-    if (listError) {
+    let data: {
+      signedIn?: boolean;
+      unconfigured?: boolean;
+      aal?: string | null;
+      verifiedFactorId?: string | null;
+      needsEnroll?: boolean;
+      error?: string;
+    };
+    try {
+      const res = await fetch("/api/admin/mfa", { cache: "no-store" });
+      data = (await res.json()) as typeof data;
+    } catch {
       setFactorsFailed(true);
       setError(
-        `${isAr ? "تعذر تحميل عوامل التحقق" : "Could not load MFA factors"}: ${listError.message}`,
+        `${isAr ? "تعذر تحميل عوامل التحقق" : "Could not load MFA factors"}: Failed to fetch`,
+      );
+      return;
+    }
+    if (data.unconfigured) { setUnconfigured(true); return; }
+    if (!data.signedIn) { setSignedIn(false); return; }
+    setSignedIn(true);
+    if (data.aal) setAal(data.aal);
+    if (data.error) {
+      setFactorsFailed(true);
+      setError(
+        `${isAr ? "تعذر تحميل عوامل التحقق" : "Could not load MFA factors"}: ${data.error}`,
       );
       return;
     }
     setFactorsFailed(false);
     setError("");
-    const verified = data.totp.find((f) => f.status === "verified");
-    if (verified) {
-      setFactorId(verified.id);
+    if (data.verifiedFactorId) {
+      setFactorId(data.verifiedFactorId);
       setNeedsEnroll(false);
     } else {
       setNeedsEnroll(true);
@@ -110,45 +124,61 @@ export function AdminAuthClient({
   }
 
   async function enroll() {
-    const supabase = createSupabaseBrowserClient();
-    if (!supabase) return;
     setBusy(true);
     setError("");
-    const { data: existing } = await supabase.auth.mfa.listFactors();
-    for (const f of existing?.all ?? []) {
-      if (f.status !== "verified") await supabase.auth.mfa.unenroll({ factorId: f.id });
+    let data: {
+      factorId?: string;
+      qrCode?: string;
+      secret?: string;
+      error?: string;
+    } = {};
+    try {
+      const res = await fetch("/api/admin/mfa", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "enroll" }),
+      });
+      data = (await res.json()) as typeof data;
+    } catch {
+      data = { error: "Failed to fetch" };
     }
-    const { data, error: enrollError } = await supabase.auth.mfa.enroll({
-      factorType: "totp",
-      friendlyName: "One Zero Three Admin",
-    });
     setBusy(false);
-    if (enrollError || !data) {
+    if (!data.factorId || !data.qrCode) {
       setError(
-        `${isAr ? "تعذر بدء التسجيل" : "Could not start enrollment"}${enrollError ? `: ${enrollError.message}` : ""}`,
+        `${isAr ? "تعذر بدء التسجيل" : "Could not start enrollment"}${data.error ? `: ${data.error}` : ""}`,
       );
       return;
     }
     setFactorsFailed(false);
-    setFactorId(data.id);
-    setQrCode(data.totp.qr_code);
-    setSecret(data.totp.secret);
+    setFactorId(data.factorId);
+    setQrCode(data.qrCode);
+    setSecret(data.secret ?? null);
     setNeedsEnroll(false);
   }
 
   async function verify(e: React.FormEvent) {
     e.preventDefault();
-    const supabase = createSupabaseBrowserClient();
-    if (!supabase || !factorId) return;
+    if (!factorId) return;
     setBusy(true);
     setError("");
-    const { error: verifyError } =
-      await supabase.auth.mfa.challengeAndVerify({
-        factorId,
-        code: code.trim(),
+    let ok = false;
+    try {
+      const res = await fetch("/api/admin/mfa", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "verify",
+          factorId,
+          code: code.trim(),
+        }),
       });
+      const data = (await res.json()) as { ok?: boolean };
+      ok = data.ok === true;
+    } catch {
+      ok = false;
+    }
     setBusy(false);
-    if (verifyError) {
+    if (!ok) {
       setError(isAr ? "الكود غير صحيح." : "Invalid code.");
       return;
     }
