@@ -101,7 +101,7 @@ export function ProductForm({ initial, categories, brands, allProducts, onSave, 
           <button disabled={!valid} onClick={() => onSave({ ...f, slug: f.slug || slugify(f.name) })} className="flex-1 rounded-xl bg-sky-600 px-5 py-3 font-black text-white disabled:opacity-40">{initial ? "حفظ التعديلات" : "إضافة المنتج"}</button>
           <button onClick={onClose} className="rounded-xl bg-slate-200 px-5 py-3 font-black dark:bg-slate-700">إلغاء</button>
         </div>
-        <p className="mt-3 text-xs leading-relaxed text-slate-500">الحفظ محلي في متصفحك دلوقتي ويتصدّر JSON — النشر الدائم على الموقع ورفع الصور على R2 في مرحلة Supabase.</p>
+        <p className="mt-3 text-xs leading-relaxed text-slate-500">في نسخة التجربة الحفظ بيروح لقاعدة البيانات ويظهر في الموقع فورًا. الصور الجديدة من جهازك لسه محتاجة رفع R2 بجودتها الأصلية.</p>
       </div>
     </div>
   );

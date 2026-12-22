@@ -6,6 +6,9 @@ import { PRODUCTS } from "@/lib/commerce/data/products";
 import { CATEGORIES } from "@/lib/commerce/data/categories";
 import { BRANDS, getBrandsByCategory } from "@/lib/commerce/data/brands";
 import { HERO_SLIDES } from "@/features/home/components/hero-slider/data/slides";
+import { redirect } from "next/navigation";
+import { getAdminGate } from "@/features/admin/guard";
+import { localeHref } from "@/lib/i18n/locale-href";
 
 interface PageProps { params: Promise<{ locale: string }>; }
 export const metadata: Metadata = { title: "لوحة التحكم — One Zero Three", robots: { index: false, follow: false } };
@@ -13,17 +16,23 @@ export const metadata: Metadata = { title: "لوحة التحكم — One Zero T
 export default async function AdminPage({ params }: PageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <Suspense fallback={<div className="min-h-[50vh]" />}><AdminContent /></Suspense>;
+  return <Suspense fallback={<div className="min-h-[50vh]" />}><AdminContent locale={locale} /></Suspense>;
 }
 
-async function AdminContent() {
-  // Phase 1 live: no persistence/auth yet — dashboard banner states edits
-  // save in the browser only until the Supabase phase. No secrets here.
+async function AdminContent({ locale }: { locale: string }) {
+  // Behind NEXT_PUBLIC_DASHBOARD_BACKEND=supabase (DEV/preview): require
+  // profiles.role='admin' + aal2. Flag off (live): unchanged phase-1.
+  const gate = await getAdminGate();
+  if (gate.state === "signed-out") redirect(localeHref(locale, "/admin/login"));
+  if (gate.state === "mfa-required") redirect(localeHref(locale, "/admin/security"));
+  if (gate.state === "forbidden") {
+    return <div className="mx-auto max-w-lg px-4 py-8"><p className="text-sm">هذا الحساب ليس له صلاحية إدارة.</p></div>;
+  }
   const count = (fn: (p: (typeof PRODUCTS)[number]) => boolean) => PRODUCTS.filter(fn).length;
   return (<>
     <style>{`body:has(main) > header, footer.border-t, nav[aria-label="التنقل السفلي"], nav[aria-label="Mobile bottom navigation"] { display:none !important; }`}</style>
     <AdminDashboard
-      gateState="unconfigured"
+      gateState={gate.state}
       products={PRODUCTS.map((p) => ({
         id: p.id, slug: p.slug, name: p.name.ar, category: p.categorySlug, brand: p.brandId ?? "",
         price: p.price, inStock: p.inStock, image: p.image, video: p.youtubeVideoUrl ?? "",
