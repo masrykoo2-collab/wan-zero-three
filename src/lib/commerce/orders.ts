@@ -40,6 +40,12 @@ export interface PendingOrder {
   subtotal: number;
   shipping: number;
   total: number;
+  /**
+   * WhatsApp handoff URL built server-side from the SAVED order
+   * (Phase 5 DB checkout). When present it wins over the locally
+   * rebuilt message so the sent text always matches the DB record.
+   */
+  whatsappUrl?: string;
 }
 
 export const PENDING_ORDER_KEY = "ozt_pending_order_v1";

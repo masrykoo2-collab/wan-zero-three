@@ -50,7 +50,7 @@ export function OrderSuccessClient({ locale }: OrderSuccessClientProps) {
     getPendingOrderServerSnapshot
   );
 
-  const whatsappUrl = order ? getOrderWhatsAppUrl(order) : null;
+  const whatsappUrl = order ? (order.whatsappUrl ?? getOrderWhatsAppUrl(order)) : null;
 
   if (!mounted) {
     return (
@@ -146,7 +146,7 @@ export function OrderSuccessClient({ locale }: OrderSuccessClientProps) {
         </div>
 
         {/* WhatsApp handoff */}
-        {IS_WHATSAPP_CONFIGURED && whatsappUrl ? (
+        {whatsappUrl && (IS_WHATSAPP_CONFIGURED || order.whatsappUrl) ? (
           <div className="flex flex-col gap-2 rounded-2xl border border-[#25D366]/30 bg-[#25D366]/5 p-4">
             <a
               href={whatsappUrl}
