@@ -68,8 +68,9 @@ export function AdminDashboard({ products, categories, brands, banners, gateStat
         </aside>
         <main className="min-w-0 flex-1 p-4 md:p-7">
           <div className="mb-5 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm leading-relaxed text-amber-900">
-            <b>مرحلة 1 محلية:</b> البيانات حقيقية من كتالوج الموقع. التعديلات بتتحفظ في متصفحك بس وتقدر تصدّرها JSON — الحفظ الدائم على Supabase وتفعيل دخول الأدمن + TOTP في المرحلة الجاية.
-            {gateState === "unconfigured" && " (بوابة الدخول لسه غير مهيأة في البيئة دي.)"}
+            {gateState === "ok"
+              ? <><b>نسخة تجربة Supabase:</b> دخول الأدمن وكود الحماية (aal2) متحققين. التعديلات لسه بتتحفظ محليًا/مسودة لحد مرحلة الحفظ الدائم الكاملة.</>
+              : <><b>مرحلة 1 محلية:</b> البيانات حقيقية من كتالوج الموقع. التعديلات بتتحفظ في متصفحك بس وتقدر تصدّرها JSON — الحفظ الدائم على Supabase وتفعيل دخول الأدمن + TOTP في المرحلة الجاية. (بوابة الدخول لسه غير مهيأة في البيئة دي.)</>}
           </div>
 
           {section === "overview" && <>
