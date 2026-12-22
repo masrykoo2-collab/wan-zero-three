@@ -86,7 +86,7 @@ export function AdminDashboard({ products, categories, brands, banners, gateStat
         <main className="min-w-0 flex-1 p-4 md:p-7">
           <div className="mb-5 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm leading-relaxed text-amber-900">
             {gateState === "ok"
-              ? <><b>نسخة تجربة Supabase:</b> دخول الأدمن وكود الحماية (aal2) متحققين. تعديلات المنتجات بتتحفظ في قاعدة البيانات التجريبية وتظهر في صفحات المنتج والفئات فورًا.{saveStatus ? <> — <b>{saveStatus}</b></> : null}</>
+              ? <><b>الداشبورد شغالة على اللايف:</b> دخول الأدمن وكود الحماية (aal2) متحققين. تعديلات المنتجات بتتحفظ في قاعدة البيانات وتظهر في صفحات المنتج والفئات فورًا. باقي الأقسام لسه محليًا/مسودة.{saveStatus ? <> — <b>{saveStatus}</b></> : null}</>
               : <><b>مرحلة 1 محلية:</b> البيانات حقيقية من كتالوج الموقع. التعديلات بتتحفظ في متصفحك بس وتقدر تصدّرها JSON — الحفظ الدائم على Supabase وتفعيل دخول الأدمن + TOTP في المرحلة الجاية. (بوابة الدخول لسه غير مهيأة في البيئة دي.)</>}
           </div>
 
