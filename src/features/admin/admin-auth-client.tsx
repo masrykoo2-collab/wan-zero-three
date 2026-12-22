@@ -35,43 +35,45 @@ export function AdminAuthClient({
   const [aal, setAal] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [unconfigured, setUnconfigured] = useState(false);
+  const [factorsFailed, setFactorsFailed] = useState(false);
 
   const adminHome = localeHref(locale, "/admin");
 
+  async function loadFactors() {
+    const supabase = createSupabaseBrowserClient();
+    if (!supabase) { setUnconfigured(true); return; }
+    const { data: sessionData } = await supabase.auth.getSession();
+    if (!sessionData.session) { setSignedIn(false); return; }
+    setSignedIn(true);
+    const { data: aalData } =
+      await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (aalData) setAal(aalData.currentLevel);
+    const { data, error: listError } =
+      await supabase.auth.mfa.listFactors();
+    if (listError) {
+      setFactorsFailed(true);
+      setError(
+        `${isAr ? "تعذر تحميل عوامل التحقق" : "Could not load MFA factors"}: ${listError.message}`,
+      );
+      return;
+    }
+    setFactorsFailed(false);
+    setError("");
+    const verified = data.totp.find((f) => f.status === "verified");
+    if (verified) {
+      setFactorId(verified.id);
+      setNeedsEnroll(false);
+    } else {
+      setNeedsEnroll(true);
+    }
+  }
+
   useEffect(() => {
     if (mode === "login") return;
-    let cancelled = false;
-    void (async () => {
-      const supabase = createSupabaseBrowserClient();
-      if (!supabase) { setUnconfigured(true); return; }
-      const { data: sessionData } = await supabase.auth.getSession();
-      if (cancelled) return;
-      if (!sessionData.session) { setSignedIn(false); return; }
-      setSignedIn(true);
-      const { data: aalData } =
-        await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-      if (!cancelled && aalData) setAal(aalData.currentLevel);
-      const { data, error: listError } =
-        await supabase.auth.mfa.listFactors();
-      if (cancelled) return;
-      if (listError) {
-        setError(
-          isAr ? "تعذر تحميل عوامل التحقق." : "Could not load MFA factors.",
-        );
-        return;
-      }
-      const verified = data.totp.find((f) => f.status === "verified");
-      if (verified) {
-        setFactorId(verified.id);
-        setNeedsEnroll(false);
-      } else {
-        setNeedsEnroll(true);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [mode, isAr]);
+    void loadFactors();
+    // loadFactors reads current locale/mode state; run once per mode.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode]);
 
   async function signInWithPassword(e: React.FormEvent) {
     e.preventDefault();
@@ -122,9 +124,12 @@ export function AdminAuthClient({
     });
     setBusy(false);
     if (enrollError || !data) {
-      setError(isAr ? "تعذر بدء التسجيل." : "Could not start enrollment.");
+      setError(
+        `${isAr ? "تعذر بدء التسجيل" : "Could not start enrollment"}${enrollError ? `: ${enrollError.message}` : ""}`,
+      );
       return;
     }
+    setFactorsFailed(false);
     setFactorId(data.id);
     setQrCode(data.totp.qr_code);
     setSecret(data.totp.secret);
@@ -240,6 +245,25 @@ export function AdminAuthClient({
                 className="min-h-[52px] w-full rounded-xl border border-[var(--border-interactive)] bg-canvas px-4 text-sm font-semibold text-ink-primary"
               >
                 {isAr ? "الدخول بحساب Google" : "Continue with Google"}
+              </button>
+            </>
+          ) : factorsFailed && !qrCode ? (
+            <>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void loadFactors()}
+                className="min-h-[52px] w-full rounded-xl border border-[var(--border-interactive)] bg-canvas px-4 text-sm font-semibold text-ink-primary disabled:opacity-60"
+              >
+                {isAr ? "إعادة المحاولة" : "Retry"}
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={enroll}
+                className={buttonCls}
+              >
+                {isAr ? "تسجيل تطبيق مصادقة" : "Enroll authenticator"}
               </button>
             </>
           ) : needsEnroll && !qrCode ? (
