@@ -12,9 +12,11 @@ import { SearchModal } from "./search-modal";
 
 interface HomeHeaderProps {
   locale: Locale;
+  /** DB store_settings.logo_url; static logo when absent. */
+  logoUrl?: string | null;
 }
 
-export function HomeHeader({ locale }: HomeHeaderProps) {
+export function HomeHeader({ locale, logoUrl }: HomeHeaderProps) {
   const t = useTranslations("header");
   const tA11y = useTranslations("a11y");
   const pathname = usePathname();
@@ -44,7 +46,7 @@ export function HomeHeader({ locale }: HomeHeaderProps) {
               href={localeHref(locale, "/#top")}
               className="inline-flex min-h-[44px] items-center rounded-xl px-1"
             >
-              <BrandMark />
+              <BrandMark logoUrl={logoUrl} />
             </a>
 
             {/* Desktop intentional section navigation */}

@@ -157,3 +157,57 @@ export async function listSupabaseRelatedProducts(
   const all = await listSupabaseProductsByCategory(product.categorySlug, 50);
   return all.filter((p) => p.id !== product.id).slice(0, limit);
 }
+
+/** Home/offer rails: active products flagged featured or best seller. */
+export async function listSupabaseFeaturedProducts(
+  limit = 12,
+): Promise<Product[]> {
+  const { data, error } = await anonClient()
+    .from("products")
+    .select(PRODUCT_COLUMNS)
+    .eq("is_active", true)
+    .or("featured.eq.true,is_best_seller.eq.true")
+    .order("sort_order")
+    .limit(limit);
+  if (error || !data) return [];
+  return hydrate(data as ProductRow[]);
+}
+
+/** Storefront search over Arabic/English names and SKU (active only). */
+export async function searchSupabaseProducts(
+  q: string,
+  limit = 24,
+): Promise<Product[]> {
+  // Strip PostgREST or() delimiters and ilike wildcards from user input.
+  const term = q.replace(/[,()*%_\\]/g, " ").trim();
+  if (!term) return [];
+  const pattern = `%${term}%`;
+  const { data, error } = await anonClient()
+    .from("products")
+    .select(PRODUCT_COLUMNS)
+    .eq("is_active", true)
+    .or(
+      `name_ar.ilike.${pattern},name_en.ilike.${pattern},sku.ilike.${pattern}`,
+    )
+    .order("sort_order")
+    .limit(limit);
+  if (error || !data) return [];
+  return hydrate(data as ProductRow[]);
+}
+
+/** All active product slugs for the sitemap (paginated past the 1000-row cap). */
+export async function listSupabaseProductSlugs(): Promise<string[]> {
+  const slugs: string[] = [];
+  const pageSize = 1000;
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await anonClient()
+      .from("products")
+      .select("slug")
+      .eq("is_active", true)
+      .order("sort_order")
+      .range(from, from + pageSize - 1);
+    if (error || !data) return slugs;
+    slugs.push(...data.map((r) => r.slug as string));
+    if (data.length < pageSize) return slugs;
+  }
+}

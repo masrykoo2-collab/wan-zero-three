@@ -5,15 +5,19 @@ import { useTranslations } from "next-intl";
 import type { Locale } from "@/lib/i18n/routing";
 import { ShinyButton } from "@/shared/ui";
 import { HERO_SLIDES } from "./data/slides";
+import type { HeroSlideItem } from "./types";
 import { useHeroSlider } from "./hooks/use-hero-slider";
 import { HeroSlide } from "./hero-slide";
 import { SliderIndicators } from "./slider-indicators";
 
 interface HeroSliderProps {
   locale: Locale;
+  /** DB hero banners mapped by the server; static slides when absent/empty. */
+  slides?: HeroSlideItem[];
 }
 
-export function HeroSlider({ locale }: HeroSliderProps) {
+export function HeroSlider({ locale, slides: slidesProp }: HeroSliderProps) {
+  const slides = slidesProp?.length ? slidesProp : HERO_SLIDES;
   const tHero = useTranslations("hero");
   const {
     activeIndex,
@@ -22,9 +26,9 @@ export function HeroSlider({ locale }: HeroSliderProps) {
     setPaused,
     handleTouchStart,
     handleTouchEnd,
-  } = useHeroSlider(HERO_SLIDES.length, locale);
+  } = useHeroSlider(slides.length, locale);
 
-  const activeSlide = HERO_SLIDES[activeIndex];
+  const activeSlide = slides[activeIndex] ?? slides[0];
 
   return (
     <section
@@ -39,7 +43,7 @@ export function HeroSlider({ locale }: HeroSliderProps) {
           onTouchEnd={handleTouchEnd}
           className="relative aspect-[4/4.6] w-full touch-pan-y overflow-hidden rounded-2xl border border-card-border bg-creator shadow-[var(--shadow-elevated)] select-none sm:aspect-[16/9] md:aspect-[16/5]"
         >
-          {HERO_SLIDES.map((slide, idx) => (
+          {slides.map((slide, idx) => (
             <HeroSlide
               key={slide.id}
               slide={slide}
@@ -70,7 +74,7 @@ export function HeroSlider({ locale }: HeroSliderProps) {
 
             <div className="pointer-events-auto">
               <SliderIndicators
-                slides={HERO_SLIDES}
+                slides={slides}
                 activeIndex={activeIndex}
                 paused={paused}
                 onSelect={setActiveIndex}

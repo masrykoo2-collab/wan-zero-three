@@ -95,8 +95,17 @@ export function SocialIcon({ id, size = 20 }: { id: SocialLinkItem["id"]; size?:
   }
 }
 
-export function FooterSocialBar({ isAr }: { isAr: boolean }) {
-  const footerItems = SOCIAL_LINKS.filter((item) => item.id !== "location");
+export function FooterSocialBar({
+  isAr,
+  urls,
+}: {
+  isAr: boolean;
+  /** DB store_settings social URLs by link id; static hrefs when absent. */
+  urls?: Partial<Record<SocialLinkItem["id"], string>>;
+}) {
+  const footerItems = SOCIAL_LINKS.filter((item) => item.id !== "location").map(
+    (item) => ({ ...item, href: urls?.[item.id]?.trim() || item.href }),
+  );
 
   return (
     <div className="flex flex-wrap items-center gap-2 sm:gap-2.5" aria-label={isAr ? "حسابات التواصل الاجتماعي" : "Social media links"}>

@@ -7,7 +7,16 @@ import type { InfoPageSlug } from "../data/info-pages";
 import { INFO_PAGES } from "../data/info-pages";
 import { SOCIAL_LINKS, SocialIcon, STORE_LOCATION_URL } from "../components/social-links";
 
-export function InfoPage({ slug, locale }: { slug: InfoPageSlug; locale: string }) {
+export function InfoPage({
+  slug,
+  locale,
+  policyParagraphs,
+}: {
+  slug: InfoPageSlug;
+  locale: string;
+  /** DB policy body split into paragraphs; static INFO_PAGES when absent. */
+  policyParagraphs?: string[];
+}) {
   const isAr = locale === "ar";
   const content = INFO_PAGES[slug];
 
@@ -22,9 +31,22 @@ export function InfoPage({ slug, locale }: { slug: InfoPageSlug; locale: string 
         <h1 className="text-heading-4 mt-2 text-ink-primary sm:text-heading-3">
           {content.title[isAr ? "ar" : "en"]}
         </h1>
-        <p className="text-body mt-4 leading-relaxed text-ink-secondary">
-          {content.intro[isAr ? "ar" : "en"]}
-        </p>
+        {policyParagraphs?.length ? (
+          <div className="mt-4 grid gap-3">
+            {policyParagraphs.map((paragraph, index) => (
+              <p
+                key={index}
+                className="text-body leading-relaxed whitespace-pre-line text-ink-secondary"
+              >
+                {paragraph}
+              </p>
+            ))}
+          </div>
+        ) : (
+          <p className="text-body mt-4 leading-relaxed text-ink-secondary">
+            {content.intro[isAr ? "ar" : "en"]}
+          </p>
+        )}
 
         {slug === "contact" && (
           <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -114,7 +136,7 @@ export function InfoPage({ slug, locale }: { slug: InfoPageSlug; locale: string 
           </a>
         )}
 
-        {content.details.length > 0 && (
+        {!policyParagraphs?.length && content.details.length > 0 && (
           <ul className="mt-5 grid gap-3">
             {content.details.map((detail, index) => (
               <li
