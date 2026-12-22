@@ -32,6 +32,15 @@ export const IS_DB_CHECKOUT =
   process.env.NEXT_PUBLIC_CHECKOUT_BACKEND === "db";
 
 /**
+ * Record-only checkout ("record"): the order is saved to Supabase
+ * WITHOUT stock checks/reservation (until real quantities are entered),
+ * and ANY failure falls back to the legacy WhatsApp flow so buying
+ * never breaks. Flip to "db" for full stock-checked checkout.
+ */
+export const IS_RECORD_CHECKOUT =
+  process.env.NEXT_PUBLIC_CHECKOUT_BACKEND === "record";
+
+/**
  * Admin/dashboard Supabase gate. Default off keeps the live dashboard
  * exactly as-is. Set NEXT_PUBLIC_DASHBOARD_BACKEND=supabase only on a
  * DEV/preview deployment pointing at the DEV Supabase project; then
