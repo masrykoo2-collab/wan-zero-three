@@ -1,5 +1,10 @@
 import type { MetadataRoute } from "next";
+import { connection } from "next/server";
 import { routing } from "@/lib/i18n/routing";
+import {
+  IS_SUPABASE_CATALOG,
+  listSupabaseProductSlugs,
+} from "@/lib/supabase/catalog-server";
 import { BROWSE_CATEGORIES, CATEGORIES } from "@/lib/commerce/data/categories";
 import { PRODUCTS } from "@/lib/commerce/data/products";
 
@@ -23,7 +28,14 @@ const staticPaths = [
   "/info/shipping",
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // DB catalog: regenerate per request so new/removed products appear
+  // without a redeploy; static slugs otherwise (and on DB failure).
+  if (IS_SUPABASE_CATALOG) await connection();
+  const dbSlugs = IS_SUPABASE_CATALOG ? await listSupabaseProductSlugs() : [];
+  const productSlugs = dbSlugs.length
+    ? dbSlugs
+    : PRODUCTS.map((product) => product.slug);
   const now = new Date();
   const categorySlugs = Array.from(
     new Set([
@@ -45,8 +57,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly" as const,
       priority: 0.8,
     })),
-    ...PRODUCTS.map((product) => ({
-      url: `${siteUrl}/${locale}/product/${product.slug}`,
+    ...productSlugs.map((slug) => ({
+      url: `${siteUrl}/${locale}/product/${slug}`,
       lastModified: now,
       changeFrequency: "weekly" as const,
       priority: 0.9,

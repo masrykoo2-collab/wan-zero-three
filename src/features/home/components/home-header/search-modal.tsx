@@ -1,12 +1,21 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import Image from "next/image";
 import { MagnifyingGlass, X, ArrowUpRight } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/lib/i18n/navigation";
-import { PRODUCTS } from "@/lib/commerce/data/products";
 import { formatMoney } from "@/lib/commerce/format";
 import type { Locale } from "@/lib/i18n/routing";
 import type { HomeCategoryItem } from "../category-section";
+
+interface SearchResult {
+  id: string;
+  slug: string;
+  name: string;
+  price: number;
+  image: string;
+}
 
 interface SearchModalProps {
   open: boolean;
@@ -27,10 +36,69 @@ export function SearchModal({
 }: SearchModalProps) {
   const t = useTranslations("header");
   const tA11y = useTranslations("a11y");
+  // Tagged with its query so stale results never show for a new term.
+  const [searchState, setSearchState] = useState<{
+    forQuery: string;
+    results: SearchResult[];
+    failed: boolean;
+  }>({ forQuery: "", results: [], failed: false });
+
+  const trimmedQuery = query.trim();
+
+  // Debounced server search (DB catalog when live, static otherwise);
+  // the modal no longer bundles the whole PRODUCTS catalog.
+  useEffect(() => {
+    if (!open || !trimmedQuery) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      try {
+        const response = await fetch(
+          `/api/search?q=${encodeURIComponent(trimmedQuery)}&locale=${locale}`,
+          { signal: controller.signal },
+        );
+        if (!response.ok) throw new Error(`search ${response.status}`);
+        const data: unknown = await response.json();
+        const raw =
+          data && typeof data === "object" && "results" in data
+            ? (data as { results: unknown }).results
+            : [];
+        const results = (Array.isArray(raw) ? raw : []).flatMap((item) => {
+            if (!item || typeof item !== "object") return [];
+            const r = item as Record<string, unknown>;
+            // name is a string per locale; tolerate a localized object too.
+            const name =
+              typeof r.name === "string"
+                ? r.name
+                : r.name && typeof r.name === "object"
+                  ? ((r.name as Record<string, unknown>)[locale] ??
+                    (r.name as Record<string, unknown>).ar)
+                  : undefined;
+            if (typeof r.slug !== "string" || typeof name !== "string") return [];
+            return [
+              {
+                id: typeof r.id === "string" ? r.id : r.slug,
+                slug: r.slug,
+                name,
+                price: typeof r.price === "number" ? r.price : Number(r.price) || 0,
+                image: typeof r.image === "string" ? r.image : "",
+              },
+            ];
+        });
+        setSearchState({ forQuery: trimmedQuery, results, failed: false });
+      } catch (error) {
+        if ((error as Error).name === "AbortError") return;
+        setSearchState({ forQuery: trimmedQuery, results: [], failed: true });
+      }
+    }, 300);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [open, trimmedQuery, locale]);
 
   if (!open) return null;
 
-  const trimmed = query.trim().toLowerCase();
+  const trimmed = trimmedQuery.toLowerCase();
   const filteredCategories = trimmed
     ? categories.filter(
         (cat) =>
@@ -39,20 +107,10 @@ export function SearchModal({
             cat.label.en.toLowerCase().includes(trimmed))
       )
     : categories.slice(0, 8);
-  const filteredProducts = trimmed
-    ? PRODUCTS.filter((product) => {
-        const localized = [
-          product.name.ar,
-          product.name.en,
-          product.shortDescription.ar,
-          product.shortDescription.en,
-          product.sku,
-          ...product.compatibility,
-          ...Object.values(product.specs ?? {}).flatMap((spec) => [spec.ar, spec.en]),
-        ].filter((value): value is string => typeof value === "string");
-        return localized.some((value) => value.toLowerCase().includes(trimmed));
-      }).slice(0, 6)
-    : [];
+  const filteredProducts =
+    trimmed && searchState.forQuery === trimmedQuery ? searchState.results : [];
+  const searchFailed =
+    Boolean(trimmed) && searchState.forQuery === trimmedQuery && searchState.failed;
 
   return (
     <div
@@ -94,6 +152,10 @@ export function SearchModal({
 
         <p className="text-caption mt-3 text-ink-muted">{t("searchHint")}</p>
 
+        {searchFailed && (
+          <p className="text-body-sm py-3 text-ink-secondary">{t("searchEmpty")}</p>
+        )}
+
         {filteredProducts.length > 0 && (
           <div className="mt-4 flex flex-col gap-2">
             <p className="text-label-sm font-semibold text-ink-secondary">
@@ -106,8 +168,19 @@ export function SearchModal({
                 onClick={onClose}
                 className="flex min-h-[52px] items-center justify-between gap-3 rounded-xl border border-card-border bg-card px-3 py-2 text-start transition-colors hover:border-accent"
               >
-                <span className="min-w-0 truncate text-sm font-medium text-ink-primary">
-                  {product.name[locale] ?? product.name.ar}
+                <span className="flex min-w-0 items-center gap-2.5">
+                  {product.image ? (
+                    <Image
+                      src={product.image}
+                      alt=""
+                      width={40}
+                      height={40}
+                      className="h-10 w-10 shrink-0 rounded-lg object-cover"
+                    />
+                  ) : null}
+                  <span className="min-w-0 truncate text-sm font-medium text-ink-primary">
+                    {product.name}
+                  </span>
                 </span>
                 <span className="shrink-0 text-xs font-semibold text-accent" dir="ltr">
                   {formatMoney(product.price, locale)}

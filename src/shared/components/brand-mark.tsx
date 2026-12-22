@@ -1,10 +1,10 @@
 import Image from "next/image";
 
-export function BrandMark() {
+export function BrandMark({ logoUrl }: { logoUrl?: string | null } = {}) {
   return (
     <span className="inline-flex items-center select-none">
       <Image
-        src="/images/logo.png"
+        src={logoUrl?.trim() || "/images/logo.png"}
         alt="ONE ZERO THREE"
         width={63}
         height={52}

@@ -3,9 +3,13 @@ import { Link } from "@/lib/i18n/navigation";
 import { PRODUCTS } from "@/lib/commerce/data/products";
 import { localeHref } from "@/lib/i18n/locale-href";
 import { ProductCard } from "@/shared/ui";
+import type { Product } from "@/types/commerce";
 
 interface FeaturedProductsProps {
   locale: Locale;
+  /** DB featured/best-seller products; static featured when absent.
+      An empty array hides the section (DB catalog with none flagged). */
+  products?: Product[];
 }
 
 /**
@@ -13,9 +17,9 @@ interface FeaturedProductsProps {
  * Server-rendered heading + links; the cards themselves are the same
  * interactive component used by category listings and the PDP.
  */
-export function FeaturedProducts({ locale }: FeaturedProductsProps) {
+export function FeaturedProducts({ locale, products }: FeaturedProductsProps) {
   const isAr = locale === "ar";
-  const featured = PRODUCTS.filter((product) => product.featured).slice(0, 4);
+  const featured = (products ?? PRODUCTS.filter((product) => product.featured)).slice(0, 8);
 
   if (featured.length === 0) return null;
 

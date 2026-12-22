@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
+import { connection } from "next/server";
 import { Geist, Geist_Mono, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
@@ -10,7 +11,47 @@ import { BottomNavigation } from "@/features/home/components/bottom-navigation";
 import { HomeHeader } from "@/features/home/components/home-header";
 import { SiteFooter } from "@/features/site-layout";
 import type { Locale } from "@/lib/i18n/routing";
+import { IS_SUPABASE_CATALOG } from "@/lib/supabase/catalog-server";
+import {
+  getDbSeo,
+  getDbSettings,
+  type DbSettings,
+} from "@/lib/supabase/content-server";
 import "../globals.css";
+
+// One settings read per request, shared by header and footer.
+const getSettings = cache(getDbSettings);
+
+function socialUrls(settings: DbSettings | null) {
+  if (!settings) return undefined;
+  const whatsapp = settings.whatsapp_number?.trim();
+  const whatsappHref = whatsapp?.startsWith("http")
+    ? whatsapp
+    : whatsapp?.replace(/\D/g, "")
+      ? `https://wa.me/${whatsapp.replace(/\D/g, "")}`
+      : undefined;
+  return {
+    ...(whatsappHref ? { whatsapp: whatsappHref } : {}),
+    ...(settings.facebook_url ? { facebook: settings.facebook_url } : {}),
+    ...(settings.instagram_url ? { instagram: settings.instagram_url } : {}),
+    ...(settings.tiktok_url ? { tiktok: settings.tiktok_url } : {}),
+    ...(settings.youtube_url ? { youtube: settings.youtube_url } : {}),
+  };
+}
+
+async function HeaderWithSettings({ locale }: { locale: Locale }) {
+  if (IS_SUPABASE_CATALOG) await connection();
+  const settings = await getSettings();
+  return <HomeHeader locale={locale} logoUrl={settings?.logo_url} />;
+}
+
+async function FooterWithSettings() {
+  if (IS_SUPABASE_CATALOG) await connection();
+  const settings = await getSettings();
+  return (
+    <SiteFooter logoUrl={settings?.logo_url} socialUrls={socialUrls(settings)} />
+  );
+}
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -45,11 +86,34 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: "meta" });
   const siteUrl =
     process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  // Dashboard SEO settings when present; locale messages otherwise.
+  const seo = await getDbSeo();
+  const key = locale === "en" ? "en" : "ar";
+  const title = seo?.title[key]?.trim() || t("title");
+  const description = seo?.description[key]?.trim() || t("description");
 
   return {
     metadataBase: new URL(siteUrl),
-    title: t("title"),
-    description: t("description"),
+    title,
+    description,
+    ...(seo?.keywords.length ? { keywords: seo.keywords } : {}),
+    openGraph: {
+      title,
+      description,
+      siteName: "One Zero Three",
+      locale: key === "ar" ? "ar_EG" : "en_US",
+      ...(seo?.ogImageUrl ? { images: [{ url: seo.ogImageUrl }] } : {}),
+    },
+    ...(seo?.ogImageUrl
+      ? {
+          twitter: {
+            card: "summary_large_image" as const,
+            title,
+            description,
+            images: [seo.ogImageUrl],
+          },
+        }
+      : {}),
   };
 }
 
@@ -84,11 +148,17 @@ export default async function LocaleLayout({
             <a href="#main-content" className="skip-link">
               {tA11y("skipToContent")}
             </a>
-            <HomeHeader locale={locale as Locale} />
+            {/* Suspense: DB logo/settings render per-request when the
+                Supabase catalog is live; static header is the fallback. */}
+            <Suspense fallback={<HomeHeader locale={locale as Locale} />}>
+              <HeaderWithSettings locale={locale as Locale} />
+            </Suspense>
             <main id="main-content" className="flex-1">
               {children}
             </main>
-            <SiteFooter />
+            <Suspense fallback={<SiteFooter />}>
+              <FooterWithSettings />
+            </Suspense>
             {/* Shared mobile bottom navigation. Suspense is required because
                 it reads the URL via usePathname under cacheComponents. */}
             <Suspense fallback={null}>
