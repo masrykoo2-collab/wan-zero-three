@@ -47,6 +47,9 @@ const nextConfig: NextConfig = {
 
   // ── Images ──────────────────────────────────────────────────────────────
   images: {
+    // Serve R2 images directly: Vercel image-optimization quota is exhausted
+    // (402 OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED) and originals must not be compressed.
+    unoptimized: true,
     // YouTube review thumbnails are loaded only for products with a verified video ID.
     remotePatterns: [
       { protocol: "https", hostname: "i.ytimg.com", pathname: "/vi/**" },
