@@ -1,6 +1,7 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
 import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 import {
@@ -22,6 +23,8 @@ import {
   subscribePendingOrder,
 } from "@/lib/commerce/orders";
 import { cn } from "@/lib/utils/cn";
+import { ReceiptPrinter } from "./receipt-printer";
+import { localeHref } from "@/lib/i18n/locale-href";
 
 interface OrderSuccessClientProps {
   locale: string;
@@ -51,6 +54,19 @@ export function OrderSuccessClient({ locale }: OrderSuccessClientProps) {
   );
 
   const whatsappUrl = order ? (order.whatsappUrl ?? getOrderWhatsAppUrl(order)) : null;
+  const router = useRouter();
+  const [stage, setStage] = useState<"receipt" | "confirmed">("receipt");
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
+  function handleTear() {
+    // 5 seconds after tearing: confirmation step, then account page.
+    timers.current.push(window.setTimeout(() => {
+      setStage("confirmed");
+      timers.current.push(window.setTimeout(() => {
+        router.push(localeHref(locale, "/account"));
+      }, 3000));
+    }, 5000));
+  }
 
   if (!mounted) {
     return (
@@ -100,6 +116,55 @@ export function OrderSuccessClient({ locale }: OrderSuccessClientProps) {
     );
   }
 
+  if (stage === "receipt") {
+    return (
+      <div className="flex min-h-screen flex-col items-center bg-canvas px-4 pb-40 pt-8 md:pb-16">
+        <h1 className="mb-2 text-center text-2xl font-bold text-ink-primary">
+          {isAr ? "إيصال طلبك" : "Your order receipt"}
+        </h1>
+        <p className="mb-6 text-center text-sm text-ink-secondary">
+          {isAr ? "اسحب الإيصال واقطعه عشان تأكد الأوردر" : "Pull and tear the receipt to confirm your order"}
+        </p>
+        <ReceiptPrinter
+          store="One Zero Three"
+          address={`${order.customer.governorate} — ${order.customer.city}`}
+          date={new Date(order.createdAt).toLocaleString(isAr ? "ar-EG-u-nu-latn" : "en-GB")}
+          orderNumber={order.referenceId}
+          table={order.customer.phone}
+          message={isAr ? "شكرًا لطلبك من One Zero Three" : "Thanks for ordering from One Zero Three"}
+          items={order.items.map((item) => ({
+            name: `${item.name[isAr ? "ar" : "en"] ?? item.name.ar}${item.variantLabel ? ` (${item.variantLabel[isAr ? "ar" : "en"] ?? item.variantLabel.ar})` : ""}`,
+            quantity: item.quantity,
+            price: item.unitPrice,
+          }))}
+          shipping={order.shipping}
+          customerLines={[
+            `${isAr ? "الاسم" : "Name"}: ${order.customer.fullName}`,
+            `${isAr ? "الهاتف" : "Phone"}: ${order.customer.phone}`,
+            ...(order.customer.altPhone ? [`${isAr ? "هاتف بديل" : "Alt phone"}: ${order.customer.altPhone}`] : []),
+            `${isAr ? "العنوان" : "Address"}: ${order.customer.address}`,
+            ...(order.customer.landmark ? [`${isAr ? "علامة مميزة" : "Landmark"}: ${order.customer.landmark}`] : []),
+            ...(order.customer.notes ? [`${isAr ? "ملاحظات" : "Notes"}: ${order.customer.notes}`] : []),
+            isAr ? "الدفع: عند الاستلام" : "Payment: cash on delivery",
+          ]}
+          locale={locale}
+          onTear={handleTear}
+        />
+        {whatsappUrl && (IS_WHATSAPP_CONFIGURED || order.whatsappUrl) && (
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 flex min-h-[52px] w-full max-w-[340px] items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-4 py-3 text-base font-bold text-white transition-colors hover:bg-[#1ebe5a] active:scale-[.98]"
+          >
+            <WhatsappLogo size={22} weight="fill" aria-hidden />
+            {isAr ? "إرسال الطلب عبر واتساب" : "Send Order via WhatsApp"}
+          </a>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-canvas pb-40 md:pb-16">
       <div className="mx-auto flex max-w-lg flex-col gap-5 px-4 py-8">
@@ -120,7 +185,7 @@ export function OrderSuccessClient({ locale }: OrderSuccessClientProps) {
           </div>
           <div>
             <h1 className="text-2xl font-bold text-ink-primary">
-              {isAr ? "طلبك جاهز للإرسال" : "Your order request is ready"}
+              {isAr ? "تم تأكيد الأوردر" : "Order confirmed"}
             </h1>
             <p className="mt-1 text-sm leading-relaxed text-ink-secondary">
               {isAr
