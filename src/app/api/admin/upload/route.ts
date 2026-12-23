@@ -51,13 +51,34 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const form = await request.formData().catch(() => null);
-  const file = form?.get("file");
-  if (!(file instanceof File) || !file.type.startsWith("image/")) {
-    return NextResponse.json({ error: "invalid image" }, { status: 400 });
+  // Accept JSON { dataUrl } (dashboard default: multipart uploads are
+  // blocked in the owner's browser) and multipart file as fallback.
+  let contentType = "";
+  let bytes: Buffer;
+  let ext = "jpg";
+  if ((request.headers.get("content-type") ?? "").includes("application/json")) {
+    const body = await request.json().catch(() => null) as { dataUrl?: string } | null;
+    const match = /^data:(image\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/=]+)$/i.exec(body?.dataUrl ?? "");
+    if (!match) {
+      return NextResponse.json({ error: "invalid image" }, { status: 400 });
+    }
+    contentType = match[1].toLowerCase();
+    bytes = Buffer.from(match[2], "base64");
+    ext = (contentType.split("/")[1] || "jpg").replace(/[^a-z0-9]/g, "");
+  } else {
+    const form = await request.formData().catch(() => null);
+    const file = form?.get("file");
+    if (!(file instanceof File) || !file.type.startsWith("image/")) {
+      return NextResponse.json({ error: "invalid image" }, { status: 400 });
+    }
+    contentType = file.type;
+    bytes = Buffer.from(await file.arrayBuffer());
+    ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
   }
-  const bytes = Buffer.from(await file.arrayBuffer());
-  const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (bytes.length === 0 || bytes.length > 4_000_000) {
+    return NextResponse.json({ error: "image size not allowed" }, { status: 413 });
+  }
+  console.log(`admin upload received: ${contentType} ${bytes.length} bytes`);
   const key = `dashboard/${Date.now()}-${sha256(bytes).slice(0, 12)}.${ext || "jpg"}`;
 
   const accountId = process.env.R2_ACCOUNT_ID!;
@@ -69,7 +90,7 @@ export async function POST(request: NextRequest) {
   const dateStamp = amzDate.slice(0, 8);
   const payloadHash = sha256(bytes);
   const canonicalHeaders =
-    `content-type:${file.type}\nhost:${host}\n` +
+    `content-type:${contentType}\nhost:${host}\n` +
     `x-amz-content-sha256:${payloadHash}\nx-amz-date:${amzDate}\n`;
   const signedHeaders = "content-type;host;x-amz-content-sha256;x-amz-date";
   const canonicalRequest = [
@@ -103,14 +124,14 @@ export async function POST(request: NextRequest) {
     res = await fetch(`https://${host}${path}`, {
       method: "PUT",
       headers: {
-        "Content-Type": file.type,
+        "Content-Type": contentType,
         "x-amz-content-sha256": payloadHash,
         "x-amz-date": amzDate,
         Authorization:
           `AWS4-HMAC-SHA256 Credential=${process.env.R2_ACCESS_KEY_ID}/${scope}, ` +
           `SignedHeaders=${signedHeaders}, Signature=${signature}`,
       },
-      body: bytes,
+      body: new Uint8Array(bytes),
       signal: AbortSignal.timeout(20_000),
     });
   } catch (error) {

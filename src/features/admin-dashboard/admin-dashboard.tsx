@@ -50,13 +50,16 @@ export function AdminDashboard({ products, categories, brands, banners, gateStat
   const merged = useMemo(() => [...custom.map((p) => ({ ...p, images: p.imagesList.length })), ...products.filter((p) => !deleted.includes(p.id)).map((p) => ({ ...p, ...edits[p.id], images: (edits[p.id] as Partial<DashProductFull> | undefined)?.imagesList?.length ?? p.images }))], [products, edits, custom, deleted]);
   const uploadLocalImage = async (src: string): Promise<string> => {
     if (!src.startsWith("data:")) return src;
-    const blob = await (await fetch(src)).blob();
-    const ext = (blob.type.split("/")[1] || "jpg").replace(/[^a-z0-9]/gi, "");
-    const form = new FormData();
-    form.append("file", new File([blob], `image.${ext || "jpg"}`, { type: blob.type }));
+    // JSON body, not multipart: the owner's browser/extension blocks
+    // multipart file uploads ("Failed to fetch", request never reaches
+    // the server), while JSON POSTs to the same origin work.
+    const post = () => fetch("/api/admin/upload", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ dataUrl: src }),
+    });
     // One retry: a transient network drop should not fail the save.
-    const res = await fetch("/api/admin/upload", { method: "POST", body: form })
-      .catch(() => fetch("/api/admin/upload", { method: "POST", body: form }));
+    const res = await post().catch(post);
     const data = await res.json().catch(() => ({})) as { url?: string; error?: string };
     if (!res.ok || !data.url) throw new Error(data.error ?? String(res.status));
     return data.url;
