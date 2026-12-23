@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MagnifyingGlass, Globe } from "@phosphor-icons/react";
+import { MagnifyingGlass, Globe, User } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/lib/i18n/navigation";
 import type { Locale } from "@/lib/i18n/routing";
@@ -77,7 +77,7 @@ export function HomeHeader({ locale, logoUrl }: HomeHeaderProps) {
               </li>
             </ul>
 
-            {/* Search Icon + Language Switcher */}
+            {/* Search Icon + Account + Language Switcher */}
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -87,6 +87,14 @@ export function HomeHeader({ locale, logoUrl }: HomeHeaderProps) {
               >
                 <MagnifyingGlass size={20} weight="bold" aria-hidden="true" />
               </button>
+
+              <Link
+                href="/account"
+                aria-label={tA11y("accountOpen")}
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-card-border bg-card text-ink-primary transition-all duration-200 hover:border-border-interactive active:scale-[0.98]"
+              >
+                <User size={20} weight="bold" aria-hidden="true" />
+              </Link>
 
               <Link
                 href={pathname || "/"}

@@ -2,7 +2,10 @@
 
 import { eq } from "drizzle-orm";
 import { IS_DB_CHECKOUT, IS_RECORD_CHECKOUT } from "@/lib/supabase/env";
-import { getVerifiedClaims } from "@/lib/supabase/server";
+import {
+  createSupabaseServerClient,
+  getVerifiedClaims,
+} from "@/lib/supabase/server";
 import { WHATSAPP_NUMBER } from "@/lib/commerce/config";
 import { getDb, isDatabaseConfigured } from "@/lib/backend/db";
 import { productVariants } from "@/lib/backend/schema";
@@ -111,8 +114,14 @@ async function recordOrderViaRls(
   const total = subtotal + shipping;
   const orderId = randomUUID();
   const referenceId = generateReference(new Date());
-  const { error: orderError } = await supabase.from("orders").insert({
+  // Signed-in customers get the order attached to their account so it
+  // shows under "طلباتي"; guests stay guest (customer_id null).
+  const claims = await getVerifiedClaims();
+  const customerId =
+    claims && typeof claims.sub === "string" ? claims.sub : null;
+  const orderRow = {
     id: orderId,
+    customer_id: customerId,
     reference_id: referenceId,
     idempotency_key: input.idempotencyKey,
     payload_hash: "web-record-only",
@@ -132,7 +141,27 @@ async function recordOrderViaRls(
     subtotal_egp: subtotal,
     shipping_egp: shipping,
     total_egp: total,
-  });
+  };
+  // Insert through the customer's session when signed in so RLS sees
+  // auth.uid() = customer_id (migration 0008). Until 0008 is applied
+  // the policy only allows customer_id null, so fall back to a guest
+  // record rather than losing the order.
+  let orderError = null;
+  if (customerId) {
+    const sessionClient = await createSupabaseServerClient();
+    if (sessionClient) {
+      ({ error: orderError } = await sessionClient
+        .from("orders")
+        .insert(orderRow));
+    }
+    if (orderError) {
+      ({ error: orderError } = await supabase
+        .from("orders")
+        .insert({ ...orderRow, customer_id: null }));
+    }
+  } else {
+    ({ error: orderError } = await supabase.from("orders").insert(orderRow));
+  }
   if (orderError) return { ok: false, code: "SERVER_ERROR" };
   const { error: itemsError } = await supabase.from("order_items").insert(
     lines.map((l) => ({

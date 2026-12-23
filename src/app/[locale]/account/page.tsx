@@ -2,6 +2,20 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { setRequestLocale } from "next-intl/server";
 import { AccountClient } from "@/features/account/account-client";
+import type {
+  AccountAddressView,
+  AccountOrderView,
+  AccountUserView,
+} from "@/features/account/types";
+import { IS_SUPABASE_CONFIGURED } from "@/lib/supabase/env";
+import {
+  createSupabaseServerClient,
+  getVerifiedClaims,
+} from "@/lib/supabase/server";
+
+// Session-dependent content lives in AccountContent inside Suspense:
+// it reads cookies, so with Cache Components it renders per request
+// (a static shell hid the Google sign-in button before).
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -24,7 +38,91 @@ export default async function AccountPage({ params }: PageProps) {
   setRequestLocale(locale);
   return (
     <Suspense fallback={<div className="min-h-[50vh]" />}>
-      <AccountClient locale={locale} />
+      <AccountContent locale={locale} />
     </Suspense>
+  );
+}
+
+async function AccountContent({ locale }: { locale: string }) {
+  let user: AccountUserView | null = null;
+  let addresses: AccountAddressView[] = [];
+  let orders: AccountOrderView[] = [];
+
+  const claims = IS_SUPABASE_CONFIGURED ? await getVerifiedClaims() : null;
+  if (claims) {
+    const metadata = (claims.user_metadata ?? {}) as Record<string, unknown>;
+    user = {
+      email: typeof claims.email === "string" ? claims.email : null,
+      fullName:
+        typeof metadata.full_name === "string"
+          ? metadata.full_name
+          : typeof metadata.name === "string"
+            ? metadata.name
+            : null,
+      phone: null,
+    };
+    // Read through the customer's own session + RLS (own profile,
+    // addresses and orders only). No DATABASE_URL dependency: a wrong
+    // direct-connection string must not empty the account page.
+    const supabase = await createSupabaseServerClient();
+    if (supabase && typeof claims.sub === "string") {
+      try {
+        const [profile, addressRows, orderRows] = await Promise.all([
+          supabase
+            .from("profiles")
+            .select("full_name,phone")
+            .eq("id", claims.sub)
+            .maybeSingle(),
+          supabase
+            .from("customer_addresses")
+            .select("id,label,full_name,phone,city,address_line1,is_default")
+            .eq("customer_id", claims.sub)
+            .order("is_default", { ascending: false })
+            .order("created_at", { ascending: false }),
+          supabase
+            .from("orders")
+            .select("id,reference_id,status,total_egp,created_at")
+            .eq("customer_id", claims.sub)
+            .order("created_at", { ascending: false })
+            .limit(50),
+        ]);
+        if (profile.data) {
+          user = {
+            email: user.email,
+            fullName: profile.data.full_name ?? user.fullName,
+            phone: profile.data.phone,
+          };
+        }
+        addresses = (addressRows.data ?? []).map((a) => ({
+          id: a.id,
+          label: a.label,
+          fullName: a.full_name,
+          phone: a.phone,
+          city: a.city,
+          addressLine1: a.address_line1,
+          isDefault: a.is_default,
+        }));
+        orders = (orderRows.data ?? []).map((o) => ({
+          id: o.id,
+          referenceId: o.reference_id,
+          status: o.status,
+          totalEgp: String(o.total_egp),
+          createdAt: o.created_at,
+        }));
+      } catch {
+        // Data API unreachable: show the signed-in shell with empty
+        // lists rather than an error page.
+      }
+    }
+  }
+
+  return (
+    <AccountClient
+      locale={locale}
+      authConfigured={IS_SUPABASE_CONFIGURED}
+      user={user}
+      addresses={addresses}
+      orders={orders}
+    />
   );
 }
