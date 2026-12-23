@@ -22,6 +22,14 @@ import { EGYPT_GOVERNORATES, areasForGovernorate } from "./egypt-locations";
 
 type Mode = "login" | "signup" | "forgot";
 
+/**
+ * Forgot-password is disabled until a verified sending domain/email
+ * service is ready (owner decision 2026-12-23): the button only shows
+ * «الخدمة غير متاحة حاليًا» and never sends a code. Flip to true once
+ * custom SMTP + the OTP template are live.
+ */
+const FORGOT_PASSWORD_ENABLED = false;
+
 /** Canonical Egyptian mobile 01[0125]xxxxxxxx, or null. */
 function canonicalPhone(value: string): string | null {
   let digits = value.replace(/[^0-9+]/g, "");
@@ -291,6 +299,11 @@ export function AuthForms({ locale }: { locale: string }) {
 
   async function handleForgotSendCode(e: React.FormEvent) {
     e.preventDefault();
+    if (!FORGOT_PASSWORD_ENABLED) {
+      setError(null);
+      setNotice(t("الخدمة غير متاحة حاليًا", "This service is currently unavailable"));
+      return;
+    }
     const supabase = createSupabaseBrowserClient();
     if (!supabase) return;
     setBusy(true);
@@ -438,7 +451,16 @@ export function AuthForms({ locale }: { locale: string }) {
           </button>
           <button
             type="button"
-            onClick={() => switchMode("forgot")}
+            onClick={() => {
+              if (!FORGOT_PASSWORD_ENABLED) {
+                setError(null);
+                setNotice(
+                  t("الخدمة غير متاحة حاليًا", "This service is currently unavailable"),
+                );
+                return;
+              }
+              switchMode("forgot");
+            }}
             className="min-h-[40px] text-sm font-medium text-accent"
           >
             {t("نسيت الباسورد؟", "Forgot your password?")}
