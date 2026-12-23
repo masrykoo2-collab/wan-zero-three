@@ -45,21 +45,48 @@ export function AdminDashboard({ products, categories, brands, banners, gateStat
   const [newBanner, setNewBanner] = useState({ placement: "hero", title_ar: "", image_url: "", mobile_image_url: "", href: "", sort_order: 0, is_active: true });
   const saveEdit = (id: string, e: Edit) => setEdits((p) => { const n = { ...p, [id]: { ...p[id], ...e } }; localStorage.setItem("o103-admin-edits", JSON.stringify(n)); return n; });
   const merged = useMemo(() => [...custom.map((p) => ({ ...p, images: p.imagesList.length })), ...products.filter((p) => !deleted.includes(p.id)).map((p) => ({ ...p, ...edits[p.id], images: (edits[p.id] as Partial<DashProductFull> | undefined)?.imagesList?.length ?? p.images }))], [products, edits, custom, deleted]);
-  const persistProduct = async (prod: DashProductFull) => {
-    if (gateState !== "ok") return;
-    setSaveStatus("بيتحفظ في قاعدة البيانات…");
+  const uploadLocalImage = async (src: string): Promise<string> => {
+    if (!src.startsWith("data:")) return src;
+    const blob = await (await fetch(src)).blob();
+    const ext = (blob.type.split("/")[1] || "jpg").replace(/[^a-z0-9]/gi, "");
+    const form = new FormData();
+    form.append("file", new File([blob], `image.${ext || "jpg"}`, { type: blob.type }));
+    const res = await fetch("/api/admin/upload", { method: "POST", body: form });
+    const data = await res.json().catch(() => ({})) as { url?: string; error?: string };
+    if (!res.ok || !data.url) throw new Error(data.error ?? String(res.status));
+    return data.url;
+  };
+  const persistProduct = async (prod: DashProductFull): Promise<DashProductFull> => {
+    if (gateState !== "ok") return prod;
+    setSaveStatus("بيترفع الصور وبيتحفظ في قاعدة البيانات…");
     try {
-      const res = await fetch("/api/admin/products", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ product: prod }) });
+      const imagesList = await Promise.all(prod.imagesList.map(uploadLocalImage));
+      const image = prod.image.startsWith("data:")
+        ? imagesList[prod.imagesList.indexOf(prod.image)] ?? imagesList[0] ?? ""
+        : prod.image;
+      const finalProd: DashProductFull = {
+        ...prod,
+        image,
+        imagesList,
+        videoCoverMobile: await uploadLocalImage(prod.videoCoverMobile || ""),
+        videoCoverDesktop: await uploadLocalImage(prod.videoCoverDesktop || ""),
+      };
+      const res = await fetch("/api/admin/products", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ product: finalProd }) });
       const data = await res.json().catch(() => ({}));
-      setSaveStatus(res.ok ? `اتحفظ في قاعدة البيانات وظهر في الموقع فورًا${data.skippedDataUrls ? ` (صور محلية لسه محتاجة رفع R2: ${data.skippedDataUrls})` : ""}` : `الحفظ في قاعدة البيانات فشل: ${data.error ?? res.status}`);
-    } catch { setSaveStatus("الحفظ في قاعدة البيانات فشل: تعذر الاتصال بالسيرفر"); }
+      setSaveStatus(res.ok ? "اتحفظ في قاعدة البيانات وظهر في الموقع فورًا" : `الحفظ في قاعدة البيانات فشل: ${data.error ?? res.status}`);
+      return finalProd;
+    } catch (e) {
+      setSaveStatus(`رفع الصور فشل وما اتحفظش المنتج: ${e instanceof Error ? e.message : "تعذر الاتصال بالسيرفر"}`);
+      return prod;
+    }
   };
   const saveProduct = (prod: DashProductFull) => {
-    void persistProduct(prod);
-    if (custom.some((p) => p.id === prod.id)) { const n = custom.map((p) => p.id === prod.id ? prod : p); setCustom(n); localStorage.setItem("o103-admin-custom-products", JSON.stringify(n)); }
-    else if (products.some((p) => p.id === prod.id)) saveEdit(prod.id, prod as unknown as Edit);
-    else { const n = [prod, ...custom]; setCustom(n); localStorage.setItem("o103-admin-custom-products", JSON.stringify(n)); }
     setFormProduct(undefined);
+    void persistProduct(prod).then((finalProd) => {
+      if (custom.some((p) => p.id === finalProd.id)) { const n = custom.map((p) => p.id === finalProd.id ? finalProd : p); setCustom(n); localStorage.setItem("o103-admin-custom-products", JSON.stringify(n)); }
+      else if (products.some((p) => p.id === finalProd.id)) saveEdit(finalProd.id, finalProd as unknown as Edit);
+      else { const n = [finalProd, ...custom]; setCustom(n); localStorage.setItem("o103-admin-custom-products", JSON.stringify(n)); }
+    });
   };
   const deleteProduct = (prod: DashProduct) => {
     if (!window.confirm(`حذف «${prod.name}» من الداشبورد؟`)) return;
