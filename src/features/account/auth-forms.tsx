@@ -419,10 +419,10 @@ export function AuthForms({ locale }: { locale: string }) {
                 "الباسورد ضعيف، اختار باسورد أقوى (حروف وأرقام).",
                 "Password is too weak — choose a stronger one (letters and numbers).",
               )
-            : /rate|too many/i.test(msg)
+            : result.error === "email_rate_limit" || /rate|too many/i.test(msg)
               ? t(
-                  "محاولات كتير، استنى شوية وجرّب تاني.",
-                  "Too many attempts — wait a bit and try again.",
+                  "خدمة تأكيد الإيميل واصلة لحدها المؤقت، جرّب الدخول بـGoogle أو استنى ساعة وجرّب تاني.",
+                  "Email confirmation is at its temporary limit — try Google sign-in, or wait an hour and try again.",
                 )
               : /invalid.*email|email.*invalid/i.test(msg)
                 ? t("الإيميل مش صحيح، راجعه.", "That email looks invalid — check it.")

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { SUPABASE_URL } from "@/lib/supabase/env";
 
 /**
  * Customer sign-up / sign-in through the site server.
@@ -59,11 +61,63 @@ export async function POST(request: Request) {
         emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(body.next ?? "/account")}`,
       },
     });
-    if (error)
+    if (error) {
+      // Built-in Supabase email allows only 2 confirmation emails/hour
+      // project-wide, so one customer can hit "email rate limit exceeded"
+      // on their first try. When the server secret key is configured,
+      // create the account already confirmed (no email sent), then sign
+      // in normally so session cookies are set.
+      const secret = process.env.SUPABASE_SECRET_KEY;
+      if (/email rate limit/i.test(error.message) && secret && SUPABASE_URL) {
+        const admin = createClient(SUPABASE_URL, secret, {
+          auth: { persistSession: false, autoRefreshToken: false },
+        });
+        const email = (body.email ?? "").trim();
+        const { data: created, error: createError } =
+          await admin.auth.admin.createUser({
+            email,
+            password: body.password ?? "",
+            email_confirm: true,
+            user_metadata: {
+              full_name: (body.fullName ?? "").trim(),
+              phone,
+              governorate: body.governorate,
+              area: body.area,
+            },
+          });
+        if (!createError && created.user) {
+          const { data: signedIn, error: signInError } =
+            await supabase.auth.signInWithPassword({
+              email,
+              password: body.password ?? "",
+            });
+          if (!signInError && signedIn.user) {
+            await syncProfile(supabase, signedIn.user.id, {
+              fullName: (body.fullName ?? "").trim(),
+              phone,
+              governorate: body.governorate,
+              area: body.area,
+              email,
+            });
+            return NextResponse.json({ ok: true, session: true });
+          }
+        }
+        if (/already|registered|exists/i.test(createError?.message ?? ""))
+          return NextResponse.json(
+            { error: "already_registered" },
+            { status: 409 },
+          );
+      }
       return NextResponse.json(
-        { error: "signup_failed", message: error.message },
+        {
+          error: /email rate limit/i.test(error.message)
+            ? "email_rate_limit"
+            : "signup_failed",
+          message: error.message,
+        },
         { status: 400 },
       );
+    }
     if (data.user && data.user.identities?.length === 0)
       return NextResponse.json(
         { error: "already_registered" },
