@@ -399,13 +399,26 @@ export function AuthForms({ locale }: { locale: string }) {
     setBusy(false);
 
     if (signUpError) {
+      const msg = signUpError.message;
       setError(
-        /already|registered|exists/i.test(signUpError.message)
+        /already|registered|exists/i.test(msg)
           ? t(
               "الإيميل ده مسجل قبل كده، سجّل دخول.",
               "This email is already registered — sign in instead.",
             )
-          : t("حصلت مشكلة في إنشاء الحساب، جرّب تاني.", "Could not create the account, please try again."),
+          : /weak|password/i.test(msg)
+            ? t(
+                "الباسورد ضعيف، اختار باسورد أقوى (حروف وأرقام).",
+                "Password is too weak — choose a stronger one (letters and numbers).",
+              )
+            : /rate|too many/i.test(msg)
+              ? t(
+                  "محاولات كتير، استنى شوية وجرّب تاني.",
+                  "Too many attempts — wait a bit and try again.",
+                )
+              : /invalid.*email|email.*invalid/i.test(msg)
+                ? t("الإيميل مش صحيح، راجعه.", "That email looks invalid — check it.")
+                : t("حصلت مشكلة في إنشاء الحساب، جرّب تاني.", "Could not create the account, please try again."),
       );
       return;
     }
