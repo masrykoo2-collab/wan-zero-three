@@ -96,6 +96,9 @@ export async function generateMetadata({
     metadataBase: new URL(siteUrl),
     title,
     description,
+    verification: {
+      google: "q40ZD6_CjBJ_gq6bA9idKsO6snTnwmrUZ_ElMgOEBhY",
+    },
     ...(seo?.keywords.length ? { keywords: seo.keywords } : {}),
     openGraph: {
       title,
