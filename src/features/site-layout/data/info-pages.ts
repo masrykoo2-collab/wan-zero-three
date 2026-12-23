@@ -1,6 +1,6 @@
 import type { LocalizedString } from "@/types/commerce";
 
-export type InfoPageSlug = "returns" | "shipping" | "after-sales" | "contact" | "about" | "location";
+export type InfoPageSlug = "returns" | "shipping" | "after-sales" | "contact" | "about" | "location" | "privacy" | "data-deletion";
 
 export interface InfoPageContent {
   title: LocalizedString;
@@ -112,6 +112,64 @@ export const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
       {
         ar: "الفرع قيد التجديد حالياً، والطلبات متاحة أونلاين مع التوصيل لجميع محافظات مصر.",
         en: "The branch is currently being renovated, and orders are available online with nationwide delivery.",
+      },
+    ],
+  },
+  privacy: {
+    title: { ar: "سياسة الخصوصية", en: "Privacy Policy" },
+    intro: {
+      ar: "آخر تحديث: 23 ديسمبر 2026. توضح هذه السياسة البيانات التي يجمعها متجر One Zero Three عند استخدامك الموقع أو التطبيق، وكيف نستخدمها ونحميها.",
+      en: "Last updated: December 23, 2026. This policy explains what data One Zero Three collects when you use our website or app, and how we use and protect it.",
+    },
+    details: [
+      {
+        ar: "البيانات التي نجمعها: الاسم، رقم الموبايل، البريد الإلكتروني، المحافظة والمنطقة وعنوان التوصيل، وتفاصيل طلباتك. وعند تسجيل الدخول بحساب Google أو Facebook نستلم فقط الاسم والبريد الإلكتروني وصورة الملف الشخصي إن توفرت، ولا نستلم كلمة السر الخاصة بك أبدًا.",
+        en: "Data we collect: your name, mobile number, email address, governorate, area and delivery address, and your order details. When you sign in with Google or Facebook we receive only your name, email address and profile picture if available — never your password.",
+      },
+      {
+        ar: "كيف نستخدم البيانات: إنشاء حسابك وتسجيل دخولك، تنفيذ طلباتك وتوصيلها، التواصل معك بخصوص الطلب عبر واتساب أو الهاتف، وتحسين خدمات المتجر. لا نبيع بياناتك ولا نؤجرها لأي طرف ثالث.",
+        en: "How we use it: to create your account and sign you in, process and deliver your orders, contact you about your order via WhatsApp or phone, and improve our store. We never sell or rent your data to third parties.",
+      },
+      {
+        ar: "مشاركة البيانات: نشارك فقط البيانات اللازمة للتوصيل (الاسم ورقم الموبايل والعنوان) مع شركة الشحن المسؤولة عن توصيل طلبك، ونستخدم مزودي خدمات موثوقين لاستضافة الموقع وقاعدة البيانات وتسجيل الدخول.",
+        en: "Sharing: we share only the data needed for delivery (name, mobile number and address) with the shipping company delivering your order, and we use trusted providers for website hosting, database and sign-in.",
+      },
+      {
+        ar: "ملفات تعريف الارتباط: نستخدم ملفات تعريف ارتباط ضرورية للحفاظ على تسجيل دخولك وسلة التسوق، ولا نستخدمها لبيع بياناتك أو تتبعك خارج المتجر.",
+        en: "Cookies: we use essential cookies to keep you signed in and remember your cart. We do not use them to sell your data or track you outside the store.",
+      },
+      {
+        ar: "الاحتفاظ بالبيانات وحقوقك: نحتفظ ببياناتك طالما حسابك نشط أو حسب ما تتطلبه الطلبات والقوانين المعمول بها. يحق لك في أي وقت طلب الاطلاع على بياناتك أو تصحيحها أو حذف حسابك وبياناتك بالكامل من صفحة حذف البيانات.",
+        en: "Retention and your rights: we keep your data while your account is active or as required for orders and applicable law. You may at any time request access to, correction of, or full deletion of your account and data via our data deletion page.",
+      },
+      {
+        ar: "التواصل بخصوص الخصوصية: لأي سؤال عن هذه السياسة أو بياناتك، تواصل معنا على واتساب ‎+201094885643‎.",
+        en: "Privacy contact: for any question about this policy or your data, contact us on WhatsApp at +201094885643.",
+      },
+    ],
+  },
+  "data-deletion": {
+    title: { ar: "حذف البيانات", en: "Data Deletion" },
+    intro: {
+      ar: "يمكنك طلب حذف حسابك في One Zero Three وكل بياناتك الشخصية المرتبطة به في أي وقت، مجانًا.",
+      en: "You can request deletion of your One Zero Three account and all associated personal data at any time, free of charge.",
+    },
+    details: [
+      {
+        ar: "خطوات طلب الحذف: أرسل رسالة واتساب إلى ‎+201094885643‎ من رقم الموبايل المسجل في حسابك، واكتب فيها: «أطلب حذف حسابي وبياناتي»، مع ذكر البريد الإلكتروني المستخدم في التسجيل إن وجد.",
+        en: "How to request deletion: send a WhatsApp message to +201094885643 from the mobile number registered on your account saying \"I request deletion of my account and data\", including the email address you registered with if any.",
+      },
+      {
+        ar: "ماذا يُحذف: حسابك وبيانات ملفك الشخصي (الاسم والموبايل والبريد الإلكتروني والمحافظة والمنطقة والعناوين) وبيانات تسجيل الدخول عبر Google أو Facebook المرتبطة بالحساب.",
+        en: "What is deleted: your account, profile data (name, mobile, email, governorate, area and addresses) and the Google or Facebook sign-in data linked to the account.",
+      },
+      {
+        ar: "مدة التنفيذ: نؤكد استلام طلبك، ويتم الحذف خلال 30 يومًا كحد أقصى. قد نحتفظ بسجلات الطلبات السابقة فقط بالقدر الذي تتطلبه القوانين المعمول بها، دون استخدامها لأي غرض آخر.",
+        en: "Timeline: we confirm receipt of your request and complete deletion within 30 days at most. Past order records may be kept only as required by applicable law, and are not used for any other purpose.",
+      },
+      {
+        ar: "بعد الحذف لن تتمكن من تسجيل الدخول إلى حسابك أو متابعة طلباتك السابقة من خلاله، ويمكنك إنشاء حساب جديد في أي وقت.",
+        en: "After deletion you will no longer be able to sign in to your account or track past orders through it. You may create a new account at any time.",
       },
     ],
   },

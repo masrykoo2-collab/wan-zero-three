@@ -7,7 +7,11 @@ export const FOOTER_LINK_GROUPS = [
   {
     id: "policies",
     title: { ar: "السياسات والخدمات", en: "Policies and services" },
-    links: policies.map((slug) => ({ href: `/info/${slug}`, label: INFO_PAGES[slug].title })),
+    links: [
+      ...policies.map((slug) => ({ href: `/info/${slug}`, label: INFO_PAGES[slug].title })),
+      { href: "/privacy", label: INFO_PAGES.privacy.title },
+      { href: "/data-deletion", label: INFO_PAGES["data-deletion"].title },
+    ],
   },
   {
     id: "about",
