@@ -1,8 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { FacebookLogo, GoogleLogo } from "@phosphor-icons/react";
+import {
+  Envelope,
+  Eye,
+  EyeSlash,
+  FacebookLogo,
+  GoogleLogo,
+  Key,
+  Lock,
+  Phone,
+  User,
+} from "@phosphor-icons/react";
 import { localeHref } from "@/lib/i18n/locale-href";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { EGYPT_GOVERNORATES, areasForGovernorate } from "./egypt-locations";
@@ -40,11 +50,214 @@ function canonicalPhone(value: string): string | null {
   return /^01[0125]\d{8}$/.test(digits) ? digits : null;
 }
 
-const inputClass =
-  "w-full rounded-xl border border-[var(--border-interactive)] bg-canvas px-3 py-2.5 text-sm text-ink-primary outline-none focus:border-accent";
-const labelClass = "text-xs font-medium text-ink-secondary";
-const primaryClass =
-  "min-h-[48px] rounded-xl bg-accent px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50";
+
+
+/**
+ * Sign In Flo design (21st.dev/@lovesickfromthe6ix/components/sign-in-flo),
+ * kept exactly as supplied — same layout, colours and animation — with
+ * Arabic text, RTL mirroring, and the store's real auth functions wired in.
+ * Colours are the component's own shadcn tokens, scoped to this card.
+ */
+const floVars = {
+  "--flo-background": "hsl(0 0% 100%)",
+  "--flo-foreground": "hsl(240 10% 3.9%)",
+  "--flo-card": "hsl(0 0% 100%)",
+  "--flo-primary": "hsl(240 5.9% 10%)",
+  "--flo-primary-foreground": "hsl(0 0% 98%)",
+  "--flo-muted-foreground": "hsl(240 3.8% 46.1%)",
+  "--flo-accent": "hsl(240 4.8% 95.9%)",
+  "--flo-border": "hsl(240 5.9% 90%)",
+} as React.CSSProperties;
+
+interface FormFieldProps {
+  id: string;
+  type: string;
+  label: string;
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  icon: React.ReactNode;
+  required?: boolean;
+  autoComplete?: string;
+  inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
+  dir?: "ltr" | "rtl";
+  showToggle?: boolean;
+  onToggle?: () => void;
+  showPassword?: boolean;
+  toggleLabel?: string;
+}
+
+function AnimatedFormField({
+  id, type, label, value, onChange, icon, required, autoComplete,
+  inputMode, dir, showToggle, onToggle, showPassword, toggleLabel,
+}: FormFieldProps) {
+  const [isFocused, setIsFocused] = useState(false);
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [isHovering, setIsHovering] = useState(false);
+
+  return (
+    <div className="group relative">
+      <div
+        className="relative overflow-hidden rounded-lg border border-[var(--flo-border)] bg-[var(--flo-background)] transition-all duration-300 ease-in-out"
+        onMouseMove={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          setMousePosition({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+        }}
+        onMouseEnter={() => setIsHovering(true)}
+        onMouseLeave={() => setIsHovering(false)}
+      >
+        <div className="absolute start-3 top-1/2 -translate-y-1/2 text-[var(--flo-muted-foreground)] transition-colors duration-200 group-focus-within:text-[var(--flo-primary)]">
+          {icon}
+        </div>
+        <input
+          id={id}
+          type={type}
+          value={value}
+          onChange={onChange}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => setIsFocused(false)}
+          required={required}
+          autoComplete={autoComplete}
+          inputMode={inputMode}
+          dir={dir}
+          className="w-full bg-transparent py-3 pe-12 ps-10 text-[var(--flo-foreground)] placeholder:text-[var(--flo-muted-foreground)] focus:outline-none"
+          placeholder=""
+        />
+        <label
+          htmlFor={id}
+          className={`pointer-events-none absolute start-10 transition-all duration-200 ease-in-out ${
+            isFocused || value
+              ? "top-2 text-xs font-medium text-[var(--flo-primary)]"
+              : "top-1/2 -translate-y-1/2 text-sm text-[var(--flo-muted-foreground)]"
+          }`}
+        >
+          {label}
+        </label>
+        {showToggle ? (
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-label={toggleLabel}
+            className="absolute end-3 top-1/2 -translate-y-1/2 text-[var(--flo-muted-foreground)] transition-colors hover:text-[var(--flo-foreground)]"
+          >
+            {showPassword ? <EyeSlash size={18} /> : <Eye size={18} />}
+          </button>
+        ) : null}
+        {isHovering ? (
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background: `radial-gradient(200px circle at ${mousePosition.x}px ${mousePosition.y}px, rgba(59, 130, 246, 0.1) 0%, transparent 70%)`,
+            }}
+          />
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function SocialButton({
+  icon, name, onClick,
+}: {
+  icon: React.ReactNode;
+  name: string;
+  onClick: () => void;
+}) {
+  const [isHovered, setIsHovered] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={name}
+      title={name}
+      className="group relative overflow-hidden rounded-lg border border-[var(--flo-border)] bg-[var(--flo-background)] p-3 transition-all duration-300 ease-in-out hover:bg-[var(--flo-accent)]"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
+      <div
+        className={`absolute inset-0 bg-gradient-to-r from-blue-500/20 via-purple-500/20 to-pink-500/20 transition-transform duration-500 ${
+          isHovered ? "translate-x-0" : "-translate-x-full"
+        }`}
+      />
+      <div className="relative flex justify-center text-[var(--flo-foreground)] transition-colors group-hover:text-[var(--flo-primary)]">
+        {icon}
+      </div>
+    </button>
+  );
+}
+
+function FloatingParticles() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvasEl = canvasRef.current;
+    if (!canvasEl) return;
+    const canvas: HTMLCanvasElement = canvasEl;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const setCanvasSize = () => {
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+    };
+    setCanvasSize();
+    window.addEventListener("resize", setCanvasSize);
+
+    class Particle {
+      x = Math.random() * canvas.width;
+      y = Math.random() * canvas.height;
+      size = Math.random() * 2 + 1;
+      speedX = (Math.random() - 0.5) * 0.5;
+      speedY = (Math.random() - 0.5) * 0.5;
+      opacity = Math.random() * 0.3;
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        if (this.x > canvas.width) this.x = 0;
+        if (this.x < 0) this.x = canvas.width;
+        if (this.y > canvas.height) this.y = 0;
+        if (this.y < 0) this.y = canvas.height;
+      }
+      draw() {
+        if (!ctx) return;
+        ctx.fillStyle = `rgba(59, 130, 246, ${this.opacity})`;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    const particles = Array.from({ length: 50 }, () => new Particle());
+    let frame = 0;
+    const animate = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach((particle) => {
+        particle.update();
+        particle.draw();
+      });
+      frame = requestAnimationFrame(animate);
+    };
+    animate();
+
+    return () => {
+      window.removeEventListener("resize", setCanvasSize);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden
+      className="pointer-events-none absolute inset-0 h-full w-full"
+      style={{ zIndex: 1 }}
+    />
+  );
+}
+
+const selectClass =
+  "w-full rounded-lg border border-[var(--flo-border)] bg-[var(--flo-background)] px-3 py-3 text-sm text-[var(--flo-foreground)] focus:outline-none";
+const selectLabelClass = "text-xs font-medium text-[var(--flo-muted-foreground)]";
 
 export function AuthForms({ locale }: { locale: string }) {
   const isAr = locale === "ar";
@@ -66,6 +279,8 @@ export function AuthForms({ locale }: { locale: string }) {
   const [area, setArea] = useState("");
 
   // Forgot-password steps: 1 = enter email, 2 = enter code + new password
+  const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
   const [forgotStep, setForgotStep] = useState<1 | 2>(1);
   const [otpCode, setOtpCode] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -370,332 +585,362 @@ export function AuthForms({ locale }: { locale: string }) {
 
   const areas = areasForGovernorate(governorate);
 
+  const isSignUp = mode === "signup";
+  const submitButton = (label: string, busyLabel: string) => (
+    <button
+      type="submit"
+      disabled={busy}
+      className="group relative w-full overflow-hidden rounded-lg bg-[var(--flo-primary)] px-4 py-3 font-medium text-[var(--flo-primary-foreground)] transition-all duration-300 ease-in-out hover:bg-[var(--flo-primary)]/90 focus:outline-none focus:ring-2 focus:ring-[var(--flo-primary)] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      <span
+        className={`transition-opacity duration-200 ${busy ? "opacity-0" : "opacity-100"}`}
+      >
+        {label}
+      </span>
+      {busy ? (
+        <span className="absolute inset-0 flex items-center justify-center" aria-label={busyLabel}>
+          <span className="h-5 w-5 animate-spin rounded-full border-2 border-[var(--flo-primary-foreground)]/30 border-t-[var(--flo-primary-foreground)]" />
+        </span>
+      ) : null}
+      <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-1000 ease-in-out group-hover:translate-x-full" />
+    </button>
+  );
+
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-[var(--surface-card-border)] bg-card p-5">
-      {/* Tabs */}
-      <div className="flex gap-2" role="tablist">
-        {(
-          [
-            ["login", t("تسجيل الدخول", "Sign in")],
-            ["signup", t("إنشاء حساب", "Create account")],
-          ] as [Mode, string][]
-        ).map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            role="tab"
-            aria-selected={mode === value}
-            onClick={() => switchMode(value)}
-            className={`min-h-[44px] flex-1 rounded-xl px-3 text-sm font-semibold transition-colors ${
-              mode === value
-                ? "bg-accent text-white"
-                : "border border-[var(--border-interactive)] text-ink-primary"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+    <div
+      style={floVars}
+      className="relative flex items-center justify-center overflow-hidden rounded-2xl bg-[var(--flo-background)] p-4 text-[var(--flo-foreground)]"
+    >
+      <FloatingParticles />
 
-      {authError && !error ? (
-        <p className="rounded-xl bg-error/10 px-3 py-2.5 text-sm text-error" role="alert">
-          {t(
-            "الدخول ما كملش (ممكن فيسبوك لسه مش مفعّل)، جرّب Google أو الإيميل.",
-            "Sign-in did not complete (Facebook may not be enabled yet) — try Google or email.",
-          )}
-        </p>
-      ) : null}
-      {error ? (
-        <p className="rounded-xl bg-error/10 px-3 py-2.5 text-sm text-error" role="alert">
-          {error}
-        </p>
-      ) : null}
-      {notice ? (
-        <p className="rounded-xl bg-accent/10 px-3 py-2.5 text-sm text-ink-primary" role="status">
-          {notice}
-        </p>
-      ) : null}
-
-      {mode === "login" ? (
-        <form onSubmit={handleLogin} className="flex flex-col gap-3">
-          <div className="flex flex-col gap-1">
-            <label htmlFor="auth-identifier" className={labelClass}>
-              {t("الإيميل أو رقم الموبايل", "Email or mobile number")}
-            </label>
-            <input
-              id="auth-identifier"
-              required
-              autoComplete="username"
-              value={identifier}
-              onChange={(e) => setIdentifier(e.target.value)}
-              placeholder={t("example@mail.com أو 01xxxxxxxxx", "example@mail.com or 01xxxxxxxxx")}
-              className={inputClass}
-            />
-          </div>
-          <div className="flex flex-col gap-1">
-            <label htmlFor="auth-password" className={labelClass}>
-              {t("الباسورد", "Password")}
-            </label>
-            <input
-              id="auth-password"
-              type="password"
-              required
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className={inputClass}
-            />
-          </div>
-          <button type="submit" disabled={busy} className={primaryClass}>
-            {busy ? t("جاري الدخول…", "Signing in…") : t("تسجيل الدخول", "Sign in")}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              if (!FORGOT_PASSWORD_ENABLED) {
-                setError(null);
-                setNotice(
-                  t("الخدمة غير متاحة حاليًا", "This service is currently unavailable"),
-                );
-                return;
-              }
-              switchMode("forgot");
-            }}
-            className="min-h-[40px] text-sm font-medium text-accent"
-          >
-            {t("نسيت الباسورد؟", "Forgot your password?")}
-          </button>
-        </form>
-      ) : null}
-
-      {mode === "signup" ? (
-        <form onSubmit={handleSignup} className="flex flex-col gap-3">
-          <div className="flex flex-col gap-1">
-            <label htmlFor="auth-name" className={labelClass}>
-              {t("اسم العميل", "Full name")}
-            </label>
-            <input
-              id="auth-name"
-              required
-              autoComplete="name"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder={t("الاسم بالكامل", "Your full name")}
-              className={inputClass}
-            />
-          </div>
-          <div className="flex flex-col gap-1">
-            <label htmlFor="auth-phone" className={labelClass}>
-              {t("رقم الموبايل", "Mobile number")}
-            </label>
-            <input
-              id="auth-phone"
-              required
-              inputMode="tel"
-              autoComplete="tel"
-              dir="ltr"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="01xxxxxxxxx"
-              className={`${inputClass} text-start`}
-            />
-          </div>
-          <div className="flex flex-col gap-1">
-            <label htmlFor="auth-email" className={labelClass}>
-              {t("الإيميل", "Email")}
-            </label>
-            <input
-              id="auth-email"
-              type="email"
-              required
-              autoComplete="email"
-              dir="ltr"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="example@mail.com"
-              className={`${inputClass} text-start`}
-            />
-          </div>
-          <div className="flex flex-col gap-1">
-            <label htmlFor="auth-new-password" className={labelClass}>
-              {t("الباسورد", "Password")}
-            </label>
-            <input
-              id="auth-new-password"
-              type="password"
-              required
-              autoComplete="new-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder={t("6 حروف على الأقل", "At least 6 characters")}
-              className={inputClass}
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="flex flex-col gap-1">
-              <label htmlFor="auth-governorate" className={labelClass}>
-                {t("المحافظة", "Governorate")}
-              </label>
-              <select
-                id="auth-governorate"
-                required
-                value={governorate}
-                onChange={(e) => {
-                  setGovernorate(e.target.value);
-                  setArea("");
-                }}
-                className={inputClass}
-              >
-                <option value="">{t("اختار المحافظة", "Choose governorate")}</option>
-                {EGYPT_GOVERNORATES.map((g) => (
-                  <option key={g.name} value={g.name}>
-                    {g.name}
-                  </option>
-                ))}
-              </select>
+      <div className="relative z-10 w-full max-w-md">
+        <div className="rounded-2xl border border-[var(--flo-border)] bg-[var(--flo-card)]/80 p-8 shadow-2xl backdrop-blur-xl">
+          <div className="mb-8 text-center">
+            <div className="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-full bg-[var(--flo-primary)]/10">
+              <User size={32} className="text-[var(--flo-primary)]" aria-hidden />
             </div>
-            <div className="flex flex-col gap-1">
-              <label htmlFor="auth-area" className={labelClass}>
-                {t("المنطقة", "Area")}
-              </label>
-              <select
-                id="auth-area"
-                required
-                value={area}
-                disabled={!governorate}
-                onChange={(e) => setArea(e.target.value)}
-                className={inputClass}
-              >
-                <option value="">{t("اختار المنطقة", "Choose area")}</option>
-                {areas.map((a) => (
-                  <option key={a} value={a}>
-                    {a}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <h2 className="mb-2 text-3xl font-bold text-[var(--flo-foreground)]">
+              {mode === "forgot"
+                ? t("استعادة كلمة السر", "Reset your password")
+                : isSignUp
+                  ? t("إنشاء حساب", "Create Account")
+                  : t("أهلًا بعودتك", "Welcome Back")}
+            </h2>
+            <p className="text-[var(--flo-muted-foreground)]">
+              {mode === "forgot"
+                ? forgotStep === 1
+                  ? t(
+                      "اكتب إيميل حسابك وهنبعتلك كود عليه عشان تحط باسورد جديد.",
+                      "Enter your account email and we will send you a code to set a new password.",
+                    )
+                  : t(
+                      "بعتنا كود على إيميلك، اكتبه هنا وحط باسورد جديد.",
+                      "We sent a code to your email — enter it here with a new password.",
+                    )
+                : isSignUp
+                  ? t("سجّل عشان تبدأ", "Sign up to get started")
+                  : t("سجّل دخول عشان تكمل", "Sign in to continue")}
+            </p>
           </div>
-          <button type="submit" disabled={busy} className={primaryClass}>
-            {busy ? t("جاري إنشاء الحساب…", "Creating account…") : t("إنشاء حساب", "Create account")}
-          </button>
-        </form>
-      ) : null}
 
-      {mode === "forgot" ? (
-        forgotStep === 1 ? (
-          <form onSubmit={handleForgotSendCode} className="flex flex-col gap-3">
-            <p className="text-sm text-ink-secondary">
+          {authError && !error ? (
+            <p className="mb-4 rounded-lg bg-red-50 px-3 py-2.5 text-sm text-red-600" role="alert">
               {t(
-                "اكتب إيميل حسابك وهنبعتلك كود عليه عشان تحط باسورد جديد.",
-                "Enter your account email and we will send you a code to set a new password.",
+                "الدخول ما كملش (ممكن فيسبوك لسه مش مفعّل)، جرّب Google أو الإيميل.",
+                "Sign-in did not complete (Facebook may not be enabled yet) — try Google or email.",
               )}
             </p>
-            <div className="flex flex-col gap-1">
-              <label htmlFor="auth-forgot-email" className={labelClass}>
-                {t("الإيميل", "Email")}
-              </label>
-              <input
-                id="auth-forgot-email"
+          ) : null}
+          {error ? (
+            <p className="mb-4 rounded-lg bg-red-50 px-3 py-2.5 text-sm text-red-600" role="alert">
+              {error}
+            </p>
+          ) : null}
+          {notice ? (
+            <p
+              className="mb-4 rounded-lg bg-[var(--flo-accent)] px-3 py-2.5 text-sm text-[var(--flo-foreground)]"
+              role="status"
+            >
+              {notice}
+            </p>
+          ) : null}
+
+          {mode === "login" ? (
+            <form onSubmit={handleLogin} className="space-y-6">
+              <AnimatedFormField
+                id="auth-identifier"
+                type="text"
+                label={t("الإيميل أو رقم الموبايل", "Email Address")}
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
+                icon={<Envelope size={18} aria-hidden />}
+                required
+                autoComplete="username"
+              />
+              <AnimatedFormField
+                id="auth-password"
+                type={showPassword ? "text" : "password"}
+                label={t("كلمة السر", "Password")}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                icon={<Lock size={18} aria-hidden />}
+                required
+                autoComplete="current-password"
+                showToggle
+                onToggle={() => setShowPassword(!showPassword)}
+                showPassword={showPassword}
+                toggleLabel={t("إظهار كلمة السر", "Show password")}
+              />
+              <div className="flex items-center justify-between">
+                <label className="flex cursor-pointer items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                    className="h-4 w-4 rounded border-[var(--flo-border)] bg-[var(--flo-background)] text-[var(--flo-primary)] focus:ring-2 focus:ring-[var(--flo-primary)]"
+                  />
+                  <span className="text-sm text-[var(--flo-muted-foreground)]">
+                    {t("افتكرني", "Remember me")}
+                  </span>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!FORGOT_PASSWORD_ENABLED) {
+                      setError(null);
+                      setNotice(
+                        t("الخدمة غير متاحة حاليًا", "This service is currently unavailable"),
+                      );
+                      return;
+                    }
+                    switchMode("forgot");
+                  }}
+                  className="text-sm text-[var(--flo-primary)] hover:underline"
+                >
+                  {t("نسيت كلمة السر؟", "Forgot password?")}
+                </button>
+              </div>
+              {submitButton(t("تسجيل الدخول", "Sign In"), t("جاري الدخول…", "Signing in…"))}
+            </form>
+          ) : null}
+
+          {mode === "signup" ? (
+            <form onSubmit={handleSignup} className="space-y-6">
+              <AnimatedFormField
+                id="auth-name"
+                type="text"
+                label={t("الاسم بالكامل", "Full Name")}
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                icon={<User size={18} aria-hidden />}
+                required
+                autoComplete="name"
+              />
+              <AnimatedFormField
+                id="auth-phone"
+                type="tel"
+                label={t("رقم الموبايل", "Mobile number")}
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                icon={<Phone size={18} aria-hidden />}
+                required
+                autoComplete="tel"
+                inputMode="tel"
+                dir="ltr"
+              />
+              <AnimatedFormField
+                id="auth-email"
                 type="email"
+                label={t("الإيميل", "Email Address")}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                icon={<Envelope size={18} aria-hidden />}
                 required
                 autoComplete="email"
                 dir="ltr"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="example@mail.com"
-                className={`${inputClass} text-start`}
               />
-            </div>
-            <button type="submit" disabled={busy} className={primaryClass}>
-              {busy ? t("جاري الإرسال…", "Sending…") : t("ابعت الكود", "Send the code")}
-            </button>
-            <button
-              type="button"
-              onClick={() => switchMode("login")}
-              className="min-h-[40px] text-sm font-medium text-accent"
-            >
-              {t("رجوع لتسجيل الدخول", "Back to sign in")}
-            </button>
-          </form>
-        ) : (
-          <form onSubmit={handleForgotReset} className="flex flex-col gap-3">
-            <div className="flex flex-col gap-1">
-              <label htmlFor="auth-otp" className={labelClass}>
-                {t("الكود اللي وصلك على الإيميل", "Code sent to your email")}
-              </label>
-              <input
-                id="auth-otp"
-                required
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                dir="ltr"
-                value={otpCode}
-                onChange={(e) => setOtpCode(e.target.value)}
-                placeholder="123456"
-                className={`${inputClass} text-start tracking-widest`}
-              />
-            </div>
-            <div className="flex flex-col gap-1">
-              <label htmlFor="auth-reset-password" className={labelClass}>
-                {t("الباسورد الجديد", "New password")}
-              </label>
-              <input
-                id="auth-reset-password"
-                type="password"
+              <AnimatedFormField
+                id="auth-new-password"
+                type={showPassword ? "text" : "password"}
+                label={t("كلمة السر (6 حروف على الأقل)", "Password")}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                icon={<Lock size={18} aria-hidden />}
                 required
                 autoComplete="new-password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                placeholder={t("6 حروف على الأقل", "At least 6 characters")}
-                className={inputClass}
+                showToggle
+                onToggle={() => setShowPassword(!showPassword)}
+                showPassword={showPassword}
+                toggleLabel={t("إظهار كلمة السر", "Show password")}
+              />
+              <div className="grid grid-cols-2 gap-3">
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="auth-governorate" className={selectLabelClass}>
+                    {t("المحافظة", "Governorate")}
+                  </label>
+                  <select
+                    id="auth-governorate"
+                    required
+                    value={governorate}
+                    onChange={(e) => {
+                      setGovernorate(e.target.value);
+                      setArea("");
+                    }}
+                    className={selectClass}
+                  >
+                    <option value="">{t("اختار المحافظة", "Choose governorate")}</option>
+                    {EGYPT_GOVERNORATES.map((g) => (
+                      <option key={g.name} value={g.name}>
+                        {g.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="auth-area" className={selectLabelClass}>
+                    {t("المنطقة", "Area")}
+                  </label>
+                  <select
+                    id="auth-area"
+                    required
+                    value={area}
+                    disabled={!governorate}
+                    onChange={(e) => setArea(e.target.value)}
+                    className={selectClass}
+                  >
+                    <option value="">{t("اختار المنطقة", "Choose area")}</option>
+                    {areas.map((a) => (
+                      <option key={a} value={a}>
+                        {a}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              {submitButton(
+                t("إنشاء حساب", "Create Account"),
+                t("جاري إنشاء الحساب…", "Creating account…"),
+              )}
+            </form>
+          ) : null}
+
+          {mode === "forgot" ? (
+            forgotStep === 1 ? (
+              <form onSubmit={handleForgotSendCode} className="space-y-6">
+                <AnimatedFormField
+                  id="auth-forgot-email"
+                  type="email"
+                  label={t("الإيميل", "Email Address")}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  icon={<Envelope size={18} aria-hidden />}
+                  required
+                  autoComplete="email"
+                  dir="ltr"
+                />
+                {submitButton(t("ابعت الكود", "Send the code"), t("جاري الإرسال…", "Sending…"))}
+                <div className="text-center">
+                  <button
+                    type="button"
+                    onClick={() => switchMode("login")}
+                    className="text-sm font-medium text-[var(--flo-primary)] hover:underline"
+                  >
+                    {t("رجوع لتسجيل الدخول", "Back to sign in")}
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <form onSubmit={handleForgotReset} className="space-y-6">
+                <AnimatedFormField
+                  id="auth-otp"
+                  type="text"
+                  label={t("الكود اللي وصلك على الإيميل", "Code sent to your email")}
+                  value={otpCode}
+                  onChange={(e) => setOtpCode(e.target.value)}
+                  icon={<Key size={18} aria-hidden />}
+                  required
+                  autoComplete="one-time-code"
+                  inputMode="numeric"
+                  dir="ltr"
+                />
+                <AnimatedFormField
+                  id="auth-reset-password"
+                  type={showPassword ? "text" : "password"}
+                  label={t("كلمة السر الجديدة", "New password")}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  icon={<Lock size={18} aria-hidden />}
+                  required
+                  autoComplete="new-password"
+                  showToggle
+                  onToggle={() => setShowPassword(!showPassword)}
+                  showPassword={showPassword}
+                  toggleLabel={t("إظهار كلمة السر", "Show password")}
+                />
+                {submitButton(
+                  t("حفظ كلمة السر والدخول", "Save password and sign in"),
+                  t("جاري الحفظ…", "Saving…"),
+                )}
+                <div className="text-center">
+                  <button
+                    type="button"
+                    onClick={() => setForgotStep(1)}
+                    className="text-sm font-medium text-[var(--flo-primary)] hover:underline"
+                  >
+                    {t("ابعت الكود تاني", "Resend the code")}
+                  </button>
+                </div>
+              </form>
+            )
+          ) : null}
+
+          <div className="mt-8">
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-[var(--flo-border)]" />
+              </div>
+              <div className="relative flex justify-center text-sm">
+                <span className="bg-[var(--flo-card)] px-2 text-[var(--flo-muted-foreground)]">
+                  {t("أو كمل بـ", "Or continue with")}
+                </span>
+              </div>
+            </div>
+            <div className="mt-6 grid grid-cols-2 gap-3">
+              <SocialButton
+                icon={<GoogleLogo size={20} weight="bold" aria-hidden />}
+                name={t("الدخول / إنشاء حساب بـ Google", "Continue with Google")}
+                onClick={() => signInWithOAuth("google")}
+              />
+              <SocialButton
+                icon={<FacebookLogo size={20} weight="fill" aria-hidden />}
+                name={t("الدخول / إنشاء حساب بفيسبوك", "Continue with Facebook")}
+                onClick={() => signInWithOAuth("facebook")}
               />
             </div>
-            <button type="submit" disabled={busy} className={primaryClass}>
-              {busy
-                ? t("جاري الحفظ…", "Saving…")
-                : t("حفظ الباسورد والدخول", "Save password and sign in")}
-            </button>
-            <button
-              type="button"
-              onClick={() => setForgotStep(1)}
-              className="min-h-[40px] text-sm font-medium text-accent"
-            >
-              {t("ابعت الكود تاني", "Resend the code")}
-            </button>
-          </form>
-        )
-      ) : null}
+          </div>
 
-      {/* Social sign-in */}
-      <div className="flex items-center gap-3" aria-hidden>
-        <span className="h-px flex-1 bg-[var(--border-interactive)]" />
-        <span className="text-xs text-ink-muted">{t("أو", "or")}</span>
-        <span className="h-px flex-1 bg-[var(--border-interactive)]" />
+          <div className="mt-8 text-center">
+            <p className="text-sm text-[var(--flo-muted-foreground)]">
+              {isSignUp
+                ? t("عندك حساب بالفعل؟", "Already have an account?")
+                : t("ما عندكش حساب؟", "Don't have an account?")}{" "}
+              <button
+                type="button"
+                onClick={() => switchMode(isSignUp ? "login" : "signup")}
+                className="font-medium text-[var(--flo-primary)] hover:underline"
+              >
+                {isSignUp ? t("سجّل دخول", "Sign in") : t("إنشاء حساب", "Sign up")}
+              </button>
+            </p>
+            <p className="mt-4 text-xs leading-relaxed text-[var(--flo-muted-foreground)]">
+              {t(
+                "تقدر تكمل الشراء كضيف من غير حساب، وتتبع طلبك برقم الطلب والتليفون.",
+                "You can also check out as a guest and track your order with its reference and phone.",
+              )}
+            </p>
+          </div>
+        </div>
       </div>
-      <div className="flex flex-col gap-2">
-        <button
-          type="button"
-          onClick={() => signInWithOAuth("google")}
-          className="flex min-h-[52px] items-center justify-center gap-2 rounded-xl border border-[var(--border-interactive)] bg-canvas px-4 text-sm font-semibold text-ink-primary transition-colors hover:border-accent"
-        >
-          <GoogleLogo size={20} weight="bold" aria-hidden />
-          {t("الدخول / إنشاء حساب بـ Google", "Continue with Google")}
-        </button>
-        <button
-          type="button"
-          onClick={() => signInWithOAuth("facebook")}
-          className="flex min-h-[52px] items-center justify-center gap-2 rounded-xl border border-[var(--border-interactive)] bg-canvas px-4 text-sm font-semibold text-ink-primary transition-colors hover:border-accent"
-        >
-          <FacebookLogo size={20} weight="fill" className="text-[#1877F2]" aria-hidden />
-          {t("الدخول / إنشاء حساب بفيسبوك", "Continue with Facebook")}
-        </button>
-      </div>
-      <p className="text-xs leading-relaxed text-ink-secondary">
-        {t(
-          "تقدر تكمل الشراء كضيف من غير حساب، وتتبع طلبك برقم الطلب والتليفون.",
-          "You can also check out as a guest and track your order with its reference and phone.",
-        )}
-      </p>
     </div>
   );
 }
