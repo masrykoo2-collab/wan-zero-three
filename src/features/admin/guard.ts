@@ -16,9 +16,12 @@ import { AuthzError, requireAdminAal2 } from "@/lib/backend/authz";
  * from JWT metadata. Fails closed when env is not configured.
  *
  * Role lookup prefers the direct DB connection; when DATABASE_URL is
- * not set (DEV preview), it falls back to reading the caller's own
- * profile through RLS ("Users can view own profile") with the
- * publishable key — same source of truth, no secret in the browser.
+ * not set (DEV preview) or the direct connection fails, it falls back
+ * to reading the caller's own profile through RLS ("Users can view own
+ * profile") with the publishable key — same source of truth, no secret
+ * in the browser. A connection failure must never read as "not admin";
+ * only an AuthzError from a successful lookup decides forbidden/mfa.
+ * Either path still requires role='admin' AND an aal2 session.
  */
 export type AdminGate =
   | { state: "unconfigured" }
@@ -40,10 +43,15 @@ export async function getAdminGate(): Promise<AdminGate> {
       await requireAdminAal2(getDb(), claims);
       return { state: "ok", email };
     } catch (error) {
-      if (error instanceof AuthzError && error.code === "MFA_REQUIRED") {
-        return { state: "mfa-required", email };
+      if (error instanceof AuthzError) {
+        if (error.code === "MFA_REQUIRED") {
+          return { state: "mfa-required", email };
+        }
+        return { state: "forbidden", email };
       }
-      return { state: "forbidden", email };
+      // Direct DB connection failed (bad URL/password, pooler down):
+      // fall through to the RLS profile check below instead of
+      // reporting the admin as forbidden.
     }
   }
 
