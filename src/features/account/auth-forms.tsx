@@ -383,25 +383,33 @@ export function AuthForms({ locale }: { locale: string }) {
     setError(null);
     setNotice(null);
     const next = localeHref(locale, "/account");
-    const { data, error: signUpError } = await supabase.auth.signUp({
-      email: email.trim(),
-      password,
-      options: {
-        data: {
-          full_name: fullName.trim(),
+    // Through the site server: some browsers block direct supabase.co fetch.
+    let result: { ok?: boolean; session?: boolean; error?: string; message?: string } = {};
+    try {
+      const res = await fetch("/api/auth/customer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "signup",
+          email: email.trim(),
+          password,
+          fullName: fullName.trim(),
           phone: canonical,
           governorate,
           area,
-        },
-        emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
-      },
-    });
+          next,
+        }),
+      });
+      result = await res.json().catch(() => ({}));
+    } catch {
+      result = {};
+    }
     setBusy(false);
 
-    if (signUpError) {
-      const msg = signUpError.message;
+    if (!result.ok) {
+      const msg = result.message ?? "";
       setError(
-        /already|registered|exists/i.test(msg)
+        result.error === "already_registered" || /already|registered|exists/i.test(msg)
           ? t(
               "الإيميل ده مسجل قبل كده، سجّل دخول.",
               "This email is already registered — sign in instead.",
@@ -422,25 +430,7 @@ export function AuthForms({ locale }: { locale: string }) {
       );
       return;
     }
-    // Supabase returns a user with no identities when the email is
-    // already registered (anti-enumeration), with no session.
-    if (data.user && data.user.identities?.length === 0) {
-      setError(
-        t(
-          "الإيميل ده مسجل قبل كده، سجّل دخول.",
-          "This email is already registered — sign in instead.",
-        ),
-      );
-      return;
-    }
-    if (data.session && data.user) {
-      await syncProfile(data.user.id, {
-        fullName: fullName.trim(),
-        phone: canonical,
-        governorate,
-        area,
-        email: email.trim(),
-      });
+    if (result.session) {
       goToAccount();
       return;
     }
@@ -454,74 +444,39 @@ export function AuthForms({ locale }: { locale: string }) {
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
-    const supabase = createSupabaseBrowserClient();
-    if (!supabase) return;
     const id = identifier.trim();
     setBusy(true);
     setError(null);
     setNotice(null);
 
-    let loginEmail = id;
-    if (!id.includes("@")) {
-      const canonical = canonicalPhone(id);
-      if (!canonical) {
-        setBusy(false);
-        return setError(
-          t(
-            "اكتب إيميل صحيح أو رقم موبايل صحيح (01xxxxxxxxx).",
-            "Enter a valid email or mobile number (01xxxxxxxxx).",
-          ),
-        );
-      }
-      const { data: resolved, error: rpcError } = await supabase.rpc(
-        "email_for_phone",
-        { p_phone: canonical },
-      );
-      if (rpcError) {
-        // RPC not there yet (migration 0009 not applied).
-        setBusy(false);
-        return setError(
-          t(
-            "الدخول برقم الموبايل هيتفعّل قريب، سجّل دخول بالإيميل دلوقتي.",
-            "Phone sign-in will be enabled soon — sign in with your email for now.",
-          ),
-        );
-      }
-      if (!resolved || typeof resolved !== "string") {
-        setBusy(false);
-        return setError(
-          t("الرقم أو الباسورد غلط.", "Wrong number or password."),
-        );
-      }
-      loginEmail = resolved;
-    }
-
-    const { data, error: signInError } =
-      await supabase.auth.signInWithPassword({
-        email: loginEmail,
-        password,
+    let result: { ok?: boolean; error?: string } = {};
+    try {
+      const res = await fetch("/api/auth/customer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "login", identifier: id, password }),
       });
+      result = await res.json().catch(() => ({}));
+    } catch {
+      result = {};
+    }
     setBusy(false);
-    if (signInError || !data.user) {
+    if (!result.ok) {
       setError(
-        /confirm/i.test(signInError?.message ?? "")
+        result.error === "not_confirmed"
           ? t(
               "حسابك لسه مش مفعّل، افتح إيميلك ودوس على رابط التأكيد.",
               "Your account is not confirmed yet — open your email and tap the confirmation link.",
             )
-          : t("الإيميل/الرقم أو الباسورد غلط.", "Wrong email/number or password."),
+          : result.error === "invalid_identifier"
+            ? t(
+                "اكتب إيميل صحيح أو رقم موبايل صحيح (01xxxxxxxxx).",
+                "Enter a valid email or mobile number (01xxxxxxxxx).",
+              )
+            : t("الإيميل/الرقم أو الباسورد غلط.", "Wrong email/number or password."),
       );
       return;
     }
-    const meta = data.user.user_metadata ?? {};
-    await syncProfile(data.user.id, {
-      fullName: typeof meta.full_name === "string" ? meta.full_name : undefined,
-      phone: typeof meta.phone === "string" ? meta.phone : undefined,
-      governorate:
-        typeof meta.governorate === "string" ? meta.governorate : undefined,
-      area: typeof meta.area === "string" ? meta.area : undefined,
-      email: data.user.email ?? undefined,
-    });
     goToAccount();
   }
 
