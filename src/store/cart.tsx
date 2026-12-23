@@ -72,20 +72,50 @@ export function sanitizeCartItem(input: unknown): CartItem | null {
 
   if (typeof candidate.productId !== "string") return null;
 
+  const rawQty = Number(candidate.quantity);
+  if (!Number.isFinite(rawQty)) return null;
+  const quantity = Math.min(MAX_CART_QTY, Math.max(1, Math.trunc(rawQty)));
+
   const product = PRODUCTS.find((p) => p.id === candidate.productId);
-  if (!product || !product.inStock) return null;
+
+  // Live catalog products come from Supabase (UUID ids, DB stock), so they
+  // are not in the static PRODUCTS list. Accept the line as rendered by the
+  // server product page; checkout re-validates price/stock against the DB.
+  if (!product) {
+    const unitPrice = Number(candidate.unitPrice);
+    if (!Number.isFinite(unitPrice) || unitPrice <= 0) return null;
+    if (!candidate.name || typeof candidate.name !== "object") return null;
+    return {
+      productId: candidate.productId,
+      variantId:
+        typeof candidate.variantId === "string" ? candidate.variantId : undefined,
+      quantity,
+      unitPrice,
+      name: candidate.name,
+      image: typeof candidate.image === "string" ? candidate.image : "",
+      variantLabel: candidate.variantLabel,
+    };
+  }
 
   const variant = candidate.variantId
     ? product.variants.find((v) => v.id === candidate.variantId)
     : undefined;
 
   // A stale variant id must not silently become another variant.
-  if (candidate.variantId && !variant) return null;
-  if (variant && !variant.inStock) return null;
-
-  const rawQty = Number(candidate.quantity);
-  if (!Number.isFinite(rawQty)) return null;
-  const quantity = Math.min(MAX_CART_QTY, Math.max(1, Math.trunc(rawQty)));
+  if (candidate.variantId && !variant) {
+    // DB variant of a static-catalog product: keep the rendered line.
+    const unitPrice = Number(candidate.unitPrice);
+    if (!Number.isFinite(unitPrice) || unitPrice <= 0) return null;
+    return {
+      productId: product.id,
+      variantId: candidate.variantId,
+      quantity,
+      unitPrice,
+      name: product.name,
+      image: product.image,
+      variantLabel: candidate.variantLabel,
+    };
+  }
 
   const unitPrice = variant?.price ?? product.price;
   if (!Number.isFinite(unitPrice) || unitPrice <= 0) return null;

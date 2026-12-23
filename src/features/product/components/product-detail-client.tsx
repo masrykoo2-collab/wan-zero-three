@@ -76,7 +76,7 @@ export function ProductDetailClient({
   function orderNow() {
     if (!inStock) return;
     addSelection();
-    router.push(localeHref(locale, "/cart"));
+    router.push(localeHref(locale, "/checkout"));
   }
 
   const addLabel = added
