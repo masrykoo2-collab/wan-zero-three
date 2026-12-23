@@ -11,8 +11,7 @@ import {
 } from "@phosphor-icons/react";
 import { Link, usePathname } from "@/lib/i18n/navigation";
 import { getSupportWhatsAppUrl } from "@/lib/commerce/orders";
-import { localeHref } from "@/lib/i18n/locale-href";
-import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { AuthForms } from "./auth-forms";
 import {
   createAddressAction,
   deleteAddressAction,
@@ -45,18 +44,6 @@ export function AccountClient({
   const nextLocale = isAr ? "en" : "ar";
   const supportUrl = getSupportWhatsAppUrl(locale);
 
-  async function signInWithGoogle() {
-    const supabase = createSupabaseBrowserClient();
-    if (!supabase) return;
-    const next = localeHref(locale, "/account");
-    await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
-      },
-    });
-  }
-
   return (
     <div className="min-h-screen bg-canvas pb-40 md:pb-16">
       <div className="mx-auto flex max-w-lg flex-col gap-5 px-4 py-8">
@@ -80,29 +67,21 @@ export function AccountClient({
               {user.email}
             </p>
           ) : null}
+          {user?.phone ? (
+            <p className="mt-0.5 text-xs text-ink-muted" dir="ltr">
+              {user.phone}
+            </p>
+          ) : null}
+          {user?.governorate ? (
+            <p className="mt-0.5 text-xs text-ink-muted">
+              {[user.governorate, user.area].filter(Boolean).join(" — ")}
+            </p>
+          ) : null}
         </div>
 
 
         {/* Sign-in / session */}
-        {authConfigured && !user ? (
-          <div className="flex flex-col gap-3 rounded-2xl border border-[var(--surface-card-border)] bg-card p-5">
-            <h2 className="text-sm font-bold text-ink-primary">
-              {isAr ? "تسجيل الدخول" : "Sign In"}
-            </h2>
-            <button
-              type="button"
-              onClick={signInWithGoogle}
-              className="flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-            >
-              {isAr ? "الدخول بحساب Google" : "Continue with Google"}
-            </button>
-            <p className="text-xs leading-relaxed text-ink-secondary">
-              {isAr
-                ? "تقدر تكمل الشراء كضيف من غير حساب، وتتبع طلبك برقم الطلب والتليفون."
-                : "You can also check out as a guest and track your order with its reference and phone."}
-            </p>
-          </div>
-        ) : null}
+        {authConfigured && !user ? <AuthForms locale={locale} /> : null}
 
         {user ? (
           <>

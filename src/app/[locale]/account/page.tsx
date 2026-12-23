@@ -59,7 +59,13 @@ async function AccountContent({ locale }: { locale: string }) {
           : typeof metadata.name === "string"
             ? metadata.name
             : null,
-      phone: null,
+      phone:
+        typeof metadata.phone === "string" ? metadata.phone : null,
+      governorate:
+        typeof metadata.governorate === "string"
+          ? metadata.governorate
+          : null,
+      area: typeof metadata.area === "string" ? metadata.area : null,
     };
     // Read through the customer's own session + RLS (own profile,
     // addresses and orders only). No DATABASE_URL dependency: a wrong
@@ -88,9 +94,9 @@ async function AccountContent({ locale }: { locale: string }) {
         ]);
         if (profile.data) {
           user = {
-            email: user.email,
+            ...user,
             fullName: profile.data.full_name ?? user.fullName,
-            phone: profile.data.phone,
+            phone: profile.data.phone ?? user.phone,
           };
         }
         addresses = (addressRows.data ?? []).map((a) => ({

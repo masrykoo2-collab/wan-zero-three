@@ -3,6 +3,8 @@ export interface AccountUserView {
   email: string | null;
   fullName: string | null;
   phone: string | null;
+  governorate: string | null;
+  area: string | null;
 }
 
 export interface AccountAddressView {
