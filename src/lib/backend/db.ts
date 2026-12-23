@@ -38,6 +38,9 @@ export function getDb(): Db {
     // statements; harmless on direct connections too.
     prepare: false,
     max: 5,
+    // Fail fast so the admin gate's RLS fallback runs instead of the
+    // request hanging until the function/browser gives up.
+    connect_timeout: 5,
     ssl: url.includes("supabase.co") ? "require" : undefined,
   });
   cached = drizzle(client, { schema });

@@ -36,6 +36,9 @@ export function AdminDashboard({ products, categories, brands, banners, gateStat
   const [seo, setSeo] = useState(() => { try { return { title: "One Zero Three — إكسسوارات الموبايل ومعدات صُنّاع المحتوى", description: "One Zero Three — أفضل سعر في مصر لإكسسوارات الموبايل، السماعات، الساعات الذكية، الشواحن، ومعدات صناعة المحتوى.", keywords: "إكسسوارات موبايل، سماعات، ساعات ذكية، شواحن، باور بنك، One Zero Three", ogImage: "", ...JSON.parse(localStorage.getItem("o103-admin-seo") ?? "{}") }; } catch { return { title: "", description: "", keywords: "", ogImage: "" }; } });
   const saveLocal = (k: string, v: object) => localStorage.setItem(k, JSON.stringify(v));
   const [saveStatus, setSaveStatus] = useState("");
+  // In-page delete confirmation: window.confirm is auto-dismissed in
+  // some browsers, which made the delete button look dead.
+  const [pendingConfirm, setPendingConfirm] = useState<{ label: string; action: () => void } | null>(null);
   const [settings, setSettings] = useState({ whatsapp: "201094885643", shipping: 75, freeFrom: 3000, youtube: "https://www.youtube.com/@oneoth", instagram: "", facebook: "", tiktok: "" });
   const [dbBanners, setDbBanners] = useState<DbBanner[] | null>(null);
   const [dbCats, setDbCats] = useState<DbCatBrand[] | null>(null);
@@ -51,7 +54,9 @@ export function AdminDashboard({ products, categories, brands, banners, gateStat
     const ext = (blob.type.split("/")[1] || "jpg").replace(/[^a-z0-9]/gi, "");
     const form = new FormData();
     form.append("file", new File([blob], `image.${ext || "jpg"}`, { type: blob.type }));
-    const res = await fetch("/api/admin/upload", { method: "POST", body: form });
+    // One retry: a transient network drop should not fail the save.
+    const res = await fetch("/api/admin/upload", { method: "POST", body: form })
+      .catch(() => fetch("/api/admin/upload", { method: "POST", body: form }));
     const data = await res.json().catch(() => ({})) as { url?: string; error?: string };
     if (!res.ok || !data.url) throw new Error(data.error ?? String(res.status));
     return data.url;
@@ -89,7 +94,9 @@ export function AdminDashboard({ products, categories, brands, banners, gateStat
     });
   };
   const deleteProduct = (prod: DashProduct) => {
-    if (!window.confirm(`حذف «${prod.name}» من الداشبورد؟`)) return;
+    setPendingConfirm({ label: `حذف «${prod.name}» من الداشبورد؟`, action: () => doDeleteProduct(prod) });
+  };
+  const doDeleteProduct = (prod: DashProduct) => {
     if (gateState === "ok") {
       setSaveStatus("بيتحذف من الموقع…");
       void fetch("/api/admin/products", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: prod.id }) })
@@ -151,10 +158,14 @@ export function AdminDashboard({ products, categories, brands, banners, gateStat
     const r = await postContent("banner", newBanner, "البانر الجديد");
     if (r?.banner) { setDbBanners((rows) => [...(rows ?? []), r.banner as DbBanner]); setNewBanner({ placement: "hero", title_ar: "", image_url: "", mobile_image_url: "", href: "", sort_order: 0, is_active: true }); }
   };
-  const removeBanner = async (b: DbBanner) => {
-    if (!window.confirm(`حذف بانر «${b.title_ar ?? b.id}»؟`)) return;
-    const r = await postContent("bannerDelete", { id: b.id }, "حذف البانر");
-    if (r) setDbBanners((rows) => rows?.filter((x) => x.id !== b.id) ?? rows);
+  const removeBanner = (b: DbBanner) => {
+    setPendingConfirm({
+      label: `حذف بانر «${b.title_ar ?? b.id}»؟`,
+      action: () => void (async () => {
+        const r = await postContent("bannerDelete", { id: b.id }, "حذف البانر");
+        if (r) setDbBanners((rows) => rows?.filter((x) => x.id !== b.id) ?? rows);
+      })(),
+    });
   };
   const saveCatBrand = (section: "category" | "brand", row: DbCatBrand) =>
     postContent(section, { slug: row.slug, name_ar: row.name_ar, name_en: row.name_en ?? row.name_ar, is_active: row.is_active, sort_order: row.sort_order }, section === "category" ? "الفئة" : "البراند");
@@ -208,6 +219,18 @@ export function AdminDashboard({ products, categories, brands, banners, gateStat
               ? <><b>الداشبورد شغالة على اللايف:</b> دخول الأدمن وكود الحماية (aal2) متحققين. كل الأقسام بتتحفظ في قاعدة البيانات وتظهر في الموقع فورًا: المنتجات، السياسات، SEO، الإعدادات، الهوية، البانرات، الفئات والبراندات، فيديوهات الشرح، وحالة الطلبات.{saveStatus ? <> — <b>{saveStatus}</b></> : null}</>
               : <><b>مرحلة 1 محلية:</b> البيانات حقيقية من كتالوج الموقع. التعديلات بتتحفظ في متصفحك بس وتقدر تصدّرها JSON — الحفظ الدائم على Supabase وتفعيل دخول الأدمن + TOTP في المرحلة الجاية. (بوابة الدخول لسه غير مهيأة في البيئة دي.)</>}
           </div>
+
+          {pendingConfirm && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="alertdialog" aria-label="تأكيد الحذف">
+              <div className="w-full max-w-sm rounded-2xl bg-white p-5 text-slate-900 shadow-xl dark:bg-slate-900 dark:text-slate-50">
+                <p className="mb-5 font-black">{pendingConfirm.label}</p>
+                <div className="flex gap-2">
+                  <button onClick={() => { const a = pendingConfirm.action; setPendingConfirm(null); a(); }} className="flex-1 rounded-xl bg-red-600 px-4 py-2.5 font-black text-white">أيوه، احذف</button>
+                  <button onClick={() => setPendingConfirm(null)} className="flex-1 rounded-xl bg-slate-200 px-4 py-2.5 font-black text-slate-800 dark:bg-slate-700 dark:text-slate-100">إلغاء</button>
+                </div>
+              </div>
+            </div>
+          )}
 
           {section === "overview" && <>
             <h1 className="mb-4 text-2xl font-black">نظرة عامة</h1>

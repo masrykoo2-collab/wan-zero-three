@@ -13,6 +13,8 @@ import { getAdminGate } from "@/features/admin/guard";
  * owner can supply them through secure entry — never in chat.
  */
 
+export const maxDuration = 60;
+
 const REQUIRED = [
   "R2_ACCOUNT_ID",
   "R2_ACCESS_KEY_ID",
@@ -96,18 +98,29 @@ export async function POST(request: NextRequest) {
     .update(stringToSign)
     .digest("hex");
 
-  const res = await fetch(`https://${host}${path}`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": file.type,
-      "x-amz-content-sha256": payloadHash,
-      "x-amz-date": amzDate,
-      Authorization:
-        `AWS4-HMAC-SHA256 Credential=${process.env.R2_ACCESS_KEY_ID}/${scope}, ` +
-        `SignedHeaders=${signedHeaders}, Signature=${signature}`,
-    },
-    body: bytes,
-  });
+  let res: Response;
+  try {
+    res = await fetch(`https://${host}${path}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": file.type,
+        "x-amz-content-sha256": payloadHash,
+        "x-amz-date": amzDate,
+        Authorization:
+          `AWS4-HMAC-SHA256 Credential=${process.env.R2_ACCESS_KEY_ID}/${scope}, ` +
+          `SignedHeaders=${signedHeaders}, Signature=${signature}`,
+      },
+      body: bytes,
+      signal: AbortSignal.timeout(20_000),
+    });
+  } catch (error) {
+    // Never let a network failure crash the route into an HTML 500 the
+    // dashboard can only report as "Failed to fetch".
+    return NextResponse.json(
+      { error: `r2 unreachable: ${error instanceof Error ? error.message : "network"}` },
+      { status: 502 },
+    );
+  }
   if (!res.ok) {
     return NextResponse.json(
       { error: `r2 upload failed: ${res.status}` },
