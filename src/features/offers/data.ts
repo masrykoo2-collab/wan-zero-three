@@ -44,10 +44,10 @@ export const OFFER_CAMPAIGNS: Record<OfferSlug, OfferCampaign> = {
   "phone-cases": {
     slug: "phone-cases",
     categorySlug: "phone-cases",
-    title: { ar: "عرض جرابات الموبايل", en: "Phone case offer" },
-    description: { ar: "خصم 80% على الجرابات المشمولة بالعرض.", en: "80% off eligible phone cases." },
+    title: { ar: "عروض الآيفونات كسر زيرو", en: "Used iPhone offers" },
+    description: { ar: "آيفونات مستعملة كسر زيرو بالضمان، كل جهاز قطعة واحدة فقط.", en: "Used iPhones in like-new condition with warranty, one device each." },
     image: "/images/phone-case-banner.svg",
-    imageAlt: { ar: "رسم توضيحي لجراب موبايل", en: "Illustrated phone case" },
+    imageAlt: { ar: "آيفونات كسر زيرو", en: "Used iPhones" },
     discountPercent: 80,
   },
 };

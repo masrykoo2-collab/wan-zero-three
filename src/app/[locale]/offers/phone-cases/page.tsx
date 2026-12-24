@@ -5,7 +5,7 @@ import type { Locale } from "@/lib/i18n/routing";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   return {
-    title: locale === "ar" ? "عرض جرابات الموبايل | One Zero Three" : "Phone Case Offer | One Zero Three",
+    title: locale === "ar" ? "عروض الآيفونات كسر زيرو | One Zero Three" : "Used iPhone Offers | One Zero Three",
     robots: { index: false, follow: true },
   };
 }

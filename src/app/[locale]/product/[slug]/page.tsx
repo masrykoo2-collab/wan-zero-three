@@ -6,6 +6,7 @@ import { setRequestLocale } from "next-intl/server";
 import { PRODUCTS } from "@/lib/commerce/data/products";
 import { routing } from "@/lib/i18n/routing";
 import { BRANDS } from "@/lib/commerce/data/brands";
+import { PHONE_CASES_OFFER_PRODUCTS } from "@/features/offers/custom/phone-cases";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://wan-zero-three.vercel.app";
 import { ProductDetailClient } from "@/features/product/components/product-detail-client";
@@ -30,9 +31,9 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { locale, slug } = await params;
-  const product = IS_SUPABASE_CATALOG
+  const product = (IS_SUPABASE_CATALOG
     ? await getSupabaseProductBySlug(slug)
-    : PRODUCTS.find((item) => item.slug === slug);
+    : PRODUCTS.find((item) => item.slug === slug)) ?? PHONE_CASES_OFFER_PRODUCTS.find((item) => item.slug === slug);
   if (!product) return {};
 
   const isAr = locale === "ar";
@@ -79,9 +80,9 @@ async function ProductPageContent({ params }: PageProps) {
   // CATALOG_SOURCE=supabase: render per-request so dashboard edits show immediately.
   if (IS_SUPABASE_CATALOG) await connection();
 
-  const product = IS_SUPABASE_CATALOG
+  const product = (IS_SUPABASE_CATALOG
     ? await getSupabaseProductBySlug(slug)
-    : PRODUCTS.find((item) => item.slug === slug);
+    : PRODUCTS.find((item) => item.slug === slug)) ?? PHONE_CASES_OFFER_PRODUCTS.find((item) => item.slug === slug);
   if (!product) notFound();
 
   const related = IS_SUPABASE_CATALOG
