@@ -59,9 +59,11 @@ export const orderStatus = pgEnum('order_status', [
   'confirmed',
   'preparing',
   'shipped',
+  'out_for_delivery',
   'delivered',
   'cancelled',
   'returned',
+  'return_requested',
 ]);
 
 export const movementType = pgEnum('movement_type', [
@@ -504,6 +506,9 @@ export const orders = pgTable(
     subtotalEgp: money('subtotal_egp').notNull(),
     shippingEgp: money('shipping_egp').notNull(),
     discountEgp: money('discount_egp').notNull().default('0'),
+    // Wallet part of discountEgp (migration 0015); written only by the
+    // place_order_with_wallet RPC, refunded once on cancel/return.
+    walletDiscountEgp: money('wallet_discount_egp').notNull().default('0'),
     totalEgp: money('total_egp').notNull(),
     reservedUntil: timestamp('reserved_until', { withTimezone: true }),
     reservationExtendedAt: timestamp('reservation_extended_at', {
@@ -511,6 +516,12 @@ export const orders = pgTable(
     }),
     confirmedAt: timestamp('confirmed_at', { withTimezone: true }),
     shippedAt: timestamp('shipped_at', { withTimezone: true }),
+    outForDeliveryAt: timestamp('out_for_delivery_at', { withTimezone: true }),
+    // Courier contact (0014): no column grant to anon/authenticated;
+    // read/write only via the courier-contact RPCs so customers see the
+    // number solely while out_for_delivery.
+    courierName: text('courier_name'),
+    courierPhone: text('courier_phone'),
     deliveredAt: timestamp('delivered_at', { withTimezone: true }),
     cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
     returnedAt: timestamp('returned_at', { withTimezone: true }),
@@ -532,6 +543,10 @@ export const orders = pgTable(
     check('orders_subtotal_check', sql`${t.subtotalEgp} >= 0`),
     check('orders_shipping_check', sql`${t.shippingEgp} >= 0`),
     check('orders_discount_check', sql`${t.discountEgp} >= 0`),
+    check(
+      'orders_wallet_discount_check',
+      sql`${t.walletDiscountEgp} >= 0 and ${t.walletDiscountEgp} <= ${t.discountEgp}`,
+    ),
     check('orders_total_check', sql`${t.totalEgp} >= 0`),
     check(
       'orders_total_math_check',
@@ -595,6 +610,99 @@ export const orderItems = pgTable(
         where o.id = ${t.orderId}
           and (o.customer_id = auth.uid() or public.can_access_ops())
       )`,
+    }),
+  ],
+).enableRLS();
+
+// ---------------------------------------------------------------------------
+// Customer wallet (migration 0015) — balance + append-only ledger + codes.
+// Written ONLY by the wallet RPCs (redeem / place_order_with_wallet /
+// refund trigger / admin adjust); clients get select-own-or-ops via RLS.
+// ---------------------------------------------------------------------------
+export const customerWallets = pgTable(
+  'customer_wallets',
+  {
+    customerId: uuid('customer_id')
+      .primaryKey()
+      .references(() => authUsers.id, { onDelete: 'cascade' }),
+    balanceEgp: money('balance_egp').notNull().default('0'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    check('customer_wallets_balance_check', sql`${t.balanceEgp} >= 0`),
+    pgPolicy('Customers view own wallet', {
+      for: 'select',
+      to: 'authenticated',
+      using: sql`${t.customerId} = auth.uid() or public.can_access_ops()`,
+    }),
+  ],
+).enableRLS();
+
+export const walletCodes = pgTable(
+  'wallet_codes',
+  {
+    code: text('code').primaryKey(),
+    amountEgp: money('amount_egp').notNull(),
+    isActive: boolean('is_active').notNull().default(true),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    check(
+      'wallet_codes_code_check',
+      sql`${t.code} = lower(btrim(${t.code})) and char_length(${t.code}) = 6`,
+    ),
+    check('wallet_codes_amount_check', sql`${t.amountEgp} > 0`),
+    pgPolicy('Ops view wallet codes', {
+      for: 'select',
+      to: 'authenticated',
+      using: sql`public.can_access_ops()`,
+    }),
+  ],
+).enableRLS();
+
+export const walletTransactions = pgTable(
+  'wallet_transactions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    customerId: uuid('customer_id')
+      .notNull()
+      .references(() => authUsers.id, { onDelete: 'cascade' }),
+    // Signed: credits positive, order debits negative.
+    amountEgp: money('amount_egp').notNull(),
+    type: text('type').notNull(), // code_redeem | order_debit | order_refund | admin_adjust
+    balanceAfter: money('balance_after').notNull(),
+    code: text('code').references(() => walletCodes.code),
+    orderId: uuid('order_id').references(() => orders.id),
+    reason: text('reason'),
+    createdBy: uuid('created_by').references(() => authUsers.id, {
+      onDelete: 'set null',
+    }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    check('wallet_transactions_amount_check', sql`${t.amountEgp} <> 0`),
+    check(
+      'wallet_transactions_type_check',
+      sql`${t.type} in ('code_redeem', 'order_debit', 'order_refund', 'admin_adjust')`,
+    ),
+    check('wallet_transactions_balance_after_check', sql`${t.balanceAfter} >= 0`),
+    // One redeem per (customer, code); one debit/refund per order.
+    uniqueIndex('wallet_tx_redeem_once')
+      .on(t.customerId, t.code)
+      .where(sql`${t.type} = 'code_redeem'`),
+    uniqueIndex('wallet_tx_order_debit_once')
+      .on(t.orderId)
+      .where(sql`${t.type} = 'order_debit'`),
+    uniqueIndex('wallet_tx_order_refund_once')
+      .on(t.orderId)
+      .where(sql`${t.type} = 'order_refund'`),
+    index('idx_wallet_tx_customer_created').on(t.customerId, t.createdAt),
+    pgPolicy('Customers view own wallet transactions', {
+      for: 'select',
+      to: 'authenticated',
+      using: sql`${t.customerId} = auth.uid() or public.can_access_ops()`,
     }),
   ],
 ).enableRLS();

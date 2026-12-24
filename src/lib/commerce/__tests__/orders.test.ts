@@ -68,11 +68,13 @@ describe("WhatsApp order message", () => {
     expect(message).toContain("Payment: cash on delivery");
   });
 
-  it("marks free shipping explicitly", () => {
+  it("always shows the shipping fee, even above 3,000 EGP (no free shipping)", () => {
     const message = buildOrderWhatsAppMessage(
-      sampleOrder({ subtotal: 4000, shipping: 0, total: 4000 })
+      sampleOrder({ subtotal: 4000, shipping: 75, total: 4075 })
     );
-    expect(message).toContain("مجاني");
+    expect(message).toContain("الشحن: 75 ج.م");
+    expect(message).not.toContain("مجاني");
+    expect(message).toContain("ملحوظة للمندوب: اتصل قبل الوصول");
   });
 });
 

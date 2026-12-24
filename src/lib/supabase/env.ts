@@ -49,3 +49,19 @@ export const IS_RECORD_CHECKOUT =
  */
 export const IS_ADMIN_SUPABASE_ENABLED =
   process.env.NEXT_PUBLIC_DASHBOARD_BACKEND === "supabase";
+
+/**
+ * Migration 0014 gate (out_for_delivery status, courier contact RPCs,
+ * and the 0010 shipping columns 0014 re-adds). Ahmed paused 0014 until
+ * the shipping-company API arrives, so this stays OFF: the tracking
+ * design ships and the courier row shows its «هيظهر لما الطلب يبقى في
+ * الطريق إليك» state, but nothing selects the missing columns, calls
+ * the courier RPCs, or writes the new status.
+ *
+ * REACTIVATION (single switch): apply supabase/migrations/
+ * 0014_out_for_delivery_courier.sql to main (its two steps, in order),
+ * then set NEXT_PUBLIC_ORDER_TRACKING_0014=enabled in Vercel and
+ * redeploy. No code change needed.
+ */
+export const IS_ORDER_TRACKING_0014_ENABLED =
+  process.env.NEXT_PUBLIC_ORDER_TRACKING_0014 === "enabled";

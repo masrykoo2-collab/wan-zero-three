@@ -30,7 +30,7 @@ import {
  *                  og_image_url); only sent fields change
  *   "settings"     data: { [key]: string | number } — canonical keys
  *                  (PUBLIC_SETTING_KEYS) or dashboard aliases
- *                  (whatsapp, shipping, freeFrom, youtube, instagram,
+ *                  (whatsapp, youtube, instagram,
  *                  facebook, tiktok); stored as text
  *   "identity"     data: { storeName?, logo?, primary?, accent? } or
  *                  canonical keys; logo must be an http(s) URL (R2),
@@ -306,8 +306,6 @@ async function saveSeo(supabase: Supabase, userId: string | null, data: unknown)
 
 const SETTING_ALIASES: Record<string, string> = {
   whatsapp: "whatsapp_number",
-  shipping: "shipping_cost",
-  freeFrom: "free_shipping_threshold",
   youtube: "youtube_url",
   instagram: "instagram_url",
   facebook: "facebook_url",
@@ -342,7 +340,7 @@ async function saveSettings(
     }
     const value = String(rawValue).trim();
 
-    if (["shipping_cost", "free_shipping_threshold", "reservation_ttl_hours"].includes(key)) {
+    if (key === "reservation_ttl_hours") {
       const n = Number(value);
       if (!Number.isFinite(n) || n < 0) fail(`${rawKey} must be a number >= 0`);
     } else if (key === "whatsapp_number") {

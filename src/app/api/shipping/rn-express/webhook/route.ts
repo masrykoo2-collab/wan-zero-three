@@ -1,6 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { SUPABASE_URL } from "@/lib/supabase/env";
+import {
+  IS_ORDER_TRACKING_0014_ENABLED,
+  SUPABASE_URL,
+} from "@/lib/supabase/env";
 
 /**
  * RN Express instant status webhook.
@@ -9,11 +12,28 @@ import { SUPABASE_URL } from "@/lib/supabase/env";
  * Updates the order matched by waybill (fallback reference_id=order_id).
  * Needs SUPABASE_SECRET_KEY env for the server-side write.
  */
+// RN Express status codes (API docs, webhook section):
+// 2 = تم استلام البيك أب, 3 = تم الاستلام في المخزن -> with the carrier,
+// 4 = قيد التوصيل -> out for delivery, 5 = تسليم ناجح,
+// 14 = تم الارتجاع للراسل, 19 = شحنة ملغاه.
 const STATUS_TO_ORDER: Record<string, string> = {
+  "2": "shipped",
+  "3": "shipped",
+  // Pre-0014 the enum has no out_for_delivery (and the shipping_*
+  // columns do not exist), so code 4 stays at «في شركة الشحن»
+  // instead of erroring; it maps to «في الطريق إليك» once 0014 is
+  // applied and enabled (see env.ts).
+  "4": IS_ORDER_TRACKING_0014_ENABLED ? "out_for_delivery" : "shipped",
   "5": "delivered",
   "19": "cancelled",
   "14": "returned",
-  "4": "shipped",
+};
+const STATUS_TIMESTAMP: Record<string, string> = {
+  shipped: "shipped_at",
+  out_for_delivery: "out_for_delivery_at",
+  delivered: "delivered_at",
+  cancelled: "cancelled_at",
+  returned: "returned_at",
 };
 
 export async function POST(request: NextRequest) {
@@ -37,18 +57,27 @@ export async function POST(request: NextRequest) {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const patch: Record<string, unknown> = {
-    shipping_status_id: statusId || null,
-    shipping_status_ar: statusAr,
+    ...(IS_ORDER_TRACKING_0014_ENABLED
+      ? { shipping_status_id: statusId || null, shipping_status_ar: statusAr }
+      : {}),
     updated_at: new Date().toISOString(),
   };
   const orderStatus = STATUS_TO_ORDER[statusId];
-  if (orderStatus) patch.status = orderStatus;
+  if (orderStatus) {
+    patch.status = orderStatus;
+    const ts = STATUS_TIMESTAMP[orderStatus];
+    if (ts) patch[ts] = new Date().toISOString();
+  }
 
   let query = supabase.from("orders").update(patch);
-  query = waybill ? query.eq("shipping_waybill", waybill) : query.eq("reference_id", orderId);
+  // shipping_waybill only exists post-0014; match by reference before.
+  query =
+    waybill && IS_ORDER_TRACKING_0014_ENABLED
+      ? query.eq("shipping_waybill", waybill)
+      : query.eq("reference_id", orderId);
   const { data, error } = await query.select("id").maybeSingle();
   if (error) return NextResponse.json({ error: error.message }, { status: 502 });
-  if (!data && waybill && orderId) {
+  if (!data && waybill && orderId && IS_ORDER_TRACKING_0014_ENABLED) {
     const retry = await supabase.from("orders").update({ ...patch, shipping_waybill: waybill })
       .eq("reference_id", orderId).select("id").maybeSingle();
     if (retry.error) return NextResponse.json({ error: retry.error.message }, { status: 502 });

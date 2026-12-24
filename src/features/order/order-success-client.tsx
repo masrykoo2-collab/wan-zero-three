@@ -138,13 +138,14 @@ export function OrderSuccessClient({ locale }: OrderSuccessClientProps) {
             price: item.unitPrice,
           }))}
           shipping={order.shipping}
+          walletDiscount={order.walletDiscount ?? 0}
           customerLines={[
             `${isAr ? "الاسم" : "Name"}: ${order.customer.fullName}`,
             `${isAr ? "الهاتف" : "Phone"}: ${order.customer.phone}`,
             ...(order.customer.altPhone ? [`${isAr ? "هاتف بديل" : "Alt phone"}: ${order.customer.altPhone}`] : []),
             `${isAr ? "العنوان" : "Address"}: ${order.customer.address}`,
             ...(order.customer.landmark ? [`${isAr ? "علامة مميزة" : "Landmark"}: ${order.customer.landmark}`] : []),
-            ...(order.customer.notes ? [`${isAr ? "ملاحظات" : "Notes"}: ${order.customer.notes}`] : []),
+            ...(order.customer.notes ? [`${isAr ? "ملحوظة للمندوب" : "Courier note"}: ${order.customer.notes}`] : []),
             isAr ? "الدفع: عند الاستلام" : "Payment: cash on delivery",
           ]}
           locale={locale}
@@ -308,16 +309,20 @@ export function OrderSuccessClient({ locale }: OrderSuccessClientProps) {
               <span className="text-ink-secondary">
                 {isAr ? "الشحن" : "Shipping"}
               </span>
-              {order.shipping === 0 ? (
-                <span className="font-semibold text-success">
-                  {isAr ? "مجاني" : "Free"}
-                </span>
-              ) : (
-                <span className="tabular-nums text-ink-primary" dir="ltr">
-                  {formatMoney(order.shipping, locale)}
-                </span>
-              )}
+              <span className="tabular-nums text-ink-primary" dir="ltr">
+                {formatMoney(order.shipping, locale)}
+              </span>
             </div>
+            {(order.walletDiscount ?? 0) > 0 ? (
+              <div className="flex justify-between gap-3">
+                <span className="text-ink-secondary">
+                  {isAr ? "خصم المحفظة" : "Wallet discount"}
+                </span>
+                <span className="tabular-nums font-semibold text-success" dir="ltr">
+                  -{formatMoney(order.walletDiscount ?? 0, locale)}
+                </span>
+              </div>
+            ) : null}
             <div className="flex justify-between gap-3 border-t border-[var(--surface-card-border)] pt-2 font-bold text-ink-primary">
               <span>{isAr ? "الإجمالي" : "Total"}</span>
               <span className="tabular-nums" dir="ltr">

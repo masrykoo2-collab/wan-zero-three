@@ -10,11 +10,7 @@ import {
   ShoppingCart,
   Truck,
 } from "@phosphor-icons/react";
-import {
-  useCart,
-  FREE_SHIPPING_THRESHOLD,
-  MAX_CART_QTY,
-} from "@/store/cart";
+import { useCart, MAX_CART_QTY } from "@/store/cart";
 import { QtyStepper, PriceTag } from "@/shared/ui";
 import { formatMoney } from "@/lib/commerce/format";
 import { localeHref } from "@/lib/i18n/locale-href";
@@ -29,8 +25,6 @@ export function CartClient({ locale }: CartClientProps) {
     useCart();
 
   const isAr = locale === "ar";
-  const freeShipping = subtotal >= FREE_SHIPPING_THRESHOLD;
-  const toFreeShipping = FREE_SHIPPING_THRESHOLD - subtotal;
 
   if (itemCount === 0) {
     return (
@@ -86,16 +80,14 @@ export function CartClient({ locale }: CartClientProps) {
       <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-6 lg:flex-row lg:gap-8">
         {/* Items list */}
         <div className="flex flex-1 flex-col gap-3">
-          {!freeShipping && (
-            <div className="flex items-center gap-2 rounded-xl border border-accent/20 bg-accent/10 px-4 py-2.5 text-sm text-accent">
-              <Truck size={16} aria-hidden />
-              <span>
-                {isAr
-                  ? `أضف بقيمة ${formatMoney(toFreeShipping, locale)} للحصول على شحن مجاني`
-                  : `Add ${formatMoney(toFreeShipping, locale)} more for free shipping`}
-              </span>
-            </div>
-          )}
+          <div className="flex items-center gap-2 rounded-xl border border-accent/20 bg-accent/10 px-4 py-2.5 text-sm text-accent">
+            <Truck size={16} aria-hidden />
+            <span>
+              {isAr
+                ? "مصاريف الشحن حسب المحافظة والمنطقة وبتظهر في الإجمالي بعد اختيارهم في إتمام الطلب — ومفيش شحن مجاني"
+                : "Shipping depends on your governorate and area and appears in the total at checkout — there is no free shipping"}
+            </span>
+          </div>
 
           {items.map((item) => {
             const name = item.name[isAr ? "ar" : "en"] ?? item.name.ar;
@@ -181,19 +173,23 @@ export function CartClient({ locale }: CartClientProps) {
                 <span className="text-ink-secondary">
                   {isAr ? "الشحن" : "Shipping"}
                 </span>
-                {freeShipping ? (
-                  <span className="font-semibold text-success">
-                    {isAr ? "مجاني" : "Free"}
-                  </span>
-                ) : (
-                  <span className="text-end font-medium tabular-nums text-ink-primary" dir="ltr">
-                    {formatMoney(shipping, locale)}
-                  </span>
-                )}
+                <span className="text-end text-xs font-medium text-ink-secondary">
+                  {shipping === null
+                    ? isAr
+                      ? "يُحسب في إتمام الطلب"
+                      : "Calculated at checkout"
+                    : formatMoney(shipping, locale)}
+                </span>
               </div>
               <div className="flex justify-between gap-3 border-t border-[var(--surface-card-border)] pt-2.5">
                 <span className="font-bold text-ink-primary">
-                  {isAr ? "الإجمالي" : "Total"}
+                  {shipping === null
+                    ? isAr
+                      ? "الإجمالي قبل الشحن"
+                      : "Total before shipping"
+                    : isAr
+                      ? "الإجمالي"
+                      : "Total"}
                 </span>
                 <span className="text-end font-bold tabular-nums text-ink-primary" dir="ltr">
                   {formatMoney(total, locale)}
@@ -223,8 +219,15 @@ export function CartClient({ locale }: CartClientProps) {
       {/* Mobile sticky CTA */}
       <div className="fixed inset-x-0 bottom-[72px] z-20 border-t border-[var(--surface-card-border)] bg-canvas/90 px-4 py-3 backdrop-blur-md md:hidden">
         <div className="flex items-center justify-between gap-3">
-          <span className="font-bold tabular-nums text-ink-primary" dir="ltr">
-            {formatMoney(total, locale)}
+          <span className="text-center">
+            <span className="block font-bold tabular-nums text-ink-primary" dir="ltr">
+              {formatMoney(total, locale)}
+            </span>
+            {shipping === null ? (
+              <span className="block text-[11px] text-ink-muted">
+                {isAr ? "قبل الشحن" : "before shipping"}
+              </span>
+            ) : null}
           </span>
           <button
             type="button"

@@ -4,9 +4,10 @@
  * Cart store — React Context over a small module-level external store.
  * No external state library required; works with Next.js App Router.
  *
- * Shipping rule (Phase 1):
- *   subtotal >= 3000 EGP → FREE
- *   subtotal <  3000 EGP → 75 EGP
+ * Shipping rule: RN Express rates by governorate/area, no free
+ * shipping (src/lib/commerce/shipping.ts is the one place to edit
+ * prices). The cart has no address yet, so shipping stays null here
+ * and the cart total is the total before shipping.
  *
  * Cart lines are treated as untrusted: on load and on every add, the line is
  * re-validated against the local catalog so prices, names, images and stock
@@ -28,12 +29,7 @@ import {
 } from "react";
 import type { CartItem } from "@/types/commerce";
 import { PRODUCTS } from "@/lib/commerce/data/products";
-import {
-  FREE_SHIPPING_THRESHOLD,
-  SHIPPING_COST,
-} from "@/lib/commerce/config";
-
-export { FREE_SHIPPING_THRESHOLD, SHIPPING_COST };
+import { quoteShipping } from "@/lib/commerce/shipping";
 
 export const MAX_CART_QTY = 99;
 const STORAGE_KEY = "ozt_cart_v1";
@@ -50,8 +46,12 @@ export function computeSubtotal(items: CartItem[]): number {
   return items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
 }
 
-export function computeShipping(subtotal: number): number {
-  return subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_COST;
+export function computeShipping(
+  _subtotal: number,
+  governorate?: string,
+  area?: string,
+): number | null {
+  return quoteShipping({ governorate, area }).costEgp;
 }
 
 export function computeTotal(subtotal: number, shipping: number): number {
@@ -266,7 +266,9 @@ interface CartContextValue {
   items: CartItem[];
   itemCount: number;
   subtotal: number;
-  shipping: number;
+  /** Null until checkout: the cart does not know the address yet. */
+  shipping: number | null;
+  /** Subtotal + shipping; equals subtotal while shipping is null. */
   total: number;
   addItem: (item: CartItem) => void;
   removeItem: (productId: string, variantId?: string) => void;
@@ -306,13 +308,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const value = useMemo<CartContextValue>(() => {
     const subtotal = computeSubtotal(cartItems);
     const shipping = computeShipping(subtotal);
+    const total = computeTotal(subtotal, shipping ?? 0);
 
     return {
       items: cartItems,
       itemCount: computeItemCount(cartItems),
       subtotal,
       shipping,
-      total: computeTotal(subtotal, shipping),
+      total,
       addItem,
       removeItem,
       updateQty,

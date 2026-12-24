@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  FREE_SHIPPING_THRESHOLD,
   MAX_CART_QTY,
-  SHIPPING_COST,
   computeItemCount,
   computeShipping,
   computeSubtotal,
@@ -37,16 +35,18 @@ describe("cart math", () => {
     expect(computeItemCount([line, { ...line, variantId: "other", quantity: 3 }])).toBe(5);
   });
 
-  it("applies the free-shipping threshold", () => {
-    expect(FREE_SHIPPING_THRESHOLD).toBe(3000);
-    expect(computeShipping(FREE_SHIPPING_THRESHOLD - 1)).toBe(SHIPPING_COST);
-    expect(computeShipping(FREE_SHIPPING_THRESHOLD)).toBe(0);
-    expect(computeShipping(FREE_SHIPPING_THRESHOLD + 500)).toBe(0);
+  it("prices shipping by governorate/area, never free, null without address", () => {
+    expect(computeShipping(100)).toBeNull();
+    expect(computeShipping(100000)).toBeNull();
+    expect(computeShipping(5000, "القاهرة", "مدينة نصر")).toBe(70);
+    expect(computeShipping(5000, "القاهرة", "التجمع الخامس")).toBe(75);
+    expect(computeShipping(5000, "أسوان", "إدفو")).toBe(115);
+    expect(computeShipping(5000, "مطروح", "مرسى مطروح")).toBe(150);
   });
 
   it("adds shipping to the total", () => {
-    expect(computeTotal(2000, SHIPPING_COST)).toBe(2075);
-    expect(computeTotal(4000, 0)).toBe(4000);
+    expect(computeTotal(2000, 70)).toBe(2070);
+    expect(computeTotal(4000, 115)).toBe(4115);
   });
 });
 

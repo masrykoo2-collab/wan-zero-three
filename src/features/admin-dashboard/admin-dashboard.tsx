@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { ProductForm, type DashProductFull } from "./product-form";
+import { WalletsSection } from "./wallets-section";
+import { IS_ORDER_TRACKING_0014_ENABLED } from "@/lib/supabase/env";
 
 export type DashProduct = DashProductFull & { images: number };
 export interface DashCategory { slug: string; name: string; count: number; brands: number; }
@@ -10,7 +12,7 @@ interface Props { products: DashProduct[]; categories: DashCategory[]; brands: D
 type Edit = { price?: number; inStock?: boolean; video?: string };
 const SECTIONS = [
   ["overview", "نظرة عامة", "▦"], ["products", "المنتجات", "▤"], ["catalog", "الفئات والبراندات", "◈"],
-  ["orders", "الطلبات", "▣"], ["banners", "البانرات والصفحة الرئيسية", "▭"], ["videos", "فيديوهات الشرح", "▶"],
+  ["orders", "الطلبات", "▣"], ["wallets", "المحافظ", "◉"], ["banners", "البانرات والصفحة الرئيسية", "▭"], ["videos", "فيديوهات الشرح", "▶"],
   ["policies", "السياسات", "§"], ["identity", "اللوجو والهوية", "◆"], ["designs", "التصميمات", "▧"], ["seo", "محركات البحث SEO", "⌕"], ["settings", "الإعدادات", "⚙"],
 ] as const;
 type Section = (typeof SECTIONS)[number][0];
@@ -18,10 +20,14 @@ const fmt = (n: number) => n.toLocaleString("ar-EG");
 interface DbBanner { id: string; placement: string | null; title_ar: string | null; image_url: string | null; mobile_image_url: string | null; href: string | null; sort_order: number; is_active: boolean; }
 interface DbCatBrand { slug: string; name_ar: string; name_en: string | null; is_active: boolean; sort_order: number; }
 interface DbOrderItem { id: string; product_name_ar: string; variant_label_ar: string | null; unit_price_egp: number | string; quantity: number; line_total_egp: number | string; }
-interface DbOrder { id: string; reference_id: string; status: string; customer_full_name: string; customer_phone: string; customer_alt_phone: string | null; governorate_code: string | null; city: string | null; address_line1: string | null; landmark: string | null; notes: string | null; payment_method: string; subtotal_egp: number | string; shipping_egp: number | string; discount_egp: number | string; total_egp: number | string; created_at: string; order_items: DbOrderItem[]; shipping_waybill?: string | null; shipping_qr?: string | null; shipping_status_ar?: string | null; shipping_cost_egp?: number | string | null; shipment_error?: string | null; }
+interface DbOrder { id: string; reference_id: string; status: string; customer_full_name: string; customer_phone: string; customer_alt_phone: string | null; governorate_code: string | null; city: string | null; address_line1: string | null; landmark: string | null; notes: string | null; payment_method: string; subtotal_egp: number | string; shipping_egp: number | string; discount_egp: number | string; total_egp: number | string; created_at: string; order_items: DbOrderItem[]; shipping_waybill?: string | null; shipping_qr?: string | null; shipping_status_ar?: string | null; shipping_cost_egp?: number | string | null; shipment_error?: string | null; courier_name?: string | null; courier_phone?: string | null; }
 interface ContentResponse { policies?: { key: string; body_ar: string | null }[]; seo?: { title_ar: string | null; description_ar: string | null; keywords: string[] | null; og_image_url: string | null } | null; settings?: Record<string, string>; banners?: DbBanner[]; categories?: DbCatBrand[]; brands?: DbCatBrand[]; }
-const ORDER_STATUSES = [["pending", "جديد"], ["confirmed", "قيد التأكيد"], ["preparing", "بيتجهز"], ["shipped", "تم الشحن"], ["delivered", "تم التوصيل"], ["cancelled", "ملغي"], ["returned", "مرتجع"]] as const;
-const statusLabel = (st: string) => ORDER_STATUSES.find(([k]) => k === st)?.[1] ?? st;
+const ALL_ORDER_STATUSES = [["pending", "جديد"], ["confirmed", "تم التأكيد"], ["preparing", "التحضير"], ["shipped", "في شركة الشحن"], ["out_for_delivery", "في الطريق إليك"], ["delivered", "تم التوصيل ليك"], ["cancelled", "ملغي"], ["returned", "مرتجع"]] as const;
+// Pre-0014 «في الطريق إليك» is not a writable/filterable status yet
+// (enum value missing on main); it stays in ALL_* only so a label
+// still renders if such a row ever appears. See env.ts reactivation.
+const ORDER_STATUSES = IS_ORDER_TRACKING_0014_ENABLED ? ALL_ORDER_STATUSES : ALL_ORDER_STATUSES.filter(([k]) => k !== "out_for_delivery");
+const statusLabel = (st: string) => ALL_ORDER_STATUSES.find(([k]) => k === st)?.[1] ?? st;
 
 export function AdminDashboard({ products, categories, brands, banners, gateState }: Props) {
   const [section, setSection] = useState<Section>("overview");
@@ -31,7 +37,8 @@ export function AdminDashboard({ products, categories, brands, banners, gateStat
   const [deleted, setDeleted] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem("o103-admin-deleted") ?? "[]"); } catch { return []; } });
   const [formProduct, setFormProduct] = useState<DashProductFull | null | undefined>(undefined);
   const [orderQuery, setOrderQuery] = useState(""); const [orderStatus, setOrderStatus] = useState("all"); const [selectedOrder, setSelectedOrder] = useState<DbOrder | null>(null);
-  const [policies, setPolicies] = useState(() => { try { return { returns: "الاستبدال والاسترجاع خلال 14 يوم. عيب الصناعة: استبدال جديد وشحن مجاني بالكامل. الاسترجاع بدون عيب: خصم مصاريف شحن المرتجع فقط، وتحويل المبلغ فور استلام المنتج وفحصه.", shipping: "الشحن 75 ج.م، ومجاني من 3,000 ج.م. التوصيل خلال يومين عمل داخل القاهرة والجيزة، و4 أيام عمل لباقي المحافظات.", privacy: "", terms: "", ...JSON.parse(localStorage.getItem("o103-admin-policies") ?? "{}") }; } catch { return { returns: "", shipping: "", privacy: "", terms: "" }; } });
+  const [courierDraft, setCourierDraft] = useState<{ id: string; name: string; phone: string } | null>(null);
+  const [policies, setPolicies] = useState(() => { try { return { returns: "الاستبدال والاسترجاع خلال 14 يوم. عيب الصناعة: استبدال جديد وشحن مجاني بالكامل. الاسترجاع بدون عيب: خصم مصاريف شحن المرتجع فقط، وتحويل المبلغ فور استلام المنتج وفحصه.", shipping: "مصاريف الشحن 75 ج.م لكل الطلبات وكل المحافظات، ومفيش شحن مجاني. التوصيل خلال يومين عمل داخل القاهرة والجيزة، و4 أيام عمل لباقي المحافظات.", privacy: "", terms: "", ...JSON.parse(localStorage.getItem("o103-admin-policies") ?? "{}") }; } catch { return { returns: "", shipping: "", privacy: "", terms: "" }; } });
   const [identity, setIdentity] = useState(() => { try { return { storeName: "One Zero Three — وان زيرو ثري", primary: "#0284c7", accent: "#0f172a", logo: "", ...JSON.parse(localStorage.getItem("o103-admin-identity") ?? "{}") }; } catch { return { storeName: "One Zero Three", primary: "#0284c7", accent: "#0f172a", logo: "" }; } });
   const [seo, setSeo] = useState(() => { try { return { title: "One Zero Three — إكسسوارات الموبايل ومعدات صُنّاع المحتوى", description: "One Zero Three — أفضل سعر في مصر لإكسسوارات الموبايل، السماعات، الساعات الذكية، الشواحن، ومعدات صناعة المحتوى.", keywords: "إكسسوارات موبايل، سماعات، ساعات ذكية، شواحن، باور بنك، One Zero Three", ogImage: "", ...JSON.parse(localStorage.getItem("o103-admin-seo") ?? "{}") }; } catch { return { title: "", description: "", keywords: "", ogImage: "" }; } });
   const saveLocal = (k: string, v: object) => localStorage.setItem(k, JSON.stringify(v));
@@ -39,7 +46,7 @@ export function AdminDashboard({ products, categories, brands, banners, gateStat
   // In-page delete confirmation: window.confirm is auto-dismissed in
   // some browsers, which made the delete button look dead.
   const [pendingConfirm, setPendingConfirm] = useState<{ label: string; action: () => void } | null>(null);
-  const [settings, setSettings] = useState({ whatsapp: "201094885643", shipping: 75, freeFrom: 3000, youtube: "https://www.youtube.com/@oneoth", instagram: "", facebook: "", tiktok: "" });
+  const [settings, setSettings] = useState({ whatsapp: "201094885643", youtube: "https://www.youtube.com/@oneoth", instagram: "", facebook: "", tiktok: "" });
   const [dbBanners, setDbBanners] = useState<DbBanner[] | null>(null);
   const [dbCats, setDbCats] = useState<DbCatBrand[] | null>(null);
   const [dbBrands, setDbBrands] = useState<DbCatBrand[] | null>(null);
@@ -134,8 +141,7 @@ export function AdminDashboard({ products, categories, brands, banners, gateStat
           setPolicies((prev: typeof policies) => { const n = { ...prev }; for (const row of c.policies ?? []) if (row.body_ar && row.key in n) n[row.key as keyof typeof n] = row.body_ar; return n; });
           if (c.seo) setSeo((prev: typeof seo) => ({ title: c.seo?.title_ar || prev.title, description: c.seo?.description_ar || prev.description, keywords: c.seo?.keywords?.length ? c.seo.keywords.join("، ") : prev.keywords, ogImage: c.seo?.og_image_url || prev.ogImage }));
           const st = c.settings ?? {};
-          const num = (v?: string) => v !== undefined && v !== "" && Number.isFinite(Number(v)) ? Number(v) : undefined;
-          setSettings((prev) => ({ whatsapp: st.whatsapp_number || prev.whatsapp, youtube: st.youtube_url || prev.youtube, instagram: st.instagram_url ?? prev.instagram, facebook: st.facebook_url ?? prev.facebook, tiktok: st.tiktok_url ?? prev.tiktok, shipping: num(st.shipping_cost) ?? prev.shipping, freeFrom: num(st.free_shipping_threshold) ?? prev.freeFrom }));
+          setSettings((prev) => ({ whatsapp: st.whatsapp_number || prev.whatsapp, youtube: st.youtube_url || prev.youtube, instagram: st.instagram_url ?? prev.instagram, facebook: st.facebook_url ?? prev.facebook, tiktok: st.tiktok_url ?? prev.tiktok }));
           setIdentity((prev: typeof identity) => ({ storeName: st.store_name || prev.storeName, logo: st.logo_url || prev.logo, primary: st.primary_color || prev.primary, accent: st.accent_color || prev.accent }));
           if (c.banners) setDbBanners(c.banners);
           if (c.categories) setDbCats(c.categories);
@@ -189,6 +195,20 @@ export function AdminDashboard({ products, categories, brands, banners, gateStat
       setSelectedOrder((prev) => prev?.id === updated.id ? updated : prev);
       setSaveStatus(`طلب ${updated.reference_id} بقى «${statusLabel(updated.status)}»`);
     } catch { setSaveStatus("تحديث حالة الطلب فشل: تعذر الاتصال بالسيرفر"); }
+  };
+  const saveCourier = async (order: DbOrder) => {
+    if (!IS_ORDER_TRACKING_0014_ENABLED) return;
+    if (!courierDraft || courierDraft.id !== order.id) return;
+    setSaveStatus("بيتحفظ رقم المندوب…");
+    try {
+      const res = await fetch("/api/admin/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: order.id, courierName: courierDraft.name, courierPhone: courierDraft.phone }) });
+      const body = await res.json().catch(() => ({})) as { order?: DbOrder; error?: string };
+      if (!res.ok || !body.order) { setSaveStatus(`حفظ رقم المندوب فشل: ${body.error ?? res.status}`); return; }
+      const updated = body.order;
+      setOrders((rows) => rows?.map((o) => o.id === updated.id ? updated : o) ?? rows);
+      setSelectedOrder((prev) => prev?.id === updated.id ? updated : prev);
+      setSaveStatus(`اتحفظ رقم مندوب طلب ${updated.reference_id} — هيظهر للعميل لما الطلب يبقى «في الطريق إليك»`);
+    } catch { setSaveStatus("حفظ رقم المندوب فشل: تعذر الاتصال بالسيرفر"); }
   };
   const visibleOrders = (orders ?? []).filter((o) => (orderStatus === "all" || o.status === orderStatus) && (!orderQuery || `${o.reference_id} ${o.customer_full_name} ${o.customer_phone}`.toLowerCase().includes(orderQuery.toLowerCase())));
   const filtered = useMemo(() => merged.filter((p) => (cat === "all" || p.category === cat) && (brand === "all" || p.brand === brand) && (!query || p.name.toLowerCase().includes(query.toLowerCase()) || p.slug.includes(query.toLowerCase()))), [merged, cat, brand, query]);
@@ -306,7 +326,7 @@ export function AdminDashboard({ products, categories, brands, banners, gateStat
           </>}
 
           {section === "orders" && <><h1 className="mb-4 text-2xl font-black">الطلبات اللي جاية من الموقع</h1>
-            <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">{ORDER_STATUSES.map(([key, label]) => <button key={key} onClick={() => setOrderStatus(orderStatus === key ? "all" : key)} className={`${card} text-right ${orderStatus === key ? "ring-2 ring-sky-500" : ""}`}><div className="text-sm text-slate-500">{label}</div><div className="mt-1 text-3xl font-black text-sky-600">{fmt((orders ?? []).filter((o) => o.status === key).length)}</div></button>)}</div>
+            <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-8">{ORDER_STATUSES.map(([key, label]) => <button key={key} onClick={() => setOrderStatus(orderStatus === key ? "all" : key)} className={`${card} text-right ${orderStatus === key ? "ring-2 ring-sky-500" : ""}`}><div className="text-sm text-slate-500">{label}</div><div className="mt-1 text-3xl font-black text-sky-600">{fmt((orders ?? []).filter((o) => o.status === key).length)}</div></button>)}</div>
             <div className="mb-4 grid gap-2 md:grid-cols-2">
               <input className={input} placeholder="ابحث برقم الطلب أو اسم العميل أو التليفون…" value={orderQuery} onChange={(e) => setOrderQuery(e.target.value)} />
               <select className={input} value={orderStatus} onChange={(e) => setOrderStatus(e.target.value)}><option value="all">كل الحالات</option>{ORDER_STATUSES.map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select>
@@ -333,7 +353,7 @@ export function AdminDashboard({ products, categories, brands, banners, gateStat
                 <div><b>العميل:</b> {selectedOrder.customer_full_name}</div>
                 <div><b>التليفون:</b> <span dir="ltr">{selectedOrder.customer_phone}</span>{selectedOrder.customer_alt_phone ? <> · <span dir="ltr">{selectedOrder.customer_alt_phone}</span></> : null} <a className="font-bold text-emerald-600" href={`https://wa.me/${selectedOrder.customer_phone.replace(/\D/g, "")}`} target="_blank" rel="noreferrer">واتساب</a></div>
                 <div><b>العنوان:</b> {[selectedOrder.governorate_code, selectedOrder.city, selectedOrder.address_line1, selectedOrder.landmark].filter(Boolean).join(" — ") || "—"}</div>
-                {selectedOrder.notes && <div><b>ملاحظات:</b> {selectedOrder.notes}</div>}
+                {selectedOrder.notes && <div><b>ملحوظة للمندوب:</b> {selectedOrder.notes}</div>}
                 <div><b>الدفع:</b> {selectedOrder.payment_method === "cod" ? "عند الاستلام" : selectedOrder.payment_method} · <b>التاريخ:</b> {new Date(selectedOrder.created_at).toLocaleString("ar-EG")}</div>
                 {selectedOrder.shipping_waybill && <div><b>بوليصة RN Express:</b> <span dir="ltr">{selectedOrder.shipping_waybill}</span>{selectedOrder.shipping_status_ar ? <> · {selectedOrder.shipping_status_ar}</> : null}{selectedOrder.shipping_cost_egp != null ? <> · تكلفة الشحن {fmt(Number(selectedOrder.shipping_cost_egp) || 0)} ج.م</> : null}</div>}
                 {selectedOrder.shipment_error && <div className="text-red-600"><b>خطأ الشحن:</b> {selectedOrder.shipment_error}</div>}
@@ -348,8 +368,17 @@ export function AdminDashboard({ products, categories, brands, banners, gateStat
                 <div className="flex justify-between text-base font-black"><span>الإجمالي</span><span>{fmt(Number(selectedOrder.total_egp) || 0)} ج.م</span></div>
               </div>
               <label className="mt-4 block text-sm font-bold">حالة الطلب<select className={`${input} mt-1`} value={selectedOrder.status} onChange={(e) => void changeOrderStatus(selectedOrder, e.target.value)}>{ORDER_STATUSES.map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+              <div className="mt-4 grid gap-2 border-t pt-4">
+                <div className="text-sm font-black">المندوب</div>
+                <label className="text-xs font-bold">اسم المندوب<input disabled={!IS_ORDER_TRACKING_0014_ENABLED} className={`${input} mt-1 disabled:opacity-50`} placeholder="اسم المندوب (اختياري)" value={courierDraft?.id === selectedOrder.id ? courierDraft.name : selectedOrder.courier_name ?? ""} onChange={(e) => setCourierDraft({ id: selectedOrder.id, name: e.target.value, phone: courierDraft?.id === selectedOrder.id ? courierDraft.phone : selectedOrder.courier_phone ?? "" })} /></label>
+                <label className="text-xs font-bold">رقم المندوب<input disabled={!IS_ORDER_TRACKING_0014_ENABLED} dir="ltr" inputMode="tel" className={`${input} mt-1 disabled:opacity-50`} placeholder="01xxxxxxxxx" value={courierDraft?.id === selectedOrder.id ? courierDraft.phone : selectedOrder.courier_phone ?? ""} onChange={(e) => setCourierDraft({ id: selectedOrder.id, name: courierDraft?.id === selectedOrder.id ? courierDraft.name : selectedOrder.courier_name ?? "", phone: e.target.value })} /></label>
+                <button disabled={!IS_ORDER_TRACKING_0014_ENABLED} onClick={() => void saveCourier(selectedOrder)} className="rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-black text-white disabled:cursor-not-allowed disabled:opacity-50">حفظ رقم المندوب</button>
+                <p className="text-xs leading-relaxed text-slate-500">{IS_ORDER_TRACKING_0014_ENABLED ? "الرقم بيظهر للعميل في «طلباتي» بس لما حالة الطلب تبقى «في الطريق إليك»، مع زرار اتصال وواتساب." : "رقم المندوب هيتفعل لما ناخد API شركة الشحن ونطبق تحديث قاعدة البيانات (0014) — لحد وقتها الحقول دي مقفولة والعميل شايف «رقم المندوب هيظهر لما الطلب يبقى في الطريق إليك»."}</p>
+              </div>
             </div>}
           </>}
+
+          {section === "wallets" && <WalletsSection gateState={gateState} />}
 
           {section === "banners" && <><h1 className="mb-4 text-2xl font-black">البانرات والصفحة الرئيسية</h1>
             {dbBanners ? <>
@@ -453,8 +482,7 @@ export function AdminDashboard({ products, categories, brands, banners, gateStat
               {([["whatsapp", "رقم واتساب الطلبات"], ["youtube", "رابط يوتيوب"], ["instagram", "رابط إنستجرام"], ["facebook", "رابط فيسبوك"], ["tiktok", "رابط تيك توك"]] as const).map(([k, l]) => (
                 <label key={k} className="text-sm font-bold">{l}<input dir="ltr" className={`${input} mt-1`} value={settings[k]} onChange={(e) => { const n = { ...settings, [k]: e.target.value }; setSettings(n); localStorage.setItem("o103-admin-settings", JSON.stringify(n)); }} /></label>
               ))}
-              <label className="text-sm font-bold">الشحن (ج.م)<input type="number" className={`${input} mt-1`} value={settings.shipping} onChange={(e) => setSettings({ ...settings, shipping: Number(e.target.value) })} /></label>
-              <label className="text-sm font-bold">شحن مجاني من (ج.م)<input type="number" className={`${input} mt-1`} value={settings.freeFrom} onChange={(e) => setSettings({ ...settings, freeFrom: Number(e.target.value) })} /></label>
+              <p className="text-sm leading-relaxed text-slate-500">مصاريف الشحن 75 ج.م لكل الطلبات ومفيش شحن مجاني — أسعار المحافظات/المناطق هتتعدل من مكان واحد في الكود (src/lib/commerce/shipping.ts) لما توصل، مش من هنا.</p>
             </div>{saveBtn("حفظ الإعدادات في قاعدة البيانات", () => void postContent("settings", settings, "الإعدادات"))}</>}
 
           {formProduct !== undefined && <ProductForm initial={formProduct} categories={categories.map((c) => ({ value: c.slug, label: c.name }))} brands={brands.map((b) => ({ value: b.id, label: b.name }))} allProducts={merged.map((p) => ({ id: p.id, name: p.name }))} onSave={saveProduct} onClose={() => setFormProduct(undefined)} />}

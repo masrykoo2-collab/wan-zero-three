@@ -39,6 +39,8 @@ export interface PendingOrder {
   items: PendingOrderLine[];
   subtotal: number;
   shipping: number;
+  /** Wallet amount deducted from this order (absent/0 = not used). */
+  walletDiscount?: number;
   total: number;
   /**
    * WhatsApp handoff URL built server-side from the SAVED order
@@ -181,9 +183,7 @@ export function buildOrderWhatsAppMessage(order: PendingOrder): string {
   lines.push("——————————————");
   lines.push(`${ar ? "الإجمالي الفرعي" : "Subtotal"}: ${formatMoney(order.subtotal, loc)}`);
   lines.push(
-    `${ar ? "الشحن" : "Shipping"}: ${
-      order.shipping === 0 ? (ar ? "مجاني" : "Free") : formatMoney(order.shipping, loc)
-    }`
+    `${ar ? "الشحن" : "Shipping"}: ${formatMoney(order.shipping, loc)}`
   );
   lines.push(`${ar ? "الإجمالي" : "Total"}: ${formatMoney(order.total, loc)}`);
   lines.push("——————————————");
@@ -202,7 +202,7 @@ export function buildOrderWhatsAppMessage(order: PendingOrder): string {
     lines.push(`${ar ? "علامة مميزة" : "Landmark"}: ${order.customer.landmark}`);
   }
   if (order.customer.notes) {
-    lines.push(`${ar ? "ملاحظات" : "Notes"}: ${order.customer.notes}`);
+    lines.push(`${ar ? "ملحوظة للمندوب" : "Courier note"}: ${order.customer.notes}`);
   }
   lines.push("——————————————");
   lines.push(ar ? "الدفع: عند الاستلام" : "Payment: cash on delivery");

@@ -39,12 +39,12 @@ export const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
     },
     details: [
       {
-        ar: "مدة التوصيل: خلال يومين (2 يوم عمل) داخل القاهرة والجيزة، وخلال 4 أيام عمل لباقي المحافظات.",
-        en: "Delivery time: 2 business days in Cairo & Giza, and 4 business days for all other governorates.",
+        ar: "مدة التوصيل: 48 ساعة للقاهرة والجيزة والإسكندرية والقليوبية ومحافظات الدلتا والقناة، و72 ساعة للفيوم وبني سويف والمنيا وأسيوط وسوهاج وقنا والأقصر وأسوان، و4 أيام للبحر الأحمر وجنوب سيناء والعين السخنة والغردقة.",
+        en: "Delivery time: 48 hours for Cairo, Giza, Alexandria, Qalyubia and the Delta and Canal governorates; 72 hours for Fayoum, Beni Suef, Minya, Assiut, Sohag, Qena, Luxor and Aswan; 4 days for the Red Sea, South Sinai, Ain Sokhna and Hurghada.",
       },
       {
-        ar: "تختلف قيمة الشحن حسب المحافظة ومنطقة التوصيل، ويتم تحويل قيمة الشحن مسبقاً لتأكيد الأوردر.",
-        en: "Shipping fees vary by location, and the shipping fee is transferred in advance to confirm the order.",
+        ar: "مصاريف الشحن حسب المحافظة والمنطقة: وسط القاهرة والجيزة 70 جنيه، أطراف القاهرة 75، أطراف الجيزة 80، الإسكندرية والقليوبية والدقهلية والغربية والشرقية والبحيرة وكفر الشيخ والمنوفية 95، السويس والإسماعيلية وبورسعيد ودمياط 100، الفيوم وبني سويف والمنيا 110، أسيوط وسوهاج وقنا والأقصر وأسوان 115، شمال سيناء ومطروح والوادي الجديد 150، البحر الأحمر وجنوب سيناء والعين السخنة والغردقة 160. ومفيش شحن مجاني مهما كان إجمالي الطلب. مصاريف الشحن بتظهر في إتمام الطلب بعد اختيار المحافظة والمنطقة وبتتحسب ضمن الإجمالي عند الاستلام.",
+        en: "Shipping depends on your governorate and area: central Cairo & Giza 70 EGP, Cairo outskirts 75, Giza outskirts 80, Alexandria, Qalyubia, Dakahlia, Gharbia, Sharqia, Beheira, Kafr El Sheikh and Monufia 95, Suez, Ismailia, Port Said and Damietta 100, Fayoum, Beni Suef and Minya 110, Assiut, Sohag, Qena, Luxor and Aswan 115, North Sinai, Matrouh and New Valley 150, Red Sea, South Sinai, Ain Sokhna and Hurghada 160. There is no free shipping whatever the order total. The fee appears at checkout after you choose your governorate and area and is included in the cash-on-delivery total.",
       },
       {
         ar: "الشحن مجاني بالكامل في حالة وجود عيب صناعة في المنتج عند الاستبدال.",

@@ -148,8 +148,6 @@ export const PUBLIC_SETTING_KEYS = [
   "store_name",
   "primary_color",
   "accent_color",
-  "shipping_cost",
-  "free_shipping_threshold",
   "reservation_ttl_hours",
 ] as const;
 

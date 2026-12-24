@@ -13,9 +13,10 @@
  * - Stock is RESERVED (reserved_quantity += qty + RESERVE movement per
  *   order item), never deducted at order time. reserved_until = now +
  *   reservation_ttl_hours from store_settings (approved: 48h).
- * - Shipping from store_settings (approved: 75 EGP, free at/above the
- *   3000 EGP threshold — boundary interpretation flagged in
- *   step-3-proof.md).
+ * - Shipping priced server-side by governorate/area (RN Express
+ *   rates, no free shipping; src/lib/commerce/shipping.ts is the
+ *   one place to edit prices). An unpriced governorate is rejected
+ *   with SHIPPING_UNAVAILABLE — never guessed.
  * - Snapshots: product/variant names + unit price on order_items,
  *   customer name/phone/address on orders. Later catalog edits never
  *   change a saved order.
@@ -36,6 +37,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { and, asc, eq, inArray, lte } from 'drizzle-orm';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import * as schema from './schema';
+import { quoteShipping } from '@/lib/commerce/shipping';
 import {
   auditLog,
   inventoryMovements,
@@ -66,7 +68,8 @@ export type OrderErrorCode =
   | 'OUT_OF_STOCK'
   | 'IDEMPOTENCY_CONFLICT'
   | 'ORDER_NOT_FOUND'
-  | 'ORDER_NOT_CANCELLABLE';
+  | 'ORDER_NOT_CANCELLABLE'
+  | 'SHIPPING_UNAVAILABLE';
 
 export class OrderError extends Error {
   code: OrderErrorCode;
@@ -253,8 +256,6 @@ export function generateReference(now: Date): string {
 // ---------------------------------------------------------------------------
 
 interface Settings {
-  shippingPiasters: number;
-  freeShippingThresholdPiasters: number;
   reservationTtlHours: number;
 }
 
@@ -263,19 +264,11 @@ async function readSettings(tx: Tx): Promise<Settings> {
     .select()
     .from(storeSettings)
     .where(
-      inArray(storeSettings.key, [
-        'shipping_cost',
-        'free_shipping_threshold',
-        'reservation_ttl_hours',
-      ]),
+      inArray(storeSettings.key, ['reservation_ttl_hours']),
     );
   const map = new Map(rows.map((r) => [r.key, r.value]));
-  const moneySetting = (key: string, fallbackEgp: string) =>
-    moneyToPiasters(map.get(key) ?? fallbackEgp);
   const ttl = Number(map.get('reservation_ttl_hours') ?? '48');
   return {
-    shippingPiasters: moneySetting('shipping_cost', '75'),
-    freeShippingThresholdPiasters: moneySetting('free_shipping_threshold', '3000'),
     reservationTtlHours: Number.isFinite(ttl) && ttl > 0 ? ttl : 48,
   };
 }
@@ -339,6 +332,21 @@ export async function createOrder(
     return { ...saved, replayed: true };
   }
 
+  // Price shipping from governorate/area before opening the
+  // transaction; replay above still returns an already-saved order.
+  const shippingQuote = quoteShipping({
+    governorate: n.customer.governorateCode,
+    area: n.customer.city,
+  });
+  if (shippingQuote.costEgp === null) {
+    throw new OrderError(
+      'SHIPPING_UNAVAILABLE',
+      `no shipping rate for governorate ${n.customer.governorateCode ?? '(none)'}`,
+      { governorate: n.customer.governorateCode, area: n.customer.city },
+    );
+  }
+  const shippingPiasters = shippingQuote.costEgp * 100;
+
   // Retry only on reference collision; idempotency races resolve via re-read.
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
@@ -391,10 +399,6 @@ export async function createOrder(
           return { item, row, unitPricePiasters };
         });
 
-        const shippingPiasters =
-          subtotalPiasters >= settings.freeShippingThresholdPiasters
-            ? 0
-            : settings.shippingPiasters;
         const totalPiasters = subtotalPiasters + shippingPiasters;
         const reservedUntil = recordOnly
           ? null
@@ -690,9 +694,7 @@ export function buildWhatsAppMessage(saved: SavedOrder): string {
   lines.push('------------------');
   lines.push(`المجموع الفرعي: ${formatMoney(moneyToPiasters(order.subtotalEgp))} جنيه`);
   lines.push(
-    moneyToPiasters(order.shippingEgp) === 0
-      ? 'الشحن: مجاني'
-      : `الشحن: ${formatMoney(moneyToPiasters(order.shippingEgp))} جنيه`,
+    `الشحن: ${formatMoney(moneyToPiasters(order.shippingEgp))} جنيه`,
   );
   lines.push(`الإجمالي عند الاستلام: ${formatMoney(moneyToPiasters(order.totalEgp))} جنيه`);
   lines.push('------------------');
@@ -702,7 +704,7 @@ export function buildWhatsAppMessage(saved: SavedOrder): string {
     .filter((p) => p && p.trim() !== '')
     .join('، ');
   if (address) lines.push(`العنوان: ${address}`);
-  if (order.notes) lines.push(`ملاحظات: ${order.notes}`);
+  if (order.notes) lines.push(`ملحوظة للمندوب: ${order.notes}`);
   return lines.join('\n');
 }
 

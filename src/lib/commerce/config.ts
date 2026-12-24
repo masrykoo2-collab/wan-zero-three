@@ -14,8 +14,6 @@ export const WHATSAPP_NUMBER = (
 
 export const IS_WHATSAPP_CONFIGURED = WHATSAPP_NUMBER.length >= 10;
 
-/** Store-wide shipping rule (EGP). Kept in one place for cart + checkout. */
-export const FREE_SHIPPING_THRESHOLD = 3000;
-export const SHIPPING_COST = 75;
+/** Shipping prices live in ./shipping (one place, RN Express rates). */
 
 export type StoreLocale = "ar" | "en";

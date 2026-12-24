@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
@@ -11,6 +11,7 @@ import {
   CreditCard,
   Truck,
   CheckCircle,
+  Wallet,
   WhatsappLogo,
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils/cn";
@@ -26,27 +27,21 @@ import { IS_WHATSAPP_CONFIGURED } from "@/lib/commerce/config";
 import { IS_DB_CHECKOUT, IS_RECORD_CHECKOUT } from "@/lib/supabase/env";
 import { placeOrderAction } from "./actions";
 import { localeHref } from "@/lib/i18n/locale-href";
+import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import {
+  walletDiscountPreview,
+  walletErrorMessage,
+} from "@/lib/commerce/wallet";
 import { Link } from "@/lib/i18n/navigation";
-
-// ── Egyptian governorates ──────────────────────────────────────────────────
-
-const GOVERNORATES_AR = [
-  "القاهرة", "الجيزة", "الإسكندرية", "الدقهلية", "الشرقية",
-  "المنوفية", "القليوبية", "الغربية", "كفر الشيخ", "البحيرة",
-  "دمياط", "بورسعيد", "الإسماعيلية", "السويس", "شمال سيناء",
-  "جنوب سيناء", "الأقصر", "أسوان", "قنا", "سوهاج",
-  "أسيوط", "المنيا", "بني سويف", "الفيوم", "مطروح",
-  "الوادي الجديد",
-];
-
-const GOVERNORATES_EN = [
-  "Cairo", "Giza", "Alexandria", "Dakahlia", "Sharqia",
-  "Monufia", "Qalyubia", "Gharbia", "Kafr el-Sheikh", "Beheira",
-  "Damietta", "Port Said", "Ismailia", "Suez", "North Sinai",
-  "South Sinai", "Luxor", "Aswan", "Qena", "Sohag",
-  "Asyut", "Minya", "Beni Suef", "Faiyum", "Matruh",
-  "New Valley",
-];
+import {
+  EGYPT_GOVERNORATES,
+  areasForGovernorate,
+} from "@/features/account/egypt-locations";
+import {
+  quoteShipping,
+  shippingDeliveryLabel,
+} from "@/lib/commerce/shipping";
+import { buildCheckoutPrefill, hasPrefill } from "./checkout-prefill";
 
 // ── Form shape ─────────────────────────────────────────────────────────────
 
@@ -57,7 +52,6 @@ interface CheckoutForm {
   governorate: string;
   city: string;
   address: string;
-  landmark: string;
   notes: string;
 }
 
@@ -97,7 +91,7 @@ function getFieldError(key: FieldKey, val: string, isAr: boolean): string {
       if (!val) return isAr ? "اختر المحافظة" : "Select a governorate";
       return "";
     case "city":
-      if (!val.trim()) return isAr ? "المدينة / المنطقة مطلوبة" : "City/area is required";
+      if (!val.trim()) return isAr ? "اختر المنطقة" : "Select an area";
       return "";
     case "address":
       if (!val.trim()) return isAr ? "العنوان مطلوب" : "Address is required";
@@ -165,9 +159,8 @@ interface CheckoutClientProps {
 
 export function CheckoutClient({ locale }: CheckoutClientProps) {
   const router = useRouter();
-  const { items, subtotal, shipping, total, clearCart } = useCart();
+  const { items, subtotal, clearCart } = useCart();
   const isAr = locale === "ar";
-  const govs = isAr ? GOVERNORATES_AR : GOVERNORATES_EN;
 
   const [form, setForm] = useState<CheckoutForm>({
     fullName: "",
@@ -176,12 +169,118 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
     governorate: "",
     city: "",
     address: "",
-    landmark: "",
     notes: "",
   });
   const [touched, setTouched] = useState<Partial<Record<FieldKey, boolean>>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  // Wallet option: null hides it (guest, or wallet tables not applied
+  // yet); a number is the signed-in customer's balance (0 = empty).
+  const [walletBalance, setWalletBalance] = useState<number | null>(null);
+  const [useWallet, setUseWallet] = useState(false);
+  // Default-address prefill (signed-in only). Editing the form never
+  // changes the saved default unless the explicit checkbox is ticked.
+  const [signedIn, setSignedIn] = useState(false);
+  const [prefilled, setPrefilled] = useState(false);
+  const [saveAsDefault, setSaveAsDefault] = useState(false);
+  const [defaultAddressId, setDefaultAddressId] = useState<string | null>(
+    null,
+  );
+
+  useEffect(() => {
+    const supabase = createSupabaseBrowserClient();
+    if (!supabase) return;
+    let cancelled = false;
+    void (async () => {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (!session || cancelled) return;
+      setSignedIn(true);
+      const userId = session.user.id;
+      const metadata = (session.user.user_metadata ?? {}) as Record<
+        string,
+        unknown
+      >;
+      const metaText = (key: string) =>
+        typeof metadata[key] === "string" ? (metadata[key] as string) : null;
+      const [wallet, profile, addresses] = await Promise.all([
+        supabase.from("customer_wallets").select("balance_egp").maybeSingle(),
+        supabase
+          .from("profiles")
+          .select("full_name,phone,governorate,area")
+          .eq("id", userId)
+          .maybeSingle(),
+        supabase
+          .from("customer_addresses")
+          .select(
+            "id,full_name,phone,alt_phone,governorate_code,city,address_line1,is_default",
+          )
+          .eq("customer_id", userId)
+          .order("is_default", { ascending: false })
+          .order("created_at", { ascending: false })
+          .limit(5),
+      ]);
+      if (cancelled) return;
+      if (!wallet.error) {
+        setWalletBalance(Number(wallet.data?.balance_egp ?? 0));
+      }
+      const defaultAddress =
+        (addresses.data ?? []).find((a) => a.is_default) ?? null;
+      if (defaultAddress) setDefaultAddressId(defaultAddress.id);
+      const prefill = buildCheckoutPrefill({
+        profile: {
+          fullName:
+            profile.data?.full_name ?? metaText("full_name") ?? metaText("name"),
+          phone: profile.data?.phone ?? metaText("phone"),
+          governorate: profile.data?.governorate ?? metaText("governorate"),
+          area: profile.data?.area ?? metaText("area"),
+        },
+        address: defaultAddress
+          ? {
+              fullName: defaultAddress.full_name,
+              phone: defaultAddress.phone,
+              altPhone: defaultAddress.alt_phone,
+              governorateCode: defaultAddress.governorate_code,
+              city: defaultAddress.city,
+              addressLine1: defaultAddress.address_line1,
+            }
+          : null,
+      });
+      if (!hasPrefill(prefill)) return;
+      setPrefilled(true);
+      // Fill only fields the customer has not typed in yet.
+      setForm((f) => ({
+        fullName: f.fullName || prefill.fullName,
+        phone: f.phone || prefill.phone,
+        altPhone: f.altPhone || prefill.altPhone,
+        governorate: f.governorate || prefill.governorate,
+        city: f.city || prefill.city,
+        address: f.address || prefill.address,
+        notes: f.notes,
+      }));
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Shipping shows as soon as governorate + area are chosen and the
+  // total follows it (RN Express rates by governorate/area, no free
+  // shipping — shipping.ts). costEgp is null until priced.
+  const shippingQuote = quoteShipping({
+    governorate: form.governorate,
+    area: form.city,
+  });
+  const shippingCost = shippingQuote.costEgp;
+  const shippingUnavailable = shippingQuote.status === "unavailable";
+  const orderTotal = subtotal + (shippingCost ?? 0);
+  const areas = areasForGovernorate(form.governorate);
+
+  const expectedWalletDiscount =
+    walletBalance === null
+      ? 0
+      : walletDiscountPreview(walletBalance, subtotal, shippingCost ?? 0);
 
   const getState = useCallback(
     (key: FieldKey): FieldState => {
@@ -203,6 +302,50 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
     setForm((f) => ({ ...f, [key]: val }));
   }
 
+  function updateGovernorate(governorate: string) {
+    setForm((f) => ({
+      ...f,
+      governorate,
+      // The area list depends on the governorate; a stale area from
+      // another governorate must not survive the change.
+      city: areasForGovernorate(governorate).includes(f.city) ? f.city : "",
+    }));
+  }
+
+  /** Explicit opt-in only: save this form as the default address. */
+  async function saveDefaultAddress(): Promise<boolean> {
+    const supabase = createSupabaseBrowserClient();
+    if (!supabase) return false;
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    if (!session) return false;
+    const row = {
+      customer_id: session.user.id,
+      full_name: form.fullName.trim(),
+      phone: form.phone.replace(/[\s-]/g, ""),
+      alt_phone: form.altPhone.trim() || null,
+      governorate_code: form.governorate,
+      city: form.city,
+      address_line1: form.address.trim(),
+      is_default: true,
+    };
+    if (defaultAddressId) {
+      const { error } = await supabase
+        .from("customer_addresses")
+        .update(row)
+        .eq("id", defaultAddressId)
+        .eq("customer_id", session.user.id);
+      return !error;
+    }
+    await supabase
+      .from("customer_addresses")
+      .update({ is_default: false })
+      .eq("customer_id", session.user.id);
+    const { error } = await supabase.from("customer_addresses").insert(row);
+    return !error;
+  }
+
   function blur(key: FieldKey) {
     setTouched((t) => ({ ...t, [key]: true }));
   }
@@ -215,14 +358,36 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
       getFieldError(k, form[k], isAr)
     );
     if (hasErrors || items.length === 0) return;
+    if (shippingCost === null) {
+      // No rate for this governorate: block instead of guessing one.
+      setSubmitError(
+        isAr
+          ? "هيتم تأكيد مصاريف الشحن لمحافظتك قبل إتمام الطلب. كلمنا واتساب لإتمام طلبك."
+          : "Shipping for your governorate will be confirmed before completing the order. Message us on WhatsApp to finish your order.",
+      );
+      return;
+    }
 
     setSubmitting(true);
     setSubmitError("");
 
+    if (saveAsDefault && signedIn) {
+      const saved = await saveDefaultAddress();
+      if (!saved) {
+        setSubmitting(false);
+        setSubmitError(
+          isAr
+            ? "تعذر حفظ العنوان الافتراضي. شيل علامة الحفظ وحاول تاني، أو راجع بياناتك."
+            : "Could not save the default address. Untick the save option and try again.",
+        );
+        return;
+      }
+    }
+
     // Phase 5 DB checkout: save server-side first (prices/shipping
     // recomputed there), clear the cart only after a saved order.
     // Any failure keeps the cart and form exactly as they are.
-    if (IS_DB_CHECKOUT || IS_RECORD_CHECKOUT) {
+    if (IS_DB_CHECKOUT || IS_RECORD_CHECKOUT || useWallet) {
       const KEY = "ozt_checkout_idempotency_key";
       let idempotencyKey = "";
       try {
@@ -248,11 +413,28 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
           governorate: form.governorate,
           city: form.city.trim(),
           address: form.address.trim(),
-          landmark: form.landmark.trim() || undefined,
-          notes: form.notes.trim() || undefined,
+          notes: form.notes.trim().slice(0, 500) || undefined,
         },
         locale: isAr ? "ar" : "en",
+        useWallet,
       });
+      if (!result.ok && useWallet) {
+        // Wallet failure never falls back to WhatsApp/legacy: the
+        // customer chose to spend wallet money, so show the error and
+        // keep the cart exactly as it is.
+        setSubmitting(false);
+        setSubmitError(walletErrorMessage(result.code, isAr));
+        return;
+      }
+      if (!result.ok && result.code === "SHIPPING_UNAVAILABLE") {
+        setSubmitting(false);
+        setSubmitError(
+          isAr
+            ? "هيتم تأكيد مصاريف الشحن لمحافظتك قبل إتمام الطلب. كلمنا واتساب لإتمام طلبك."
+            : "Shipping for your governorate will be confirmed before completing the order. Message us on WhatsApp to finish your order.",
+        );
+        return;
+      }
       if (!result.ok && IS_RECORD_CHECKOUT) {
         // Record-only mode: saving failed for any reason — fall through
         // to the legacy WhatsApp flow below so buying never breaks.
@@ -281,12 +463,12 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
           governorate: form.governorate,
           city: form.city.trim(),
           address: form.address.trim(),
-          landmark: form.landmark.trim() || undefined,
-          notes: form.notes.trim() || undefined,
+          notes: form.notes.trim().slice(0, 500) || undefined,
         },
         items: mapCartItemsToOrderLines(items),
         subtotal: result.subtotal,
         shipping: result.shipping,
+        walletDiscount: result.walletDiscount,
         total: result.total,
         whatsappUrl: result.whatsappUrl,
       };
@@ -319,13 +501,12 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
         governorate: form.governorate,
         city: form.city.trim(),
         address: form.address.trim(),
-        landmark: form.landmark.trim() || undefined,
-        notes: form.notes.trim() || undefined,
+        notes: form.notes.trim().slice(0, 500) || undefined,
       },
       items: mapCartItemsToOrderLines(items),
       subtotal,
-      shipping,
-      total,
+      shipping: shippingCost,
+      total: orderTotal,
     };
 
     // Phase 1: the request is stored for this tab and handed to the store team
@@ -431,26 +612,101 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
                   <span className="text-ink-secondary">{isAr ? "المنتجات" : "Subtotal"}</span>
                   <span className="tabular-nums" dir="ltr">{formatMoney(subtotal, locale)}</span>
                 </div>
-                <div className="flex justify-between gap-3">
-                  <span className="text-ink-secondary">{isAr ? "الشحن" : "Shipping"}</span>
-                  {shipping === 0 ? (
-                    <span className="font-semibold text-success">{isAr ? "مجاني" : "Free"}</span>
+                <div className="flex justify-between gap-3" aria-live="polite">
+                  <span className="text-ink-secondary">{isAr ? "مصاريف الشحن" : "Shipping"}</span>
+                  {shippingCost !== null ? (
+                    <span className="tabular-nums" dir="ltr">{formatMoney(shippingCost, locale)}</span>
                   ) : (
-                    <span className="tabular-nums" dir="ltr">{formatMoney(shipping, locale)}</span>
+                    <span className="text-xs text-ink-muted">
+                      {shippingUnavailable
+                        ? isAr
+                          ? "هيتم تأكيد مصاريف الشحن"
+                          : "Shipping to be confirmed"
+                        : isAr
+                          ? "تظهر بعد اختيار المحافظة والمنطقة"
+                          : "Shown after choosing governorate and area"}
+                    </span>
                   )}
                 </div>
                 <div className="mt-1 flex justify-between gap-3 border-t border-[var(--surface-card-border)] pt-2 font-bold text-ink-primary">
-                  <span>{isAr ? "الإجمالي" : "Total"}</span>
-                  <span className="tabular-nums" dir="ltr">{formatMoney(total, locale)}</span>
+                  <span>
+                    {shippingCost !== null
+                      ? isAr
+                        ? "الإجمالي"
+                        : "Total"
+                      : isAr
+                        ? "الإجمالي قبل الشحن"
+                        : "Total before shipping"}
+                  </span>
+                  <span className="tabular-nums" dir="ltr">
+                    {formatMoney(
+                      shippingCost !== null ? orderTotal : subtotal,
+                      locale,
+                    )}
+                  </span>
                 </div>
+                {useWallet && expectedWalletDiscount > 0 ? (
+                  <>
+                    <div className="flex justify-between gap-3">
+                      <span className="text-ink-secondary">
+                        {isAr ? "خصم المحفظة" : "Wallet discount"}
+                      </span>
+                      <span className="tabular-nums font-semibold text-success" dir="ltr">
+                        -{formatMoney(expectedWalletDiscount, locale)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between gap-3 font-bold text-ink-primary">
+                      <span>{isAr ? "الإجمالي بعد الخصم" : "Total after discount"}</span>
+                      <span className="tabular-nums" dir="ltr">
+                        {formatMoney(orderTotal - expectedWalletDiscount, locale)}
+                      </span>
+                    </div>
+                  </>
+                ) : null}
               </div>
+
+              {walletBalance !== null ? (
+                <label
+                  className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 ${
+                    useWallet
+                      ? "border-accent bg-accent/5"
+                      : "border-[var(--surface-card-border)] bg-canvas"
+                  } ${expectedWalletDiscount <= 0 ? "cursor-not-allowed opacity-60" : ""}`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={useWallet}
+                    disabled={expectedWalletDiscount <= 0}
+                    onChange={(e) => setUseWallet(e.target.checked)}
+                    className="mt-1 h-4 w-4 shrink-0 accent-[var(--accent)]"
+                  />
+                  <span className="flex-1">
+                    <span className="flex items-center gap-1.5 text-sm font-semibold text-ink-primary">
+                      <Wallet size={16} className="text-accent" aria-hidden />
+                      {isAr ? "استخدام رصيد المحفظة" : "Use wallet balance"}
+                    </span>
+                    <span className="mt-0.5 block text-xs leading-relaxed text-ink-secondary">
+                      {isAr
+                        ? `رصيدك ${formatMoney(walletBalance, locale)}`
+                        : `Your balance is ${formatMoney(walletBalance, locale)}`}
+                      {expectedWalletDiscount > 0
+                        ? isAr
+                          ? ` — هيتخصم ${formatMoney(expectedWalletDiscount, locale)} من الطلب ده`
+                          : ` — ${formatMoney(expectedWalletDiscount, locale)} will be deducted from this order`
+                        : isAr
+                          ? " — مفيش رصيد متاح للخصم"
+                          : " — no balance available to deduct"}
+                    </span>
+                  </span>
+                </label>
+              ) : null}
 
               <div className="flex gap-2 rounded-xl border border-[var(--surface-card-border)] bg-canvas p-3">
                 <Truck size={16} className="mt-0.5 flex-shrink-0 text-ink-secondary" aria-hidden />
                 <p className="text-xs leading-relaxed text-ink-secondary">
                   {isAr
-                    ? "الشحن يُحسب داخل القاهرة والجيزة خلال 2–4 أيام عمل. باقي المحافظات 3–6 أيام."
-                    : "Delivery within Cairo & Giza in 2–4 business days. Other governorates 3–6 days."}
+                    ? "مصاريف الشحن حسب المحافظة والمنطقة ومفيش شحن مجاني مهما كان إجمالي الطلب. السعر ومدة التوصيل بيظهروا بعد اختيار المحافظة والمنطقة."
+                    : "Shipping depends on your governorate and area, with no free shipping whatever the order total. The fee and delivery time appear after you choose them."}
                 </p>
               </div>
             </div>
@@ -548,6 +804,14 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
                 </h2>
               </div>
 
+              {prefilled ? (
+                <p className="rounded-xl bg-canvas p-3 text-xs leading-relaxed text-ink-secondary">
+                  {isAr
+                    ? "عبّينا بياناتك من عنوانك الافتراضي. تعديلها هنا للطلب ده بس ومش هيغيّر عنوانك الافتراضي، إلا لو علّمت على اختيار الحفظ تحت."
+                    : "We filled this in from your default address. Editing here affects this order only and does not change your default address, unless you tick the save option below."}
+                </p>
+              ) : null}
+
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field
                   id="governorate"
@@ -560,7 +824,7 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
                   <select
                     id="governorate"
                     value={form.governorate}
-                    onChange={(e) => update("governorate", e.target.value)}
+                    onChange={(e) => updateGovernorate(e.target.value)}
                     onBlur={() => blur("governorate")}
                     aria-invalid={getState("governorate") === "error"}
                     aria-describedby={getError("governorate") ? "governorate-error" : undefined}
@@ -569,34 +833,87 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
                     <option value="">
                       {isAr ? "— اختر المحافظة —" : "— Select Governorate —"}
                     </option>
-                    {govs.map((g) => (
-                      <option key={g} value={g}>
-                        {g}
+                    {EGYPT_GOVERNORATES.map((g) => (
+                      <option key={g.name} value={g.name}>
+                        {g.name}
                       </option>
                     ))}
                   </select>
                 </Field>
                 <Field
                   id="city"
-                  label={isAr ? "المدينة / المنطقة" : "City / Area"}
+                  label={isAr ? "المنطقة" : "Area"}
                   required
                   state={getState("city")}
                   error={getError("city")}
                   successText={successText}
                 >
-                  <input
+                  <select
                     id="city"
-                    type="text"
-                    autoComplete="address-level2"
                     value={form.city}
+                    disabled={!form.governorate}
                     onChange={(e) => update("city", e.target.value)}
                     onBlur={() => blur("city")}
                     aria-invalid={getState("city") === "error"}
                     aria-describedby={getError("city") ? "city-error" : undefined}
-                    placeholder={isAr ? "مثال: مدينة نصر، المعادي" : "e.g. Nasr City, Maadi"}
-                    className={inputCls(getState("city"))}
-                  />
+                    className={cn(
+                      inputCls(getState("city")),
+                      "cursor-pointer disabled:cursor-not-allowed disabled:opacity-60",
+                    )}
+                  >
+                    <option value="">
+                      {form.governorate
+                        ? isAr
+                          ? "— اختر المنطقة —"
+                          : "— Select Area —"
+                        : isAr
+                          ? "— اختر المحافظة الأول —"
+                          : "— Choose governorate first —"}
+                    </option>
+                    {areas.map((area) => (
+                      <option key={area} value={area}>
+                        {area}
+                      </option>
+                    ))}
+                  </select>
                 </Field>
+              </div>
+
+              <div
+                aria-live="polite"
+                className="flex items-center gap-2 rounded-xl border border-accent/20 bg-accent/5 p-3 text-sm text-ink-primary"
+              >
+                <Truck size={16} className="flex-shrink-0 text-accent" aria-hidden />
+                {shippingCost !== null ? (
+                  <span>
+                    {isAr
+                      ? `مصاريف الشحن لـ${form.governorate} — ${form.city}: `
+                      : `Shipping to ${form.governorate} — ${form.city}: `}
+                    <strong className="tabular-nums" dir="ltr">
+                      {formatMoney(shippingCost, locale)}
+                    </strong>
+                    {shippingQuote.deliveryHours !== null
+                      ? isAr
+                        ? ` والتوصيل ${shippingDeliveryLabel(shippingQuote.deliveryHours, true)}`
+                        : `, delivery ${shippingDeliveryLabel(shippingQuote.deliveryHours, false)}`
+                      : ""}
+                    {isAr
+                      ? " واتحسبت في الإجمالي. مفيش شحن مجاني مهما كان إجمالي الطلب."
+                      : ", included in the total. No free shipping whatever the order total."}
+                  </span>
+                ) : shippingUnavailable ? (
+                  <span>
+                    {isAr
+                      ? "هيتم تأكيد مصاريف الشحن لمحافظتك قبل إتمام الطلب. كلمنا واتساب لإتمام طلبك."
+                      : "Shipping for your governorate will be confirmed before completing the order. Message us on WhatsApp to finish your order."}
+                  </span>
+                ) : (
+                  <span>
+                    {isAr
+                      ? "مصاريف الشحن حسب المحافظة والمنطقة ومفيش شحن مجاني — اختر المحافظة والمنطقة وهتظهر فورًا مع مدة التوصيل وتتحسب في الإجمالي."
+                      : "Shipping depends on your governorate and area, with no free shipping — choose them and the fee appears immediately with the delivery time, included in the total."}
+                  </span>
+                )}
               </div>
 
               <Field
@@ -618,47 +935,59 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
                   aria-describedby={getError("address") ? "address-error" : undefined}
                   placeholder={
                     isAr
-                      ? "مثال: شارع التحرير، عمارة 15، شقة 4، بجوار مسجد الرحمن"
-                      : "e.g. 15 El-Tahrir St, Apt 4, next to Al-Rahman Mosque"
+                      ? "اكتب الشارع ورقم العمارة والشقة وأقرب علامة مميزة — مثال: شارع التحرير، عمارة 15، شقة 4، بجوار مسجد الرحمن"
+                      : "Street, building, apartment and nearest landmark — e.g. 15 El-Tahrir St, Apt 4, next to Al-Rahman Mosque"
                   }
                   className={cn(inputCls(getState("address")), "resize-none")}
                 />
               </Field>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Field
-                  id="landmark"
-                  label={isAr ? "علامة مميزة (اختياري)" : "Landmark (optional)"}
-                  state="idle"
-                  error=""
-                  successText={successText}
-                >
-                  <input
-                    id="landmark"
-                    type="text"
-                    value={form.landmark}
-                    onChange={(e) => update("landmark", e.target.value)}
-                    placeholder={isAr ? "أقرب نقطة مشهورة" : "Nearest landmark"}
-                    className={inputCls("idle")}
-                  />
-                </Field>
-                <Field
+              <Field
+                id="notes"
+                label={
+                  isAr
+                    ? "ملحوظة للمندوب (اختياري)"
+                    : "Note for the courier (optional)"
+                }
+                state="idle"
+                error=""
+                successText={successText}
+              >
+                <textarea
                   id="notes"
-                  label={isAr ? "ملاحظات إضافية (اختياري)" : "Additional Notes (optional)"}
-                  state="idle"
-                  error=""
-                  successText={successText}
-                >
+                  rows={2}
+                  maxLength={500}
+                  value={form.notes}
+                  onChange={(e) => update("notes", e.target.value)}
+                  placeholder={
+                    isAr
+                      ? "مثال: كلمني قبل ما توصل بنص ساعة، أو اتصل على رقم تاني لو مردتش"
+                      : "e.g. Call me half an hour before arriving, or try another number if I do not answer"
+                  }
+                  className={cn(inputCls("idle"), "resize-none")}
+                />
+              </Field>
+
+              {signedIn ? (
+                <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[var(--surface-card-border)] bg-canvas p-3">
                   <input
-                    id="notes"
-                    type="text"
-                    value={form.notes}
-                    onChange={(e) => update("notes", e.target.value)}
-                    placeholder={isAr ? "أي ملاحظات للمندوب" : "Any notes for the courier"}
-                    className={inputCls("idle")}
+                    type="checkbox"
+                    checked={saveAsDefault}
+                    onChange={(e) => setSaveAsDefault(e.target.checked)}
+                    className="mt-1 h-4 w-4 shrink-0 accent-[var(--accent)]"
                   />
-                </Field>
-              </div>
+                  <span className="text-sm text-ink-primary">
+                    {isAr
+                      ? "احفظ العنوان ده كعنواني الافتراضي"
+                      : "Save this as my default address"}
+                    <span className="mt-0.5 block text-xs leading-relaxed text-ink-secondary">
+                      {isAr
+                        ? "من غير العلامة دي، عنوانك الافتراضي هيفضل زي ما هو."
+                        : "Without this tick, your default address stays unchanged."}
+                    </span>
+                  </span>
+                </label>
+              ) : null}
             </div>
 
             {/* Payment method notice */}
@@ -705,12 +1034,14 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
             {/* Submit */}
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || shippingUnavailable}
               className={cn(
                 "flex min-h-[56px] items-center justify-center gap-2 rounded-2xl py-4 text-base font-bold text-white transition-all active:scale-[.98]",
                 submitting
                   ? "cursor-wait bg-accent/70"
-                  : "bg-accent hover:bg-accent-hover"
+                  : shippingUnavailable
+                    ? "cursor-not-allowed bg-accent/50"
+                    : "bg-accent hover:bg-accent-hover"
               )}
             >
               {submitting

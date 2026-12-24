@@ -32,6 +32,8 @@ export interface ReceiptPrinterProps {
   message?: string;
   items?: ReceiptItem[];
   shipping?: number;
+  /** Wallet discount deducted from subtotal + shipping. */
+  walletDiscount?: number;
   customerLines?: string[];
   locale?: string;
   autoPrint?: boolean;
@@ -73,6 +75,7 @@ export function ReceiptPrinter({
   message = "",
   items = [],
   shipping = 0,
+  walletDiscount = 0,
   customerLines = [],
   locale = "ar",
   autoPrint = true,
@@ -99,7 +102,7 @@ export function ReceiptPrinter({
   const plain = (v: number) => v.toFixed(2);
   const seed = [...orderNumber].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7);
   const subtotal = items.reduce((s, i) => s + i.price * (i.quantity ?? 1), 0);
-  const total = subtotal + shipping;
+  const total = subtotal + shipping - walletDiscount;
 
   const amount = useMotionValue(total);
   const amountText = useTransform(amount, (v) => money(v));
@@ -324,8 +327,14 @@ export function ReceiptPrinter({
               </p>
               <p className={line}>
                 <span>{isAr ? "الشحن" : "Shipping"}</span>
-                <span className="tabular-nums" dir="ltr">{shipping === 0 ? (isAr ? "مجاني" : "Free") : plain(shipping)}</span>
+                <span className="tabular-nums" dir="ltr">{plain(shipping)}</span>
               </p>
+              {walletDiscount > 0 && (
+                <p className={line}>
+                  <span>{isAr ? "خصم المحفظة" : "Wallet discount"}</span>
+                  <span className="tabular-nums" dir="ltr">-{plain(walletDiscount)}</span>
+                </p>
+              )}
               <p className={cn(line, "mt-1.5 text-[17px] font-bold leading-6")}>
                 <span>{isAr ? "الإجمالي" : "Total"}</span>
                 <span className="tabular-nums tracking-[-0.03em]">{money(total)}</span>

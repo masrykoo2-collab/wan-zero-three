@@ -9,3 +9,5 @@ export { PriceTag, fmtPrice } from "./price-tag";
 export { CompatChip } from "./compat-chip";
 export { ProductCard } from "./product-card";
 export { StarRating } from "./star-rating";
+export { OrderTracking, orderTrackingStep } from "./order-tracking";
+export type { OrderTrackingProps, OrderTrackingItem } from "./order-tracking";

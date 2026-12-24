@@ -11,8 +11,10 @@ import { createSupabaseServerClient, getVerifiedClaims } from "@/lib/supabase/se
  */
 
 function revalidateAccount() {
-  revalidatePath("/account");
-  revalidatePath("/en/account");
+  // Layout scope covers /account and its sub-pages (orders,
+  // favorites, wallet, settings) in both locales.
+  revalidatePath("/account", "layout");
+  revalidatePath("/en/account", "layout");
 }
 
 async function customerClient() {

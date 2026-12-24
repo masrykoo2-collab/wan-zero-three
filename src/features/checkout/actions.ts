@@ -7,6 +7,7 @@ import {
   getVerifiedClaims,
 } from "@/lib/supabase/server";
 import { WHATSAPP_NUMBER } from "@/lib/commerce/config";
+import { quoteShipping } from "@/lib/commerce/shipping";
 import { getDb, isDatabaseConfigured } from "@/lib/backend/db";
 import { productVariants } from "@/lib/backend/schema";
 import {
@@ -24,11 +25,13 @@ import {
   SUPABASE_URL,
 } from "@/lib/supabase/env";
 import { generateReference } from "@/lib/backend/orders";
+import { walletErrorCode } from "@/lib/commerce/wallet";
 
 /**
  * DB checkout (Phase 5). The server recomputes every price/shipping/
  * total from the database (backend/orders.ts, integer piasters,
- * shipping 75 EGP / free from exactly 3,000, 48h reservation).
+ * RN Express shipping by governorate/area with no free shipping,
+ * 48h reservation).
  * Client-sent prices are never read. The WhatsApp URL is built from
  * the SAVED order. On any failure the client keeps the cart intact.
  *
@@ -49,6 +52,8 @@ export interface CheckoutActionInput {
     notes?: string;
   };
   locale: "ar" | "en";
+  /** Spend the signed-in customer's wallet balance on this order. */
+  useWallet?: boolean;
 }
 
 export type CheckoutActionResult =
@@ -57,6 +62,8 @@ export type CheckoutActionResult =
       referenceId: string;
       subtotal: number;
       shipping: number;
+      /** Wallet amount deducted (0 when the wallet was not used). */
+      walletDiscount: number;
       total: number;
       whatsappUrl: string;
       replayed: boolean;
@@ -75,6 +82,16 @@ async function recordOrderViaRls(
   input: CheckoutActionInput,
 ): Promise<CheckoutActionResult> {
   if (!IS_SUPABASE_CONFIGURED) return { ok: false, code: "BACKEND_OFF" };
+  // Shipping is priced here from governorate/area (shipping.ts),
+  // never from the client; an unpriced governorate is rejected
+  // before anything is recorded.
+  const shippingQuote = quoteShipping({
+    governorate: input.customer?.governorate,
+    area: input.customer?.city,
+  });
+  if (shippingQuote.costEgp === null) {
+    return { ok: false, code: "SHIPPING_UNAVAILABLE" };
+  }
   const phone = canonicalPhone(input.customer?.phone);
   const fullName = input.customer?.fullName?.trim() ?? "";
   if (!phone || fullName.length < 2 || !input.items?.length) {
@@ -110,7 +127,7 @@ async function recordOrderViaRls(
     lines.push({ item, variant, product, unitPrice: Number(variant.price_egp) });
   }
   const subtotal = lines.reduce((sum, l) => sum + l.unitPrice * l.item.quantity, 0);
-  const shipping = subtotal >= 3000 ? 0 : 75;
+  const shipping = shippingQuote.costEgp;
   const total = subtotal + shipping;
   const orderId = randomUUID();
   const referenceId = generateReference(new Date());
@@ -135,7 +152,7 @@ async function recordOrderViaRls(
     city: input.customer.city || null,
     address_line1: input.customer.address || null,
     landmark: input.customer.landmark || null,
-    notes: input.customer.notes || null,
+    notes: input.customer.notes?.trim().slice(0, 500) || null,
     locale: input.locale === "en" ? "en" : "ar",
     payment_method: "cod",
     subtotal_egp: subtotal,
@@ -187,7 +204,7 @@ async function recordOrderViaRls(
     ),
     "------------------",
     `المجموع الفرعي: ${subtotal} جنيه`,
-    shipping === 0 ? "الشحن: مجاني" : `الشحن: ${shipping} جنيه`,
+    `الشحن: ${shipping} جنيه`,
     `الإجمالي عند الاستلام: ${total} جنيه`,
     "------------------",
     `الاسم: ${fullName}`,
@@ -198,15 +215,94 @@ async function recordOrderViaRls(
     referenceId,
     subtotal,
     shipping,
+    walletDiscount: 0,
     total,
     whatsappUrl: `https://wa.me/${WHATSAPP_NUMBER || STORE_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`,
     replayed: false,
   };
 }
 
+/**
+ * Wallet checkout: ONE atomic RPC (migration 0015) prices the cart from
+ * the DB, creates the order and debits the wallet in a single
+ * transaction, using the customer's own session. There is deliberately
+ * NO fallback: any failure returns an error and the cart stays intact —
+ * silently placing a full-price order after the customer chose to spend
+ * wallet money would be wrong.
+ */
+async function placeOrderWithWallet(
+  input: CheckoutActionInput,
+): Promise<CheckoutActionResult> {
+  const claims = await getVerifiedClaims();
+  const customerId =
+    claims && typeof claims.sub === "string" ? claims.sub : null;
+  if (!customerId) return { ok: false, code: "wallet_auth_required" };
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return { ok: false, code: "wallet_unavailable" };
+
+  const { data, error } = await supabase.rpc("place_order_with_wallet", {
+    p_idempotency_key: input.idempotencyKey,
+    p_items: (input.items ?? []).map((item) => ({
+      product_id: item.productId,
+      variant_id: item.variantId ?? null,
+      quantity: item.quantity,
+    })),
+    p_customer: {
+      full_name: input.customer?.fullName?.trim() ?? "",
+      phone: input.customer?.phone ?? "",
+      alt_phone: input.customer?.altPhone?.trim() || null,
+      governorate_code: input.customer?.governorate || null,
+      city: input.customer?.city?.trim() || null,
+      address_line1: input.customer?.address?.trim() || null,
+      landmark: input.customer?.landmark?.trim() || null,
+      notes: input.customer?.notes?.trim().slice(0, 500) || null,
+    },
+    p_locale: input.locale === "en" ? "en" : "ar",
+  });
+  if (error) return { ok: false, code: walletErrorCode(error.message) };
+  const row = Array.isArray(data) ? data[0] : null;
+  if (!row) return { ok: false, code: "wallet_unavailable" };
+
+  const subtotal = Number(row.subtotal_egp);
+  const shipping = Number(row.shipping_egp);
+  const walletDiscount = Number(row.wallet_discount_egp);
+  const total = Number(row.total_egp);
+  const message = [
+    "طلب جديد من متجر One Zero Three",
+    `رقم الطلب: ${row.reference_id}`,
+    "------------------",
+    `المجموع الفرعي: ${subtotal} جنيه`,
+    `الشحن: ${shipping} جنيه`,
+    `خصم المحفظة: -${walletDiscount} جنيه`,
+    `الإجمالي عند الاستلام: ${total} جنيه`,
+    "------------------",
+    `الاسم: ${input.customer.fullName.trim()}`,
+    `التليفون: ${canonicalPhone(input.customer.phone) ?? input.customer.phone}`,
+  ].join("\n");
+  return {
+    ok: true,
+    referenceId: String(row.reference_id),
+    subtotal,
+    shipping,
+    walletDiscount,
+    total,
+    whatsappUrl: `https://wa.me/${WHATSAPP_NUMBER || STORE_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`,
+    replayed: Boolean(row.replayed),
+  };
+}
+
 export async function placeOrderAction(
   input: CheckoutActionInput,
 ): Promise<CheckoutActionResult> {
+  // Wallet orders always go through the atomic RPC with the customer's
+  // session — never the record/legacy paths, whatever the checkout flag.
+  if (input.useWallet) {
+    try {
+      return await placeOrderWithWallet(input);
+    } catch {
+      return { ok: false, code: "wallet_unavailable" };
+    }
+  }
   if (!IS_DB_CHECKOUT && !IS_RECORD_CHECKOUT) {
     return { ok: false, code: "BACKEND_OFF" };
   }
@@ -271,7 +367,7 @@ export async function placeOrderAction(
           city: input.customer.city || null,
           addressLine1: input.customer.address || null,
           landmark: input.customer.landmark || null,
-          notes: input.customer.notes || null,
+          notes: input.customer.notes?.trim().slice(0, 500) || null,
         },
         locale: input.locale === "en" ? "en" : "ar",
       },
@@ -283,6 +379,7 @@ export async function placeOrderAction(
       referenceId: saved.order.referenceId,
       subtotal: Number(saved.order.subtotalEgp),
       shipping: Number(saved.order.shippingEgp),
+      walletDiscount: 0,
       total: Number(saved.order.totalEgp),
       whatsappUrl: buildWhatsAppUrl(
         saved,

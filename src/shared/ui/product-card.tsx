@@ -10,10 +10,15 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Check, ShoppingBag } from "@phosphor-icons/react";
+import { Check, Heart, ShoppingBag } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils/cn";
 import { PriceTag } from "./price-tag";
 import { useCart } from "@/store/cart";
+import {
+  isFavorite,
+  onFavoritesChanged,
+  toggleFavorite,
+} from "@/store/favorites";
 import type { Product } from "@/types/commerce";
 
 interface ProductCardProps {
@@ -26,6 +31,13 @@ interface ProductCardProps {
 export function ProductCard({ product, locale, href, className }: ProductCardProps) {
   const { addItem } = useCart();
   const [added, setAdded] = useState(false);
+  const [loved, setLoved] = useState(false);
+
+  useEffect(() => {
+    const refresh = () => setLoved(isFavorite(product.id));
+    refresh();
+    return onFavoritesChanged(refresh);
+  }, [product.id]);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isAr = locale === "ar";
   const name = product.name[isAr ? "ar" : "en"] ?? product.name.ar;
@@ -114,6 +126,39 @@ export function ProductCard({ product, locale, href, className }: ProductCardPro
       ) : (
         <div className="flex flex-1 flex-col">{media}</div>
       )}
+
+      <button
+        type="button"
+        aria-pressed={loved}
+        aria-label={
+          loved
+            ? isAr
+              ? `إزالة ${name} من المفضلة`
+              : `Remove ${name} from favorites`
+            : isAr
+              ? `إضافة ${name} للمفضلة`
+              : `Add ${name} to favorites`
+        }
+        onClick={() =>
+          setLoved(
+            toggleFavorite({
+              id: product.id,
+              slug: product.slug,
+              name: product.name,
+              image: product.image,
+              price: displayPrice,
+            }),
+          )
+        }
+        className="absolute end-2 top-2 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-card/90 shadow-[var(--shadow-card)]"
+      >
+        <Heart
+          size={18}
+          weight={loved ? "fill" : "regular"}
+          aria-hidden
+          className={loved ? "text-error" : "text-ink-secondary"}
+        />
+      </button>
 
       <div className="px-3 pb-3">
         <button
