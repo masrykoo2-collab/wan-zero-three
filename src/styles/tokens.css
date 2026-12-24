@@ -4,10 +4,14 @@
 
    Rules:
    - No arbitrary px values in components — use named tokens only
-   - No background gradients (exception: hero heading text gradient)
+   - No background gradients (exception: hero heading text gradient,
+     the ambient canvas wash, and the glass-surface sheen)
    - No italic text anywhere
    - No single-sided card borders
-   - Liquid Glass ONLY on floating nav / overlays / cart overlay
+   - Premium glass (2026-12-24, owner request): shared .glass-surface
+     utilities on header, product cards, account, wallet, orders/
+     tracking, checkout, cart and admin cards. Sign In Flo and the
+     receipt printer keep their exact designs — never glass them.
    ============================================================ */
 
 :root {
@@ -71,6 +75,23 @@
   --shadow-card: 0 1px 3px 0 rgba(18, 20, 23, 0.06), 0 1px 2px -1px rgba(18, 20, 23, 0.04);
   --shadow-elevated: 0 4px 16px 0 rgba(18, 20, 23, 0.08), 0 2px 4px -2px rgba(18, 20, 23, 0.06);
   --shadow-overlay: 0 20px 60px 0 rgba(18, 20, 23, 0.16), 0 8px 16px -4px rgba(18, 20, 23, 0.1);
+
+  /* ── Premium glass (material only — brand colours unchanged) ─
+     Translucent white over the canvas wash stays near-white, so the
+     ink tokens keep their WCAG AA ratios (ink-muted ≥ 4.95:1).   */
+  --glass-bg: rgba(255, 255, 255, 0.62);
+  --glass-bg-strong: rgba(255, 255, 255, 0.84);
+  --glass-input-bg: rgba(255, 255, 255, 0.74);
+  --glass-border: rgba(255, 255, 255, 0.85);
+  --glass-blur: 18px;
+  --glass-saturate: 1.5;
+  --shadow-glass: 0 0 0 1px rgba(15, 118, 110, 0.07),
+    0 10px 36px -14px rgba(18, 20, 23, 0.18),
+    0 2px 10px -3px rgba(18, 20, 23, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --shadow-glass-hover: 0 18px 44px -16px rgba(15, 118, 110, 0.22),
+    0 4px 14px -4px rgba(18, 20, 23, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
 
   /* ── Motion ──────────────────────────────────────────────── */
   --motion-curve: cubic-bezier(0.22, 1, 0.36, 1);

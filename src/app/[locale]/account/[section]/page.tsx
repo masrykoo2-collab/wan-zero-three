@@ -27,6 +27,13 @@ interface PageProps {
   params: Promise<{ locale: string; section: string }>;
 }
 
+// Known sections only: with Cache Components the pathname must be
+// resolvable at prerender, otherwise usePathname in the layout
+// header/footer suspends outside Suspense and the build fails.
+export function generateStaticParams() {
+  return Object.keys(SECTIONS).map((section) => ({ section }));
+}
+
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {

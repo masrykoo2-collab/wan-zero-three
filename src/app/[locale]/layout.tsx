@@ -145,7 +145,7 @@ export default async function LocaleLayout({
       data-scroll-behavior="smooth"
       className={`${ibmPlexArabic.variable} ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col pb-[calc(env(safe-area-inset-bottom)+76px)] md:pb-0">
+      <body className="flex min-h-full flex-col pb-[calc(env(safe-area-inset-bottom)+120px)] md:pb-0">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <CartProvider>
             <a href="#main-content" className="skip-link">

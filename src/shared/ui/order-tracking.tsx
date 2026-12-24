@@ -152,7 +152,7 @@ export function OrderTracking({
   return (
     <div
       className={cn(
-        "w-full rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.12)]",
+        "glass-surface w-full rounded-3xl p-5",
         "dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-black/40",
         className,
       )}

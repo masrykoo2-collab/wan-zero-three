@@ -54,9 +54,9 @@ interface AccountClientProps {
 }
 
 const inputCls =
-  "w-full rounded-xl border border-[var(--border-interactive)] bg-canvas px-3 py-2.5 text-sm text-ink-primary outline-none focus:border-accent";
+  "glass-input w-full rounded-xl border border-[var(--border-interactive)] px-3 py-2.5 text-sm text-ink-primary outline-none focus:border-accent";
 const cardCls =
-  "flex flex-col gap-3 rounded-2xl border border-[var(--surface-card-border)] bg-card p-5";
+  "glass-surface flex flex-col gap-3 rounded-2xl p-5";
 
 /** Canonical Egyptian mobile 01[0125]xxxxxxxx, or null. */
 function canonicalPhone(value: string): string | null {
@@ -231,7 +231,7 @@ function OrderRow({
   }, [open, order.id, isAr]);
 
   return (
-    <div className="rounded-xl bg-canvas">
+    <div className="rounded-xl bg-white/50">
       <button
         type="button"
         aria-expanded={open}
@@ -582,12 +582,12 @@ export function AccountClient({
             : "Account Settings";
 
   return (
-    <div className="min-h-screen bg-canvas pb-40 md:pb-16">
+    <div className="min-h-screen pb-44 md:pb-16">
       <div className="mx-auto flex max-w-lg flex-col gap-5 px-4 py-8">
         {notice ? (
           <div
             role="status"
-            className="rounded-xl border border-[var(--surface-card-border)] bg-card p-3 text-center text-sm text-ink-primary"
+            className="glass-surface-strong rounded-xl p-3 text-center text-sm text-ink-primary"
           >
             <p>{notice}</p>
             {supportWhatsAppUrl ? (
@@ -648,7 +648,7 @@ export function AccountClient({
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="flex min-h-[56px] items-center gap-3 rounded-2xl border border-[var(--surface-card-border)] bg-card px-5 text-sm font-bold text-ink-primary"
+                  className="glass-surface flex min-h-[56px] items-center gap-3 rounded-2xl px-5 text-sm font-bold text-ink-primary"
                 >
                   <item.icon size={20} aria-hidden className="text-accent" />
                   <span className="flex-1">{item.label}</span>
@@ -860,7 +860,7 @@ export function AccountClient({
                     {isAr ? "العنوان الافتراضي" : "Default address"}
                   </h2>
                   {addresses.map((address) => (
-                    <div key={address.id} className="rounded-xl bg-canvas p-3">
+                    <div key={address.id} className="rounded-xl bg-white/50 p-3">
                       <p className="text-sm font-medium text-ink-primary">
                         {address.label ?? address.fullName}
                         {address.isDefault ? (
@@ -975,7 +975,7 @@ export function AccountClient({
                 <form action={signOutAction}>
                   <button
                     type="submit"
-                    className="min-h-[48px] w-full rounded-2xl border border-[var(--border-interactive)] bg-card text-sm font-semibold text-ink-primary"
+                    className="glass-surface min-h-[48px] w-full rounded-2xl text-sm font-semibold text-ink-primary"
                   >
                     {isAr ? "تسجيل الخروج" : "Sign out"}
                   </button>

@@ -37,7 +37,7 @@ export function HeroSlider({ locale, slides: slidesProp }: HeroSliderProps) {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <div className="mx-auto w-full max-w-[var(--max-width-content)] md:max-w-[1728px]">
+      <div className="relative mx-auto w-full max-w-[var(--max-width-content)] md:max-w-[1728px]">
         <div
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
@@ -55,11 +55,14 @@ export function HeroSlider({ locale, slides: slidesProp }: HeroSliderProps) {
           {/* Subtle bottom-edge scrim for CTA contrast without covering the subject */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/55 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-28 bg-gradient-to-t from-black/55 to-transparent sm:block"
           />
 
-          {/* Image-First Controls: Only ShinyButton CTA + Pagination Dots (no text overlays, no arrows) */}
-          <div className="pointer-events-none absolute inset-x-3.5 bottom-3.5 z-10 flex items-center justify-between gap-3 sm:inset-x-6 sm:bottom-6">
+        </div>
+
+        {/* CTA + dots below the banner on mobile so they never cover its
+            artwork/prices; overlay only from sm up. */}
+        <div className="mt-3 flex items-center justify-between gap-3 sm:pointer-events-none sm:absolute sm:inset-x-6 sm:bottom-6 sm:z-10 sm:mt-0">
             <div className="pointer-events-auto">
               <ShinyButton href={activeSlide.ctaHref}>
                 <span>{tHero("viewOffer")}</span>
@@ -72,14 +75,13 @@ export function HeroSlider({ locale, slides: slidesProp }: HeroSliderProps) {
               </ShinyButton>
             </div>
 
-            <div className="pointer-events-auto">
-              <SliderIndicators
+          <div className="pointer-events-auto">
+            <SliderIndicators
                 slides={slides}
                 activeIndex={activeIndex}
                 paused={paused}
                 onSelect={setActiveIndex}
               />
-            </div>
           </div>
         </div>
       </div>

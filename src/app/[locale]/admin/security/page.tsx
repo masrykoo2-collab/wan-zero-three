@@ -36,7 +36,7 @@ async function AdminSecurityContent({ locale }: { locale: string }) {
     return (
       <div className="min-h-screen bg-canvas pb-40 md:pb-16">
         <div className="mx-auto max-w-lg px-4 py-8">
-          <div className="rounded-2xl border border-[var(--surface-card-border)] bg-card p-5">
+          <div className="glass-surface rounded-2xl p-5">
             <p className="text-sm leading-relaxed text-ink-secondary">
               {gate.state === "unconfigured"
                 ? isAr

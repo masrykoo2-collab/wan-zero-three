@@ -221,8 +221,8 @@ export function AdminDashboard({ products, categories, brands, banners, gateStat
     const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), edits, customProducts: custom, deletedProductIds: deleted, settings, policies, identity, seo }, null, 2)], { type: "application/json" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "one-zero-three-admin-edits.json"; a.click(); URL.revokeObjectURL(a.href);
   };
-  const card = "rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900";
-  const input = "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800";
+  const card = "glass-surface rounded-2xl p-4 dark:border-slate-700 dark:bg-slate-900";
+  const input = "glass-input w-full rounded-xl border border-slate-300 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800";
   const saveBtn = (label: string, onClick: () => void) => <button onClick={onClick} className="mt-4 rounded-xl bg-sky-600 px-5 py-2.5 font-black text-white">{label}</button>;
 
   return (

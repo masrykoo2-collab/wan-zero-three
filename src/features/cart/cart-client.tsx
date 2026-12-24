@@ -28,7 +28,7 @@ export function CartClient({ locale }: CartClientProps) {
 
   if (itemCount === 0) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-canvas px-4 pb-32 text-center">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-6 px-4 pb-32 text-center">
         <div className="flex h-24 w-24 items-center justify-center rounded-full bg-ink-disabled/10">
           <ShoppingCart size={44} className="text-ink-muted" aria-hidden />
         </div>
@@ -51,7 +51,7 @@ export function CartClient({ locale }: CartClientProps) {
           </Link>
           <Link
             href="/category/smart-watches"
-            className="flex min-h-[48px] items-center justify-center rounded-2xl border border-[var(--border-interactive)] bg-card px-4 py-3 text-sm font-semibold text-ink-primary active:scale-95"
+            className="glass-surface flex min-h-[48px] items-center justify-center rounded-2xl px-4 py-3 text-sm font-semibold text-ink-primary active:scale-95"
           >
             {isAr ? "تصفح الساعات الذكية" : "Browse Smart Watches"}
           </Link>
@@ -61,7 +61,7 @@ export function CartClient({ locale }: CartClientProps) {
   }
 
   return (
-    <div className="min-h-screen bg-canvas pb-36 md:pb-16">
+    <div className="min-h-screen pb-36 md:pb-16">
       {/* Header */}
       <div className="sticky top-0 z-30 flex items-center gap-3 border-b border-[var(--surface-card-border)] glass px-4 py-3">
         <button
@@ -99,7 +99,7 @@ export function CartClient({ locale }: CartClientProps) {
             return (
               <div
                 key={lineKey}
-                className="flex gap-3 rounded-2xl border border-[var(--surface-card-border)] bg-card p-3"
+                className="glass-surface flex gap-3 rounded-2xl p-3"
               >
                 {/* Image */}
                 <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-xl bg-canvas">
@@ -155,7 +155,7 @@ export function CartClient({ locale }: CartClientProps) {
 
         {/* Summary sidebar */}
         <div className="w-full flex-shrink-0 lg:w-72">
-          <div className="sticky top-20 flex flex-col gap-4 rounded-2xl border border-[var(--surface-card-border)] bg-card p-5">
+          <div className="glass-surface-strong sticky top-20 flex flex-col gap-4 rounded-2xl p-5">
             <h2 className="text-base font-bold text-ink-primary">
               {isAr ? "ملخص الطلب" : "Order Summary"}
             </h2>

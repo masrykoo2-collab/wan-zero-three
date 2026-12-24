@@ -14,9 +14,9 @@ import {
 } from "@/lib/commerce/wallet";
 
 const inputCls =
-  "w-full rounded-xl border border-[var(--border-interactive)] bg-canvas px-3 py-2.5 text-sm text-ink-primary outline-none focus:border-accent";
+  "glass-input w-full rounded-xl border border-[var(--border-interactive)] px-3 py-2.5 text-sm text-ink-primary outline-none focus:border-accent";
 const cardCls =
-  "flex flex-col gap-3 rounded-2xl border border-[var(--surface-card-border)] bg-card p-5";
+  "glass-surface flex flex-col gap-3 rounded-2xl p-5";
 
 type WalletState =
   | { kind: "loading" }
@@ -140,7 +140,7 @@ export function WalletSection({ locale }: { locale: string }) {
         </p>
       ) : (
         <>
-          <div className="flex items-center justify-between rounded-xl bg-canvas p-3">
+          <div className="flex items-center justify-between rounded-xl bg-white/50 p-3">
             <span className="text-sm text-ink-secondary">
               {isAr ? "رصيد المحفظة" : "Wallet balance"}
             </span>
@@ -202,7 +202,7 @@ export function WalletSection({ locale }: { locale: string }) {
               {state.transactions.map((tx) => (
                 <li
                   key={tx.id}
-                  className="flex items-center justify-between gap-3 rounded-xl bg-canvas px-3 py-2"
+                  className="flex items-center justify-between gap-3 rounded-xl bg-white/50 px-3 py-2"
                 >
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-medium text-ink-primary">

@@ -218,7 +218,7 @@ export function AdminAuthClient({
           </p>
         </div>
 
-        <div className="flex flex-col gap-3 rounded-2xl border border-[var(--surface-card-border)] bg-card p-5">
+        <div className="glass-surface flex flex-col gap-3 rounded-2xl p-5">
           {error ? (
             <p
               role="alert"

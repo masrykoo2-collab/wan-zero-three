@@ -110,8 +110,8 @@ export function ProductCard({ product, locale, href, className }: ProductCardPro
   return (
     <article
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-2xl border border-[var(--surface-card-border)] bg-card",
-        "shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-elevated)]",
+        "glass-surface group relative flex flex-col overflow-hidden rounded-2xl",
+        "transition-shadow hover:shadow-[var(--shadow-glass-hover)]",
         className
       )}
     >
@@ -150,7 +150,7 @@ export function ProductCard({ product, locale, href, className }: ProductCardPro
             }),
           )
         }
-        className="absolute end-2 top-2 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-card/90 shadow-[var(--shadow-card)]"
+        className="absolute end-2 top-2 z-10 flex h-10 w-10 items-center justify-center glass-surface-strong rounded-full"
       >
         <Heart
           size={18}

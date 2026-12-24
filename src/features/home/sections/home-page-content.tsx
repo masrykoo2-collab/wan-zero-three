@@ -62,7 +62,7 @@ export async function HomePageContent({ locale }: HomePageContentProps) {
   const slides = bannerSlides(banners);
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col pb-10 md:pb-0">
         {/* B. Main Hero Slider (DB banners when present, else static slides) */}
         <HeroSlider locale={locale} slides={slides.length ? slides : undefined} />
 

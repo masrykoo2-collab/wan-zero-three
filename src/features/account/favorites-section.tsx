@@ -13,7 +13,7 @@ import {
 } from "@/store/favorites";
 
 const cardCls =
-  "flex flex-col gap-3 rounded-2xl border border-[var(--surface-card-border)] bg-card p-5";
+  "glass-surface flex flex-col gap-3 rounded-2xl p-5";
 
 /**
  * «المفضلة»: products the customer loved (heart on the product
@@ -46,7 +46,7 @@ export function FavoritesSection({ locale }: { locale: string }) {
           {items.map((item) => (
             <li
               key={item.id}
-              className="flex items-center gap-3 rounded-xl bg-canvas p-3"
+              className="flex items-center gap-3 rounded-xl bg-white/50 p-3"
             >
               <Link
                 href={`/product/${item.slug}`}

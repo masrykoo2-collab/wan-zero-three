@@ -13,6 +13,7 @@ import {
   CheckCircle,
   Wallet,
   WhatsappLogo,
+  Package,
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils/cn";
 import { useCart } from "@/store/cart";
@@ -103,6 +104,34 @@ function getFieldError(key: FieldKey, val: string, isAr: boolean): string {
     default:
       return "";
   }
+}
+
+/** Order-summary thumbnail: a designed placeholder replaces a missing or
+ *  failed product image, so the browser broken-image icon never shows. */
+export function CheckoutItemThumb({ src, alt }: { src: string; alt: string }) {
+  const [failed, setFailed] = useState(false);
+  if (!src.trim() || failed) {
+    return (
+      <div
+        data-testid="checkout-item-placeholder"
+        role="img"
+        aria-label={alt}
+        className="flex h-full w-full items-center justify-center bg-[linear-gradient(145deg,rgba(15,118,110,0.16),rgba(255,255,255,0.65)_55%,rgba(100,116,139,0.14))] text-accent"
+      >
+        <Package size={22} weight="duotone" aria-hidden />
+      </div>
+    );
+  }
+  return (
+    <Image
+      src={src}
+      alt={alt}
+      fill
+      sizes="48px"
+      className="object-cover"
+      onError={() => setFailed(true)}
+    />
+  );
 }
 
 // ── Field wrapper (module scope so inputs keep their identity) ─────────────
@@ -520,7 +549,7 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
   const inputCls = (state: FieldState) =>
     cn(
       "w-full rounded-xl border px-3 py-3 text-sm text-ink-primary placeholder:text-ink-muted",
-      "bg-card outline-none transition-all",
+      "glass-input outline-none transition-all",
       state === "idle" &&
         "border-[var(--border-interactive)] focus:border-accent focus:ring-2 focus:ring-accent/20",
       state === "valid" && "border-success bg-success/5 focus:ring-2 focus:ring-success/20",
@@ -531,7 +560,7 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
 
   if (items.length === 0) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-5 bg-canvas px-4 pb-32 text-center">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-5 px-4 pb-44 text-center">
         <div className="flex h-20 w-20 items-center justify-center rounded-full bg-ink-disabled/10">
           <Truck size={36} className="text-ink-muted" aria-hidden />
         </div>
@@ -556,7 +585,7 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
   }
 
   return (
-    <div className="min-h-screen bg-canvas pb-32 md:pb-16">
+    <div className="min-h-screen pb-44 md:pb-16">
       {/* Header */}
       <div className="sticky top-0 z-30 flex items-center gap-3 border-b border-[var(--surface-card-border)] glass px-4 py-3">
         <button
@@ -576,7 +605,7 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
         <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-6 lg:flex-row-reverse lg:gap-8">
           {/* Order summary sidebar */}
           <div className="w-full flex-shrink-0 lg:w-72">
-            <div className="flex flex-col gap-4 rounded-2xl border border-[var(--surface-card-border)] bg-card p-4">
+            <div className="glass-surface-strong flex flex-col gap-4 rounded-2xl p-4">
               <h2 className="text-sm font-bold text-ink-primary">
                 {isAr ? "ملخص الطلب" : "Order Summary"}
               </h2>
@@ -591,7 +620,7 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
                       className="flex items-center gap-2"
                     >
                       <div className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-lg bg-canvas">
-                        <Image src={item.image} alt={name} fill sizes="48px" className="object-cover" />
+                        <CheckoutItemThumb src={item.image} alt={name} />
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="line-clamp-1 text-xs font-medium text-ink-primary">{name}</p>
@@ -670,7 +699,7 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
                   className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 ${
                     useWallet
                       ? "border-accent bg-accent/5"
-                      : "border-[var(--surface-card-border)] bg-canvas"
+                      : "border-white/70 bg-white/50"
                   } ${expectedWalletDiscount <= 0 ? "cursor-not-allowed opacity-60" : ""}`}
                 >
                   <input
@@ -701,7 +730,7 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
                 </label>
               ) : null}
 
-              <div className="flex gap-2 rounded-xl border border-[var(--surface-card-border)] bg-canvas p-3">
+              <div className="flex gap-2 rounded-xl border border-white/70 bg-white/50 p-3">
                 <Truck size={16} className="mt-0.5 flex-shrink-0 text-ink-secondary" aria-hidden />
                 <p className="text-xs leading-relaxed text-ink-secondary">
                   {isAr
@@ -715,7 +744,7 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
           {/* Form */}
           <div className="flex flex-1 flex-col gap-5">
             {/* Personal info section */}
-            <div className="flex flex-col gap-4 rounded-2xl border border-[var(--surface-card-border)] bg-card p-5">
+            <div className="glass-surface flex flex-col gap-4 rounded-2xl p-5">
               <div className="flex items-center gap-2">
                 <User size={18} className="text-accent" aria-hidden />
                 <h2 className="text-sm font-bold text-ink-primary">
@@ -796,7 +825,7 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
             </div>
 
             {/* Address section */}
-            <div className="flex flex-col gap-4 rounded-2xl border border-[var(--surface-card-border)] bg-card p-5">
+            <div className="glass-surface flex flex-col gap-4 rounded-2xl p-5">
               <div className="flex items-center gap-2">
                 <MapPin size={18} className="text-accent" aria-hidden />
                 <h2 className="text-sm font-bold text-ink-primary">
@@ -805,7 +834,7 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
               </div>
 
               {prefilled ? (
-                <p className="rounded-xl bg-canvas p-3 text-xs leading-relaxed text-ink-secondary">
+                <p className="rounded-xl bg-white/50 p-3 text-xs leading-relaxed text-ink-secondary">
                   {isAr
                     ? "عبّينا بياناتك من عنوانك الافتراضي. تعديلها هنا للطلب ده بس ومش هيغيّر عنوانك الافتراضي، إلا لو علّمت على اختيار الحفظ تحت."
                     : "We filled this in from your default address. Editing here affects this order only and does not change your default address, unless you tick the save option below."}
@@ -969,7 +998,7 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
               </Field>
 
               {signedIn ? (
-                <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[var(--surface-card-border)] bg-canvas p-3">
+                <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/70 bg-white/50 p-3">
                   <input
                     type="checkbox"
                     checked={saveAsDefault}
@@ -991,7 +1020,7 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
             </div>
 
             {/* Payment method notice */}
-            <div className="flex gap-3 rounded-2xl border border-[var(--surface-card-border)] bg-card p-5">
+            <div className="glass-surface flex gap-3 rounded-2xl p-5">
               <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-accent/10">
                 <CreditCard size={20} className="text-accent" aria-hidden />
               </div>
