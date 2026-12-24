@@ -1,11 +1,16 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
+export interface DashVariant {
+  id?: string; labelAr: string; labelEn: string;
+  priceOverride: number | null; stock: number; colorHex: string; isActive: boolean;
+}
 export interface DashProductFull {
   id: string; slug: string; name: string; category: string; brand: string;
   price: number; inStock: boolean; image: string; imagesList: string[];
   description: string; video: string; featured: boolean; bestSeller: boolean;
   relatedIds: string[]; videoCoverMobile: string; videoCoverDesktop: string;
+  variants: DashVariant[];
 }
 interface Opt { value: string; label: string; }
 interface Props {
@@ -23,15 +28,31 @@ const readFiles = (files: FileList | null, cb: (urls: string[]) => void) => {
 };
 
 export function ProductForm({ initial, categories, brands, allProducts, onSave, onClose }: Props) {
-  const [f, setF] = useState<DashProductFull>(() => initial ?? {
+  const [f, setF] = useState<DashProductFull>(() => initial ? { ...initial, variants: initial.variants ?? [] } : {
     id: `local-${Date.now()}`, slug: "", name: "", category: categories[0]?.value ?? "", brand: brands[0]?.value ?? "",
     price: 0, inStock: false, image: "", imagesList: [], description: "", video: "",
     featured: false, bestSeller: false, relatedIds: [], videoCoverMobile: "", videoCoverDesktop: "",
+    variants: [],
   });
   const [relQuery, setRelQuery] = useState("");
+  // Existing product: the DB rows are the truth (stock/price/color per
+  // variant), not the static catalog the dashboard list was built from.
+  useEffect(() => {
+    if (!initial || initial.id.startsWith("local-")) return;
+    let live = true;
+    fetch(`/api/admin/products?productId=${encodeURIComponent(initial.id)}`)
+      .then(async (res) => (res.ok ? res.json() : null))
+      .then((data: { variants?: DashVariant[] } | null) => {
+        if (live && data?.variants) setF((p) => ({ ...p, variants: data.variants ?? [] }));
+      })
+      .catch(() => {});
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const set = (patch: Partial<DashProductFull>) => setF((p) => ({ ...p, ...patch }));
   const relCandidates = allProducts.filter((p) => p.id !== f.id && (!relQuery || p.name.includes(relQuery))).slice(0, 8);
-  const valid = f.name.trim() && f.category && f.price > 0;
+  const valid = f.name.trim() && f.category && f.price > 0
+    && f.variants.every((v) => v.labelAr.trim());
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 p-3 md:p-6" role="dialog" aria-modal="true">
@@ -83,6 +104,30 @@ export function ProductForm({ initial, categories, brands, allProducts, onSave, 
               <label key={key} className="flex items-center gap-2 rounded-xl bg-slate-100 px-3 py-2.5 text-sm font-bold dark:bg-slate-800">
                 <input type="checkbox" checked={f[key]} onChange={(e) => set({ [key]: e.target.checked })} /> {lbl}</label>
             ))}
+          </div>
+
+          <div className="md:col-span-2">
+            <span className={label}>متغيرات المنتج (مقاس / لون)</span>
+            <p className="mt-1 text-xs text-slate-500">كل متغير بيظهر للعميل يختاره في صفحة المنتج. السعر الفاضي = سعر المنتج الأساسي. لو مفيش متغيرات خالص هيتستخدم المتغير الافتراضي.</p>
+            <div className="mt-2 grid gap-2">
+              {f.variants.map((v, i) => (
+                <div key={i} className="grid gap-2 rounded-xl bg-slate-100 p-3 dark:bg-slate-800 sm:grid-cols-2 lg:grid-cols-4">
+                  <label className="text-xs font-bold">الاسم بالعربي *<input className={`${input} mt-1`} value={v.labelAr} placeholder="مثال: أسود / مقاس L" onChange={(e) => set({ variants: f.variants.map((x, j) => j === i ? { ...x, labelAr: e.target.value } : x) })} /></label>
+                  <label className="text-xs font-bold">الاسم بالإنجليزي<input dir="ltr" className={`${input} mt-1`} value={v.labelEn} placeholder="Black / Size L" onChange={(e) => set({ variants: f.variants.map((x, j) => j === i ? { ...x, labelEn: e.target.value } : x) })} /></label>
+                  <label className="text-xs font-bold">سعر المتغير (ج.م)<input type="number" min={0} className={`${input} mt-1`} value={v.priceOverride ?? ""} placeholder={String(f.price || "")} onChange={(e) => set({ variants: f.variants.map((x, j) => j === i ? { ...x, priceOverride: e.target.value === "" ? null : Number(e.target.value) } : x) })} /></label>
+                  <label className="text-xs font-bold">المخزون<input type="number" min={0} className={`${input} mt-1`} value={v.stock} onChange={(e) => set({ variants: f.variants.map((x, j) => j === i ? { ...x, stock: Math.max(0, Number(e.target.value) || 0) } : x) })} /></label>
+                  <label className="text-xs font-bold">لون المتغير (اختياري)
+                    <span className="mt-1 flex items-center gap-2">
+                      <input type="color" aria-label="اختيار اللون" className="h-10 w-12 shrink-0 cursor-pointer rounded-lg border border-slate-300 bg-white p-1 dark:border-slate-600 dark:bg-slate-800" value={/^#[0-9a-fA-F]{6}$/.test(v.colorHex) ? v.colorHex : "#000000"} onChange={(e) => set({ variants: f.variants.map((x, j) => j === i ? { ...x, colorHex: e.target.value } : x) })} />
+                      <input dir="ltr" className={input} value={v.colorHex} placeholder="#111111" onChange={(e) => set({ variants: f.variants.map((x, j) => j === i ? { ...x, colorHex: e.target.value } : x) })} />
+                      {v.colorHex && <button type="button" className="shrink-0 text-xs font-bold text-red-600" onClick={() => set({ variants: f.variants.map((x, j) => j === i ? { ...x, colorHex: "" } : x) })}>من غير لون</button>}
+                    </span></label>
+                  <label className="flex items-end gap-2 pb-2 text-sm font-bold"><input type="checkbox" checked={v.isActive} onChange={(e) => set({ variants: f.variants.map((x, j) => j === i ? { ...x, isActive: e.target.checked } : x) })} /> ظاهر للعميل</label>
+                  <span className="flex items-end pb-1"><button type="button" className="rounded-lg bg-red-600 px-3 py-2 text-xs font-bold text-white" onClick={() => set({ variants: f.variants.filter((_, j) => j !== i) })}>حذف المتغير</button></span>
+                </div>
+              ))}
+            </div>
+            <button type="button" className="mt-2 rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-black text-white" onClick={() => set({ variants: [...f.variants, { labelAr: "", labelEn: "", priceOverride: null, stock: 0, colorHex: "", isActive: true }] })}>+ إضافة متغير</button>
           </div>
 
           <div className="md:col-span-2">

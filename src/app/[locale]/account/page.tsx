@@ -66,6 +66,8 @@ async function AccountContent({ locale }: { locale: string }) {
           ? metadata.governorate
           : null,
       area: typeof metadata.area === "string" ? metadata.area : null,
+      avatarUrl:
+        typeof metadata.avatar_url === "string" ? metadata.avatar_url : null,
     };
     // Read through the customer's own session + RLS (own profile,
     // addresses and orders only). No DATABASE_URL dependency: a wrong
@@ -73,10 +75,18 @@ async function AccountContent({ locale }: { locale: string }) {
     const supabase = await createSupabaseServerClient();
     if (supabase && typeof claims.sub === "string") {
       try {
-        const [profile, addressRows, orderRows] = await Promise.all([
+        const [profile, avatar, addressRows, orderRows] = await Promise.all([
           supabase
             .from("profiles")
-            .select("full_name,phone")
+            .select("full_name,phone,governorate,area")
+            .eq("id", claims.sub)
+            .maybeSingle(),
+          // Separate query: avatar_url arrives with migration 0012, so
+          // before it is applied this errors alone and the rest of the
+          // profile still loads (metadata avatar_url is the fallback).
+          supabase
+            .from("profiles")
+            .select("avatar_url")
             .eq("id", claims.sub)
             .maybeSingle(),
           supabase
@@ -97,7 +107,12 @@ async function AccountContent({ locale }: { locale: string }) {
             ...user,
             fullName: profile.data.full_name ?? user.fullName,
             phone: profile.data.phone ?? user.phone,
+            governorate: profile.data.governorate ?? user.governorate,
+            area: profile.data.area ?? user.area,
           };
+        }
+        if (avatar.data?.avatar_url) {
+          user = { ...user, avatarUrl: avatar.data.avatar_url };
         }
         addresses = (addressRows.data ?? []).map((a) => ({
           id: a.id,

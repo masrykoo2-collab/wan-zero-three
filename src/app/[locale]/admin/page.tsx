@@ -40,6 +40,13 @@ async function AdminContent({ locale }: { locale: string }) {
         description: p.longDescription?.ar ?? p.shortDescription?.ar ?? "",
         featured: Boolean(p.featured), bestSeller: Boolean((p.salesCount ?? 0) > 0),
         relatedIds: [], videoCoverMobile: p.reviewCoverImage ?? "", videoCoverDesktop: p.reviewCoverImage ?? "",
+        // Static-catalog variants as the starting point; the form
+        // replaces them with the live DB rows when it opens.
+        variants: p.variants.map((v) => ({
+          id: v.id, labelAr: v.label.ar, labelEn: v.label.en,
+          priceOverride: v.price ?? null, stock: v.inStock ? 5 : 0,
+          colorHex: v.colorHex ?? "", isActive: true,
+        })),
         images: 1 + (p.gallery?.filter((g) => g !== p.image).length ?? 0),
       }))}
       categories={CATEGORIES.map((c) => ({ slug: c.slug, name: c.name.ar, count: count((p) => p.categorySlug === c.slug), brands: getBrandsByCategory(c.slug).length }))}

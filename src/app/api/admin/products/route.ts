@@ -30,6 +30,15 @@ interface ProductPayload {
   imagesList: string[];
   videoCoverMobile: string;
   videoCoverDesktop: string;
+  variants?: Array<{
+    id?: string;
+    labelAr: string;
+    labelEn?: string;
+    priceOverride?: number | null;
+    stock?: number;
+    colorHex?: string;
+    isActive?: boolean;
+  }>;
 }
 
 function badOrigin(request: NextRequest): boolean {
@@ -57,6 +66,40 @@ async function requireAdmin() {
 
 const isHttpUrl = (v: unknown): v is string =>
   typeof v === "string" && /^https?:\/\//.test(v);
+
+/** Live variant rows for one product, so the dashboard form edits the
+ *  DB truth (stock/price/color per variant), not the static catalog. */
+export async function GET(request: NextRequest) {
+  const auth = await requireAdmin();
+  if ("response" in auth) return auth.response;
+  const productId = request.nextUrl.searchParams.get("productId");
+  if (!productId) {
+    return NextResponse.json({ error: "invalid id" }, { status: 400 });
+  }
+  const { data, error } = await auth.supabase
+    .from("product_variants")
+    .select("id,label_ar,label_en,price_override,stock_on_hand,color_hex,is_active,sort_order")
+    .eq("product_id", productId)
+    .order("sort_order");
+  if (error) {
+    return NextResponse.json(
+      { error: `product_variants: ${error.message}` },
+      { status: 502 },
+    );
+  }
+  return NextResponse.json({
+    variants: (data ?? []).map((v) => ({
+      id: v.id,
+      labelAr: v.label_ar ?? "",
+      labelEn: v.label_en ?? "",
+      priceOverride:
+        v.price_override === null ? null : Number(v.price_override),
+      stock: Number(v.stock_on_hand) || 0,
+      colorHex: v.color_hex ?? "",
+      isActive: Boolean(v.is_active),
+    })),
+  });
+}
 
 export async function POST(request: NextRequest) {
   if (badOrigin(request)) {
@@ -109,43 +152,113 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Default variant carries price + availability for the storefront view.
-  const variantId = `${id}-default`;
-  const { data: existingVariant } = await supabase
-    .from("product_variants")
-    .select("id,stock_on_hand")
-    .eq("product_id", id)
-    .order("sort_order")
-    .limit(1)
-    .maybeSingle();
-  const variantRow: Record<string, string | number | boolean> = existingVariant
-    ? {
-        id: existingVariant.id as string,
-        product_id: id,
-        price_override: p.price,
-        stock_on_hand: p.inStock
-          ? Math.max(1, Number(existingVariant.stock_on_hand) || 0)
-          : 0,
-        is_active: true,
-        updated_at: new Date().toISOString(),
-      }
-    : {
+  // Variants (size/color) from the dashboard form go to the existing
+  // product_variants table; the storefront reads them through
+  // public_product_variants, so a saved variant is selectable on the
+  // product page immediately. No variants in the payload (or an empty
+  // list) keeps the old behaviour: one default variant carries the
+  // product price + availability.
+  const formVariants = (p.variants ?? []).filter((v) => v.labelAr?.trim());
+  if (formVariants.length > 0) {
+    const { data: existingRows } = await supabase
+      .from("product_variants")
+      .select("id,reserved_quantity")
+      .eq("product_id", id);
+    const reservedById = new Map(
+      (existingRows ?? []).map((r) => [r.id as string, Number(r.reserved_quantity) || 0]),
+    );
+    const slugPart = (v: (typeof formVariants)[number], i: number) =>
+      (v.labelEn || v.labelAr)
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") || `v${i + 1}`;
+    const usedIds = new Set<string>();
+    const rows = formVariants.map((v, i) => {
+      // Keep a real DB id; namespace anything else (static-catalog ids
+      // like "black" would collide across products on the PK).
+      let variantId =
+        v.id && reservedById.has(v.id) ? v.id : `${id}-${slugPart(v, i)}`;
+      while (usedIds.has(variantId)) variantId = `${variantId}-${i + 1}`;
+      usedIds.add(variantId);
+      const stock = Math.max(0, Math.floor(Number(v.stock) || 0));
+      return {
         id: variantId,
         product_id: id,
-        label_ar: "الافتراضي",
-        label_en: "Default",
-        price_override: p.price,
-        stock_on_hand: p.inStock ? 5 : 0,
-        is_active: true,
+        label_ar: v.labelAr.trim(),
+        label_en: v.labelEn?.trim() || v.labelAr.trim(),
+        price_override:
+          v.priceOverride === null || v.priceOverride === undefined || !(Number(v.priceOverride) > 0)
+            ? null
+            : Number(v.priceOverride),
+        // Never below what is already reserved (DB check constraint).
+        stock_on_hand: Math.max(stock, reservedById.get(variantId) ?? 0),
+        color_hex:
+          v.colorHex && /^#[0-9a-fA-F]{6}$/.test(v.colorHex.trim())
+            ? v.colorHex.trim()
+            : null,
+        sort_order: i,
+        is_active: v.isActive !== false,
+        updated_at: new Date().toISOString(),
       };
-  const { error: variantError } = await supabase
-    .from("product_variants")
-    .upsert(variantRow, { onConflict: "id" });
-  if (variantError) {
-    return NextResponse.json(
-      { error: `product_variants: ${variantError.message}` },
-      { status: 502 },
-    );
+    });
+    const { error: variantsError } = await supabase
+      .from("product_variants")
+      .upsert(rows, { onConflict: "id" });
+    if (variantsError) {
+      return NextResponse.json(
+        { error: `product_variants: ${variantsError.message}` },
+        { status: 502 },
+      );
+    }
+    // Rows the form no longer lists are hidden, not deleted, so past
+    // orders keep their variant reference.
+    const removedIds = [...reservedById.keys()].filter((x) => !usedIds.has(x));
+    if (removedIds.length > 0) {
+      await supabase
+        .from("product_variants")
+        .update({ is_active: false, updated_at: new Date().toISOString() })
+        .in("id", removedIds);
+    }
+  } else {
+    // Default variant carries price + availability for the storefront view.
+    const variantId = `${id}-default`;
+    const { data: existingVariant } = await supabase
+      .from("product_variants")
+      .select("id,stock_on_hand")
+      .eq("product_id", id)
+      .order("sort_order")
+      .limit(1)
+      .maybeSingle();
+    const variantRow: Record<string, string | number | boolean> = existingVariant
+      ? {
+          id: existingVariant.id as string,
+          product_id: id,
+          price_override: p.price,
+          stock_on_hand: p.inStock
+            ? Math.max(1, Number(existingVariant.stock_on_hand) || 0)
+            : 0,
+          is_active: true,
+          updated_at: new Date().toISOString(),
+        }
+      : {
+          id: variantId,
+          product_id: id,
+          label_ar: "الافتراضي",
+          label_en: "Default",
+          price_override: p.price,
+          stock_on_hand: p.inStock ? 5 : 0,
+          is_active: true,
+        };
+    const { error: variantError } = await supabase
+      .from("product_variants")
+      .upsert(variantRow, { onConflict: "id" });
+    if (variantError) {
+      return NextResponse.json(
+        { error: `product_variants: ${variantError.message}` },
+        { status: 502 },
+      );
+    }
   }
 
   // Images: only stored http(s) URLs (R2 originals). Data URLs from the

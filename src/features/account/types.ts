@@ -5,6 +5,7 @@ export interface AccountUserView {
   phone: string | null;
   governorate: string | null;
   area: string | null;
+  avatarUrl: string | null;
 }
 
 export interface AccountAddressView {
