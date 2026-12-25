@@ -4,6 +4,7 @@ import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
 import { BROWSE_CATEGORIES } from "@/lib/commerce/data/categories";
 import { getProductsByCategory } from "@/lib/commerce/data/products";
 import { cn } from "@/lib/utils/cn";
+import { CategoryIcon } from "@/features/home/components/category-section/category-icon";
 
 interface CategoryIndexProps {
   locale: string;
@@ -78,7 +79,10 @@ export function CategoryIndex({ locale }: CategoryIndexProps) {
                 </div>
 
                 <div className="flex flex-1 flex-col gap-1 p-4">
-                  <h2 className="text-base font-bold text-ink-primary">
+                  <h2 className="flex items-center gap-2 text-base font-bold text-ink-primary">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-canvas text-accent">
+                      <CategoryIcon iconKey={category.icon} />
+                    </span>
                     {name}
                   </h2>
                   <p className="line-clamp-2 text-sm leading-relaxed text-ink-secondary">

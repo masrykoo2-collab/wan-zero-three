@@ -8,6 +8,7 @@ import { Link } from "@/lib/i18n/navigation";
 import { formatMoney } from "@/lib/commerce/format";
 import type { Locale } from "@/lib/i18n/routing";
 import type { HomeCategoryItem } from "../category-section";
+import { CategoryIcon } from "../category-section/category-icon";
 
 interface SearchResult {
   id: string;
@@ -106,7 +107,7 @@ export function SearchModal({
           (cat.label.ar.toLowerCase().includes(trimmed) ||
             cat.label.en.toLowerCase().includes(trimmed))
       )
-    : categories.slice(0, 8);
+    : categories;
   const filteredProducts =
     trimmed && searchState.forQuery === trimmedQuery ? searchState.results : [];
   const searchFailed =
@@ -123,7 +124,7 @@ export function SearchModal({
         className="absolute inset-0 bg-ink-primary/45 backdrop-blur-sm"
         onClick={onClose}
       />
-      <div className="glass relative w-full max-w-lg rounded-2xl p-4 shadow-[var(--shadow-overlay)] sm:p-5">
+      <div className="glass relative max-h-[85dvh] w-full max-w-lg overflow-y-auto rounded-2xl p-4 shadow-[var(--shadow-overlay)] sm:p-5">
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
             <MagnifyingGlass
@@ -199,6 +200,7 @@ export function SearchModal({
                 onClick={onClose}
                 className="text-label-sm inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-card-border bg-card px-3.5 text-ink-primary transition-colors hover:border-accent hover:text-accent active:scale-[0.98]"
               >
+                <CategoryIcon iconKey={cat.icon} />
                 <span>{cat.label[locale]}</span>
                 <ArrowUpRight size={14} className="rtl:-scale-x-100" aria-hidden="true" />
               </Link>

@@ -69,7 +69,7 @@ export function ProductDetailClient({
   const gallery = [...new Set([product.image, ...(product.gallery ?? [])])];
   // Description blocks come from the dashboard (migration 0019); a block
   // with no text in either locale and no image is hidden entirely.
-  const visibleBlocks = descriptionBlocks
+  const dashboardBlocks = descriptionBlocks
     .slice(0, 3)
     .map((block) => ({
       sortOrder: block.sortOrder,
@@ -77,8 +77,19 @@ export function ProductDetailClient({
         (isAr ? block.body.en : block.body.ar)?.trim() ||
         "",
       image: block.imageUrl?.trim() || "",
+      isTest: false,
     }))
     .filter((block) => block.text || block.image);
+  // No dashboard blocks yet: two TEST blocks (description text + 16:9
+  // image, then a second pair under the explanation video) so the
+  // layout is visible; real dashboard blocks replace them entirely.
+  const testImage = product.image || gallery[0] || "";
+  const visibleBlocks = dashboardBlocks.length > 0
+    ? dashboardBlocks
+    : [
+        { sortOrder: 1, text: longDesc, image: testImage, isTest: true },
+        { sortOrder: 2, text: shortDesc, image: testImage, isTest: true },
+      ].filter((block) => block.text || block.image);
 
   function addSelection() {
     if (!inStock) return;
@@ -313,13 +324,19 @@ export function ProductDetailClient({
         </div>
 
         {/* Description blocks: after explanation video, before related.
-            Each block is its text, then its banner image. */}
+            Each block is its text, then its 16:9 banner image. TEST
+            blocks show only while the dashboard has none. */}
         {visibleBlocks.length > 0 && (
           <div className="mt-4 flex flex-col gap-8">
             {visibleBlocks.map((block) => (
               <section key={block.sortOrder} aria-label={isAr ? `وصف المنتج ${block.sortOrder}` : `Product description ${block.sortOrder}`}>
-                <h2 className="mb-2 text-base font-bold text-ink-primary">
+                <h2 className="mb-2 flex items-center gap-2 text-base font-bold text-ink-primary">
                   {isAr ? "وصف المنتج" : "Product description"}
+                  {block.isTest && (
+                    <span className="rounded-full bg-ink-primary/80 px-2 py-0.5 text-[11px] font-bold text-white" dir="ltr">
+                      TEST
+                    </span>
+                  )}
                 </h2>
                 {block.text && (
                   <p className="mb-3 whitespace-pre-line text-sm leading-relaxed text-ink-secondary">{block.text}</p>
@@ -333,6 +350,11 @@ export function ProductDetailClient({
                       sizes="(max-width: 640px) 100vw, 1152px"
                       className="object-contain"
                     />
+                    {block.isTest && (
+                      <span className="absolute start-2 top-2 rounded-full bg-ink-primary/80 px-2.5 py-0.5 text-[11px] font-bold text-white" dir="ltr">
+                        TEST
+                      </span>
+                    )}
                   </div>
                 )}
               </section>

@@ -154,7 +154,7 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-1">
       <label htmlFor={id} className="text-sm font-medium text-ink-primary">
         {label}
         {required && (
@@ -548,7 +548,7 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
 
   const inputCls = (state: FieldState) =>
     cn(
-      "w-full rounded-xl border px-3 py-3 text-sm text-ink-primary placeholder:text-ink-muted",
+      "w-full rounded-xl border px-3 py-2.5 text-base text-ink-primary placeholder:text-ink-muted sm:text-sm",
       "glass-input outline-none transition-all",
       state === "idle" &&
         "border-[var(--border-interactive)] focus:border-accent focus:ring-2 focus:ring-accent/20",
@@ -560,7 +560,7 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
 
   if (items.length === 0) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-5 px-4 pb-44 text-center">
+      <div className="flex min-h-[70dvh] flex-col items-center justify-center gap-4 px-4 pb-28 text-center">
         <div className="flex h-20 w-20 items-center justify-center rounded-full bg-ink-disabled/10">
           <Truck size={36} className="text-ink-muted" aria-hidden />
         </div>
@@ -585,7 +585,7 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
   }
 
   return (
-    <div className="min-h-screen pb-44 md:pb-16">
+    <div className="pb-28 md:pb-10">
       {/* Header */}
       <div className="sticky top-0 z-30 flex items-center gap-3 border-b border-[var(--surface-card-border)] glass px-4 py-3">
         <button
@@ -602,7 +602,7 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
       </div>
 
       <form onSubmit={submit} noValidate>
-        <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-6 lg:flex-row-reverse lg:gap-8">
+        <div className="mx-auto flex max-w-4xl flex-col gap-4 px-4 py-4 lg:flex-row-reverse lg:gap-8 lg:py-6">
           {/* Order summary sidebar */}
           <div className="w-full flex-shrink-0 lg:w-72">
             <div className="glass-surface-strong flex flex-col gap-4 rounded-2xl p-4">
@@ -751,9 +751,9 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
           </div>
 
           {/* Form */}
-          <div className="flex flex-1 flex-col gap-5">
+          <div className="flex flex-1 flex-col gap-3 sm:gap-4">
             {/* Personal info section */}
-            <div className="glass-surface flex flex-col gap-4 rounded-2xl p-5">
+            <div className="glass-surface flex flex-col gap-3 rounded-2xl p-4">
               <div className="flex items-center gap-2">
                 <User size={18} className="text-accent" aria-hidden />
                 <h2 className="text-sm font-bold text-ink-primary">
@@ -773,6 +773,7 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
                   id="fullName"
                   type="text"
                   autoComplete="name"
+                  enterKeyHint="next"
                   value={form.fullName}
                   onChange={(e) => update("fullName", e.target.value)}
                   onBlur={() => blur("fullName")}
@@ -797,6 +798,7 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
                     type="tel"
                     inputMode="numeric"
                     autoComplete="tel"
+                    enterKeyHint="next"
                     dir="ltr"
                     maxLength={11}
                     value={form.phone}
@@ -834,7 +836,7 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
             </div>
 
             {/* Address section */}
-            <div className="glass-surface flex flex-col gap-4 rounded-2xl p-5">
+            <div className="glass-surface flex flex-col gap-3 rounded-2xl p-4">
               <div className="flex items-center gap-2">
                 <MapPin size={18} className="text-accent" aria-hidden />
                 <h2 className="text-sm font-bold text-ink-primary">
@@ -964,8 +966,9 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
               >
                 <textarea
                   id="address"
-                  rows={3}
+                  rows={2}
                   autoComplete="street-address"
+                  enterKeyHint="next"
                   value={form.address}
                   onChange={(e) => update("address", e.target.value)}
                   onBlur={() => blur("address")}
@@ -993,7 +996,7 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
               >
                 <textarea
                   id="notes"
-                  rows={2}
+                  rows={1}
                   maxLength={500}
                   value={form.notes}
                   onChange={(e) => update("notes", e.target.value)}
@@ -1029,7 +1032,7 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
             </div>
 
             {/* Payment method notice */}
-            <div className="glass-surface flex gap-3 rounded-2xl p-5">
+            <div className="glass-surface flex gap-3 rounded-2xl p-4">
               <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-accent/10">
                 <CreditCard size={20} className="text-accent" aria-hidden />
               </div>
@@ -1046,7 +1049,7 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
             </div>
 
             {/* Handoff notice */}
-            <div className="flex gap-3 rounded-2xl border border-accent/20 bg-accent/5 p-5">
+            <div className="flex gap-3 rounded-2xl border border-accent/20 bg-accent/5 p-4">
               <WhatsappLogo size={20} className="mt-0.5 flex-shrink-0 text-[#25D366]" aria-hidden />
               <p className="text-xs leading-relaxed text-ink-secondary">
                 {IS_WHATSAPP_CONFIGURED

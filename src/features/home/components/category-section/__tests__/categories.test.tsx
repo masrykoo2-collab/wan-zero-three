@@ -15,19 +15,19 @@ vi.mock("@/lib/i18n/navigation", () => ({
   ),
 }));
 
-describe("Sixteen category browsing", () => {
-  it("uses a single sixteen-item commerce data source with unique navigable routes", () => {
-    expect(BROWSE_CATEGORIES).toHaveLength(16);
-    expect(HOME_CATEGORIES).toHaveLength(16);
-    expect(new Set(BROWSE_CATEGORIES.map((category) => category.id)).size).toBe(16);
-    expect(new Set(BROWSE_CATEGORIES.map((category) => category.slug)).size).toBe(16);
+describe("Thirteen category browsing", () => {
+  it("uses a single thirteen-item commerce data source with unique navigable routes", () => {
+    expect(BROWSE_CATEGORIES).toHaveLength(13);
+    expect(HOME_CATEGORIES).toHaveLength(13);
+    expect(new Set(BROWSE_CATEGORIES.map((category) => category.id)).size).toBe(13);
+    expect(new Set(BROWSE_CATEGORIES.map((category) => category.slug)).size).toBe(13);
     expect(HOME_CATEGORIES.every((category) => category.categorySlug.length > 0)).toBe(true);
   });
 
-  it("renders the sixteen category names as a four-column grid in Arabic and English", () => {
+  it("renders the thirteen category names as a four-column grid in Arabic and English", () => {
     const { container, rerender } = render(<CategorySection locale="ar" />);
     const grid = container.querySelector(".grid.grid-cols-4");
-    expect(grid?.querySelectorAll("a")).toHaveLength(16);
+    expect(grid?.querySelectorAll("a")).toHaveLength(13);
     for (const category of BROWSE_CATEGORIES) {
       expect(screen.getByText(category.navigationName.ar)).toBeTruthy();
     }
