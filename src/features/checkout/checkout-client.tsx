@@ -696,10 +696,10 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
 
               {walletBalance !== null ? (
                 <div
-                  className={`flex items-center gap-3 rounded-xl border p-3 ${
+                  className={`flex items-center gap-3 rounded-xl border-2 p-3 ${
                     useWallet
                       ? "border-accent bg-accent/5"
-                      : "border-white/70 bg-white/50"
+                      : "border-[#5f726c] bg-white/70 shadow"
                   } ${expectedWalletDiscount <= 0 ? "cursor-not-allowed opacity-60" : ""}`}
                 >
                   <button
@@ -709,7 +709,7 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
                     aria-label={isAr ? "استخدام رصيد المحفظة" : "Use wallet balance"}
                     disabled={expectedWalletDiscount <= 0}
                     onClick={() => setUseWallet(!useWallet)}
-                    className={`relative h-11 w-[92px] shrink-0 rounded-full border-[1.5px] shadow transition-colors ${useWallet ? "border-accent bg-accent" : "border-[#9db3ae] bg-[#e3e8e6]"}`}
+                    className={`relative h-11 w-[92px] shrink-0 rounded-full border-[2.5px] shadow-md ring-1 ring-black/10 transition-colors ${useWallet ? "border-accent bg-accent" : "border-[#5f726c] bg-[#e3e8e6]"}`}
                   >
                     <span className={`absolute top-1/2 -translate-y-1/2 text-xs font-extrabold ${useWallet ? "start-3 text-white" : "end-3 text-[#51635e]"}`}>
                       {useWallet ? (isAr ? "مفعّل" : "On") : (isAr ? "مقفول" : "Off")}
@@ -739,7 +739,7 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
                 </div>
               ) : null}
 
-              <div className="flex gap-2 rounded-xl border border-white/70 bg-white/50 p-3">
+              <div className="flex gap-2 rounded-xl border border-[#5f726c] bg-white/70 shadow p-3">
                 <Truck size={16} className="mt-0.5 flex-shrink-0 text-ink-secondary" aria-hidden />
                 <p className="text-xs leading-relaxed text-ink-secondary">
                   {isAr
@@ -1007,7 +1007,7 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
               </Field>
 
               {signedIn ? (
-                <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/70 bg-white/50 p-3">
+                <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#5f726c] bg-white/70 shadow p-3">
                   <input
                     type="checkbox"
                     checked={saveAsDefault}
