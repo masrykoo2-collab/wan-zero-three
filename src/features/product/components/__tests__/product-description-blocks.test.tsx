@@ -36,14 +36,14 @@ const product: Product = {
 };
 
 describe("Product features / specifications blocks", () => {
-  it("empty blocks are hidden entirely — no TEST fallback", () => {
+  it("empty dashboard blocks show real defaults — no TEST", () => {
     const { container } = render(
       <ProductDetailClient product={product} locale="ar" descriptionBlocks={[]} />,
     );
     expect(screen.queryByText("TEST")).toBeNull();
-    expect(screen.queryByRole("heading", { name: "المميزات" })).toBeNull();
-    expect(screen.queryByRole("heading", { name: "المواصفات" })).toBeNull();
-    expect(container.querySelectorAll(".aspect-video")).toHaveLength(0);
+    expect(screen.getByRole("heading", { name: "المميزات" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "المواصفات" })).toBeTruthy();
+    expect(container.querySelectorAll(".aspect-video")).toHaveLength(2);
   });
 
   it("sort 1 = المميزات and sort 2 = المواصفات, text + image, under the video", () => {
@@ -70,7 +70,7 @@ describe("Product features / specifications blocks", () => {
     expect(features.compareDocumentPosition(specs) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("an empty block hides while the filled one still shows", () => {
+  it("dashboard content overrides defaults, empty slot keeps default", () => {
     render(
       <ProductDetailClient
         product={product}
@@ -81,7 +81,7 @@ describe("Product features / specifications blocks", () => {
         ]}
       />,
     );
-    expect(screen.queryByRole("heading", { name: "المميزات" })).toBeNull();
+    expect(screen.getByRole("heading", { name: "المميزات" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "المواصفات" })).toBeTruthy();
     expect(screen.getByText("مواصفات بس")).toBeTruthy();
   });

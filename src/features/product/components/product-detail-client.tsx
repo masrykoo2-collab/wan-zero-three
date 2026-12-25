@@ -67,22 +67,37 @@ export function ProductDetailClient({
   const displayPrice = selectedVariant?.price ?? product.price;
   const inStock = Boolean(selectedVariant?.inStock ?? product.inStock);
   const gallery = [...new Set([product.image, ...(product.gallery ?? [])])];
-  // Dashboard blocks only (no fallback): sort 1 = المميزات,
-  // sort 2 = المواصفات. A block with no text and no image is hidden.
-  const visibleBlocks = descriptionBlocks
-    .filter((block) => block.sortOrder === 1 || block.sortOrder === 2)
-    .sort((a, b) => a.sortOrder - b.sortOrder)
-    .map((block) => ({
-      sortOrder: block.sortOrder,
-      title: block.sortOrder === 1
-        ? (isAr ? "المميزات" : "Features")
-        : (isAr ? "المواصفات" : "Specifications"),
-      text: (isAr ? block.body.ar : block.body.en)?.trim() ||
-        (isAr ? block.body.en : block.body.ar)?.trim() ||
-        "",
-      image: block.imageUrl?.trim() || "",
-    }))
-    .filter((block) => block.text || block.image);
+  // Every product shows features + specifications with a design image:
+  // defaults are parsed from the product's own real description/specs/
+  // gallery (nothing invented); dashboard blocks override per field.
+  const splitDesc = (text: string) => {
+    const f = text.search(/أهم المميزات|المميزات والمواصفات|(^|\s)المميزات(\s|:)/);
+    const sp = text.search(/(^|\s)المواصفات(\s|:)/);
+    return {
+      basic: (f > 0 ? text.slice(0, f) : text).trim(),
+      features: f >= 0 ? text.slice(f, sp > f ? sp : undefined).replace(/^.*?المميزات( والمواصفات)?\s*:?\s*/, "").trim() : "",
+      specs: sp >= 0 ? text.slice(sp).replace(/^\s*المواصفات\s*:?\s*/, "").trim() : "",
+    };
+  };
+  const parsed = splitDesc(longDesc || shortDesc || "");
+  const basicDesc = parsed.basic || shortDesc || name;
+  const specText = product.specs
+    ? Object.entries(product.specs).map(([k, v]) => `${k}: ${isAr ? v.ar : v.en ?? v.ar}`).join("\n")
+    : "";
+  const defaults = [
+    { sortOrder: 1, text: parsed.features || shortDesc || basicDesc, image: gallery[1] ?? gallery[0] ?? "" },
+    { sortOrder: 2, text: parsed.specs || specText || [name, product.sku ? `SKU: ${product.sku}` : ""].filter(Boolean).join("\n"), image: gallery[2] ?? gallery[1] ?? gallery[0] ?? "" },
+  ];
+  const visibleBlocks = defaults.map((d) => {
+    const block = descriptionBlocks.find((b) => b.sortOrder === d.sortOrder);
+    const dashText = block ? ((isAr ? block.body.ar : block.body.en)?.trim() || (isAr ? block.body.en : block.body.ar)?.trim() || "") : "";
+    return {
+      sortOrder: d.sortOrder,
+      title: d.sortOrder === 1 ? (isAr ? "المميزات" : "Features") : (isAr ? "المواصفات" : "Specifications"),
+      text: dashText || d.text,
+      image: block?.imageUrl?.trim() || d.image,
+    };
+  }).filter((block) => block.text || block.image);
 
   function addSelection() {
     if (!inStock) return;
@@ -293,7 +308,7 @@ export function ProductDetailClient({
               <h2 className="mb-2 text-sm font-semibold text-ink-primary">
                 {isAr ? "عن المنتج" : "About this product"}
               </h2>
-              <p className="text-sm leading-relaxed text-ink-secondary">{longDesc}</p>
+              <p className="whitespace-pre-line text-sm leading-relaxed text-ink-secondary">{basicDesc}</p>
             </div>
 
             {/* Specs */}
