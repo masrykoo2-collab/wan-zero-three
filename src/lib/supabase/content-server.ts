@@ -174,7 +174,7 @@ export async function getDbSettings(): Promise<DbSettings | null> {
   }
 }
 
-/** One product-page description block (migration 0019, max 3/product). */
+/** Sort 1 = المميزات, sort 2 = المواصفات (migration 0019). */
 export interface ProductDescriptionBlock {
   sortOrder: number;
   body: { ar: string | null; en: string | null };
@@ -197,8 +197,9 @@ export async function getProductDescriptionBlocks(
       .select("sort_order,body_ar,body_en,image_url")
       .eq("product_slug", productSlug)
       .eq("is_active", true)
+      .in("sort_order", [1, 2])
       .order("sort_order")
-      .limit(3);
+      .limit(2);
     if (error || !data) return [];
     return data.map((r) => ({
       sortOrder: Number(r.sort_order),

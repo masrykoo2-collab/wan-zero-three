@@ -6,8 +6,8 @@ import { HomeListsSection } from "../home-lists-section";
 const categories = [{ value: "speakers", label: "سبيكرات" }];
 const brands = [{ value: "kisonli", label: "Kisonli" }];
 
-describe("Dashboard product description blocks", () => {
-  it("saves the 3 block slots (filled + empty) with the product", () => {
+describe("Dashboard basic description / features / specifications", () => {
+  it("labels clearly and saves basic description + features (sort 1) + specs (sort 2) with images", () => {
     const onSave = vi.fn<(p: DashProductFull) => void>();
     render(
       <ProductForm
@@ -22,23 +22,35 @@ describe("Dashboard product description blocks", () => {
     fireEvent.change(screen.getByPlaceholderText("مثال: سبيكر بلوتوث…"), {
       target: { value: "منتج تجريبي" },
     });
-    fireEvent.change(screen.getByLabelText(/السعر/), {
-      target: { value: "240" },
+    fireEvent.change(screen.getByLabelText(/السعر/), { target: { value: "240" } });
+    fireEvent.change(screen.getByLabelText(/الوصف الأساسي للمنتج/), {
+      target: { value: "الوصف الأساسي" },
     });
-    const arTexts = screen.getAllByPlaceholderText("اكتب وصف البلوك…");
-    expect(arTexts).toHaveLength(3);
-    fireEvent.change(arTexts[0], { target: { value: "نص البلوك الأول" } });
-    const imageUrls = screen.getAllByPlaceholderText("https://…");
-    fireEvent.change(imageUrls[0], {
-      target: { value: "https://example.com/banner.png" },
+    // Clear labels + upload inputs for both sections.
+    expect(screen.getByLabelText(/وصف المميزات بالعربي/)).toBeTruthy();
+    expect(screen.getByLabelText(/وصف المواصفات بالعربي/)).toBeTruthy();
+    expect(screen.getByLabelText("رفع صورة المميزات")).toBeTruthy();
+    expect(screen.getByLabelText("رفع صورة المواصفات")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(/وصف المميزات بالعربي/), {
+      target: { value: "مميزات المنتج" },
+    });
+    fireEvent.change(screen.getByLabelText(/وصف المواصفات بالعربي/), {
+      target: { value: "مواصفات المنتج" },
+    });
+    fireEvent.change(screen.getByLabelText(/رابط صورة المميزات/), {
+      target: { value: "https://example.com/features.png" },
+    });
+    fireEvent.change(screen.getByLabelText(/رابط صورة المواصفات/), {
+      target: { value: "https://example.com/specs.png" },
     });
 
     fireEvent.click(screen.getByRole("button", { name: "إضافة المنتج" }));
     expect(onSave).toHaveBeenCalledTimes(1);
+    expect(onSave.mock.calls[0][0].description).toBe("الوصف الأساسي");
+    // Index 0 -> sort_order 1 (المميزات), index 1 -> sort_order 2 (المواصفات).
     expect(onSave.mock.calls[0][0].descriptionBlocks).toEqual([
-      { bodyAr: "نص البلوك الأول", bodyEn: "", imageUrl: "https://example.com/banner.png" },
-      { bodyAr: "", bodyEn: "", imageUrl: "" },
-      { bodyAr: "", bodyEn: "", imageUrl: "" },
+      { bodyAr: "مميزات المنتج", bodyEn: "", imageUrl: "https://example.com/features.png" },
+      { bodyAr: "مواصفات المنتج", bodyEn: "", imageUrl: "https://example.com/specs.png" },
     ]);
   });
 });

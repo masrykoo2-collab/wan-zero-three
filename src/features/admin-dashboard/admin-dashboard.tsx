@@ -97,7 +97,7 @@ export function AdminDashboard({ products, categories, brands, banners, gateStat
       const data = await res.json().catch(() => ({}));
       setSaveStatus(res.ok
         ? data.blocksWarning
-          ? `اتحفظ المنتج، بس بلوكات الوصف ما اتحفظتش (جدول البلوكات لسه مش موجود — ميجرشن 0019): ${data.blocksWarning}`
+          ? `اتحفظ المنتج، بس المميزات والمواصفات ما اتحفظوش (جدولهم لسه مش موجود — ميجرشن 0019): ${data.blocksWarning}`
           : "اتحفظ في قاعدة البيانات وظهر في الموقع فورًا"
         : `الحفظ في قاعدة البيانات فشل: ${data.error ?? res.status}`);
       return finalProd;

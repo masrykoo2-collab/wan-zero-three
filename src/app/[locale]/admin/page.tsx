@@ -51,7 +51,6 @@ async function AdminContent({ locale }: { locale: string }) {
         descriptionBlocks: [
           { bodyAr: "", bodyEn: "", imageUrl: "" },
           { bodyAr: "", bodyEn: "", imageUrl: "" },
-          { bodyAr: "", bodyEn: "", imageUrl: "" },
         ],
         images: 1 + (p.gallery?.filter((g) => g !== p.image).length ?? 0),
       }))}

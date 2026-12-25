@@ -35,40 +35,54 @@ const product: Product = {
   addedAt: "2026-12-25",
 };
 
-describe("Product description blocks", () => {
-  it("shows two TEST blocks (text + 16:9 image) when dashboard blocks are empty", () => {
+describe("Product features / specifications blocks", () => {
+  it("empty blocks are hidden entirely — no TEST fallback", () => {
     const { container } = render(
       <ProductDetailClient product={product} locale="ar" descriptionBlocks={[]} />,
     );
-    expect(screen.getAllByText("وصف المنتج")).toHaveLength(2);
-    expect(screen.getAllByText("TEST").length).toBeGreaterThanOrEqual(2);
-    expect(container.querySelectorAll(".aspect-video")).toHaveLength(2);
-    // Second block sits after (under) the explanation video.
-    const video = screen.getByTestId("explanation-video");
-    const sections = container.querySelectorAll("section[aria-label^='وصف المنتج']");
-    expect(sections).toHaveLength(2);
-    expect(
-      video.compareDocumentPosition(sections[1]) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    expect(screen.queryByText("TEST")).toBeNull();
+    expect(screen.queryByRole("heading", { name: "المميزات" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "المواصفات" })).toBeNull();
+    expect(container.querySelectorAll(".aspect-video")).toHaveLength(0);
   });
 
-  it("real dashboard blocks replace the TEST blocks", () => {
+  it("sort 1 = المميزات and sort 2 = المواصفات, text + image, under the video", () => {
+    const { container } = render(
+      <ProductDetailClient
+        product={product}
+        locale="ar"
+        descriptionBlocks={[
+          { sortOrder: 2, body: { ar: "نص المواصفات", en: "Specs" }, imageUrl: "/images/hero-setup.jpg" },
+          { sortOrder: 1, body: { ar: "نص المميزات", en: "Features" }, imageUrl: "/images/hero-setup.jpg" },
+          { sortOrder: 3, body: { ar: "بلوك قديم", en: "Old" }, imageUrl: "/images/hero-setup.jpg" },
+        ]}
+      />,
+    );
+    expect(screen.queryByText("TEST")).toBeNull();
+    expect(screen.queryByText("بلوك قديم")).toBeNull();
+    const features = screen.getByRole("heading", { name: "المميزات" });
+    const specs = screen.getByRole("heading", { name: "المواصفات" });
+    expect(screen.getByText("نص المميزات")).toBeTruthy();
+    expect(screen.getByText("نص المواصفات")).toBeTruthy();
+    expect(container.querySelectorAll(".aspect-video")).toHaveLength(2);
+    const video = screen.getByTestId("explanation-video");
+    expect(video.compareDocumentPosition(features) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(features.compareDocumentPosition(specs) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("an empty block hides while the filled one still shows", () => {
     render(
       <ProductDetailClient
         product={product}
         locale="ar"
         descriptionBlocks={[
-          {
-            sortOrder: 1,
-            body: { ar: "وصف حقيقي من الداشبورد", en: "Real dashboard text" },
-            imageUrl: "/images/hero-setup.jpg",
-          },
+          { sortOrder: 1, body: { ar: "  ", en: null }, imageUrl: null },
+          { sortOrder: 2, body: { ar: "مواصفات بس", en: null }, imageUrl: null },
         ]}
       />,
     );
-    expect(screen.getByText("وصف حقيقي من الداشبورد")).toBeTruthy();
-    expect(screen.queryByText("TEST")).toBeNull();
-    expect(screen.getAllByText("وصف المنتج")).toHaveLength(1);
+    expect(screen.queryByRole("heading", { name: "المميزات" })).toBeNull();
+    expect(screen.getByRole("heading", { name: "المواصفات" })).toBeTruthy();
+    expect(screen.getByText("مواصفات بس")).toBeTruthy();
   });
 });

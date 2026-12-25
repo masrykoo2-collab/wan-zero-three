@@ -8,18 +8,20 @@ export interface DashVariant {
 export interface DashDescriptionBlock {
   bodyAr: string; bodyEn: string; imageUrl: string;
 }
+// Slot 0 = المميزات (sort_order 1), slot 1 = المواصفات (sort_order 2).
 export const emptyDescriptionBlocks = (): DashDescriptionBlock[] => [
   { bodyAr: "", bodyEn: "", imageUrl: "" },
   { bodyAr: "", bodyEn: "", imageUrl: "" },
-  { bodyAr: "", bodyEn: "", imageUrl: "" },
 ];
+const normalizeBlocks = (blocks?: DashDescriptionBlock[]): DashDescriptionBlock[] =>
+  emptyDescriptionBlocks().map((empty, i) => blocks?.[i] ?? empty);
 export interface DashProductFull {
   id: string; slug: string; name: string; category: string; brand: string;
   price: number; inStock: boolean; image: string; imagesList: string[];
   description: string; video: string; featured: boolean; bestSeller: boolean;
   relatedIds: string[]; videoCoverMobile: string; videoCoverDesktop: string;
   variants: DashVariant[];
-  /** Exactly 3 slots; an all-empty slot is hidden on the product page. */
+  /** Exactly 2 slots: [المميزات, المواصفات]; an all-empty slot is hidden. */
   descriptionBlocks: DashDescriptionBlock[];
 }
 interface Opt { value: string; label: string; }
@@ -38,7 +40,7 @@ const readFiles = (files: FileList | null, cb: (urls: string[]) => void) => {
 };
 
 export function ProductForm({ initial, categories, brands, allProducts, onSave, onClose }: Props) {
-  const [f, setF] = useState<DashProductFull>(() => initial ? { ...initial, variants: initial.variants ?? [], descriptionBlocks: initial.descriptionBlocks?.length === 3 ? initial.descriptionBlocks : emptyDescriptionBlocks() } : {
+  const [f, setF] = useState<DashProductFull>(() => initial ? { ...initial, variants: initial.variants ?? [], descriptionBlocks: normalizeBlocks(initial.descriptionBlocks) } : {
     id: `local-${Date.now()}`, slug: "", name: "", category: categories[0]?.value ?? "", brand: brands[0]?.value ?? "",
     price: 0, inStock: false, image: "", imagesList: [], description: "", video: "",
     featured: false, bestSeller: false, relatedIds: [], videoCoverMobile: "", videoCoverDesktop: "",
@@ -57,7 +59,7 @@ export function ProductForm({ initial, categories, brands, allProducts, onSave, 
         setF((p) => ({
           ...p,
           ...(data.variants ? { variants: data.variants } : {}),
-          ...(data.blocks?.length === 3 ? { descriptionBlocks: data.blocks } : {}),
+          ...(data.blocks ? { descriptionBlocks: normalizeBlocks(data.blocks) } : {}),
         }));
       })
       .catch(() => {});
@@ -83,27 +85,28 @@ export function ProductForm({ initial, categories, brands, allProducts, onSave, 
           <label className={label}>البراند<select className={`${input} mt-1`} value={f.brand} onChange={(e) => set({ brand: e.target.value })}><option value="">من غير براند</option>{brands.map((b) => <option key={b.value} value={b.value}>{b.label}</option>)}</select></label>
           <label className={label}>السعر (ج.م) *<input type="number" min={0} className={`${input} mt-1`} value={f.price || ""} onChange={(e) => set({ price: Number(e.target.value) })} /></label>
           <label className="flex items-end gap-2 pb-2 text-sm font-bold"><input type="checkbox" checked={f.inStock} onChange={(e) => set({ inStock: e.target.checked })} /> متوفر في المخزن</label>
-          <label className={`${label} md:col-span-2`}>وصف المنتج<textarea rows={4} className={`${input} mt-1 leading-relaxed`} value={f.description} onChange={(e) => set({ description: e.target.value })} placeholder="كل تفاصيل المنتج ومميزاته…" /></label>
+          <label className={`${label} md:col-span-2`}>الوصف الأساسي للمنتج<textarea rows={4} className={`${input} mt-1 leading-relaxed`} value={f.description} onChange={(e) => set({ description: e.target.value })} placeholder="الوصف الأساسي اللي بيظهر تحت اسم المنتج وفي «عن المنتج»…" /><span className="mt-1 block text-xs font-normal text-slate-500">ده الوصف الأساسي. المميزات والمواصفات ليهم خانات لوحدهم تحت، وكل واحدة ليها صورة.</span></label>
 
           <div className="md:col-span-2">
-            <span className={label}>بلوكات وصف المنتج (لحد 3 بلوكات)</span>
-            <p className="mt-1 text-xs text-slate-500">كل بلوك بيظهر في صفحة المنتج بعد فيديو الشرح وقبل المنتجات المشابهة: النص الأول وبعده صورة بانر بعرض الصفحة. البلوك الفاضي خالص بيختفي ومش بيظهر للعميل. الصورة بتترفع بجودتها الأصلية من غير ضغط.</p>
+            <span className={label}>المميزات والمواصفات (بيظهروا تحت فيديو الشرح)</span>
+            <p className="mt-1 text-xs text-slate-500">الأولى «المميزات» وبعدها «المواصفات»، وكل واحدة: الوصف الأول وبعده صورتها بعرض الصفحة. الخانة الفاضية خالص (من غير وصف ولا صورة) بتختفي ومش بتظهر للعميل. الصورة بتترفع بجودتها الأصلية من غير ضغط.</p>
             <div className="mt-2 grid gap-3">
               {f.descriptionBlocks.map((block, i) => {
+                const blockTitle = i === 0 ? "المميزات" : "المواصفات";
                 const setBlock = (patch: Partial<DashDescriptionBlock>) =>
                   set({ descriptionBlocks: f.descriptionBlocks.map((b, j) => j === i ? { ...b, ...patch } : b) });
                 return (
                   <div key={i} className="grid gap-2 rounded-xl bg-slate-100 p-3 dark:bg-slate-800">
-                    <span className="text-sm font-black">بلوك {i + 1}</span>
-                    <label className="text-xs font-bold">نص البلوك بالعربي<textarea rows={3} className={`${input} mt-1 leading-relaxed`} value={block.bodyAr} placeholder="اكتب وصف البلوك…" onChange={(e) => setBlock({ bodyAr: e.target.value })} /></label>
-                    <label className="text-xs font-bold">نص البلوك بالإنجليزي<textarea dir="ltr" rows={3} className={`${input} mt-1 leading-relaxed`} value={block.bodyEn} placeholder="Block text in English…" onChange={(e) => setBlock({ bodyEn: e.target.value })} /></label>
-                    <span className="text-xs font-bold">صورة البانر (16:9)
-                      <input type="file" accept="image/*" aria-label={`رفع صورة بانر بلوك ${i + 1}`} className={`${input} mt-1`} onChange={(e) => readFiles(e.target.files, (urls) => setBlock({ imageUrl: urls[0] }))} />
+                    <span className="text-sm font-black">{blockTitle}</span>
+                    <label className="text-xs font-bold">وصف {blockTitle} بالعربي<textarea rows={3} className={`${input} mt-1 leading-relaxed`} value={block.bodyAr} placeholder={`اكتب وصف ${blockTitle}…`} onChange={(e) => setBlock({ bodyAr: e.target.value })} /></label>
+                    <label className="text-xs font-bold">وصف {blockTitle} بالإنجليزي<textarea dir="ltr" rows={3} className={`${input} mt-1 leading-relaxed`} value={block.bodyEn} placeholder={i === 0 ? "Features in English…" : "Specifications in English…"} onChange={(e) => setBlock({ bodyEn: e.target.value })} /></label>
+                    <span className="text-xs font-bold">صورة {blockTitle} (16:9) — رفع صورة
+                      <input type="file" accept="image/*" aria-label={`رفع صورة ${blockTitle}`} className={`${input} mt-1`} onChange={(e) => readFiles(e.target.files, (urls) => setBlock({ imageUrl: urls[0] }))} />
                     </span>
-                    <label className="text-xs font-bold">أو رابط صورة البانر<input dir="ltr" className={`${input} mt-1`} value={block.imageUrl.startsWith("data:") ? "" : block.imageUrl} placeholder="https://…" onChange={(e) => setBlock({ imageUrl: e.target.value })} /></label>
+                    <label className="text-xs font-bold">أو رابط صورة {blockTitle}<input dir="ltr" className={`${input} mt-1`} value={block.imageUrl.startsWith("data:") ? "" : block.imageUrl} placeholder="https://…" onChange={(e) => setBlock({ imageUrl: e.target.value })} /></label>
                     {block.imageUrl && <span className="relative block w-full max-w-md">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={block.imageUrl} alt={`معاينة بانر بلوك ${i + 1}`} className="aspect-video w-full rounded-xl object-contain bg-white" />
+                      <img src={block.imageUrl} alt={`معاينة صورة ${blockTitle}`} className="aspect-video w-full rounded-xl object-contain bg-white" />
                       <button type="button" className="absolute left-1 top-1 rounded-full bg-red-600 px-2 text-xs font-bold text-white" onClick={() => setBlock({ imageUrl: "" })}>حذف الصورة</button>
                     </span>}
                   </div>

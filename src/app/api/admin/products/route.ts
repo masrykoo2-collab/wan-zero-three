@@ -39,7 +39,7 @@ interface ProductPayload {
     colorHex?: string;
     isActive?: boolean;
   }>;
-  /** Up to 3 description blocks (migration 0019), index = sort_order-1. */
+  /** [المميزات, المواصفات] (migration 0019), index = sort_order-1 (1, 2). */
   descriptionBlocks?: Array<{
     bodyAr?: string;
     bodyEn?: string;
@@ -105,7 +105,7 @@ export async function GET(request: NextRequest) {
       .eq("product_slug", slug)
       .order("sort_order");
     if (!blocksError && blockRows) {
-      blocks = [1, 2, 3].map((sortOrder) => {
+      blocks = [1, 2].map((sortOrder) => {
         const row = blockRows.find((r) => Number(r.sort_order) === sortOrder);
         return {
           bodyAr: (row?.body_ar as string | null) ?? "",
@@ -317,14 +317,14 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  // Description blocks (migration 0019): non-empty slots upsert,
+  // المميزات (sort 1) + المواصفات (sort 2): non-empty slots upsert,
   // emptied slots delete. Only http(s) image URLs are stored (R2
   // originals, uploaded by the dashboard first). If the table does
   // not exist yet the product save still succeeds and the response
   // carries blocksWarning so the dashboard can say so plainly.
   let blocksWarning: string | undefined;
   if (Array.isArray(p.descriptionBlocks)) {
-    const slots = p.descriptionBlocks.slice(0, 3).map((b, i) => ({
+    const slots = p.descriptionBlocks.slice(0, 2).map((b, i) => ({
       sort_order: i + 1,
       body_ar: b.bodyAr?.trim() || null,
       body_en: b.bodyEn?.trim() || null,
