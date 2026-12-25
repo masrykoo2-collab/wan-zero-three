@@ -52,18 +52,18 @@ export function FavoritesSection({ locale }: { locale: string }) {
                 href={`/product/${item.slug}`}
                 className="flex min-w-0 flex-1 items-center gap-3"
               >
-                <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-card">
+                <span className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-transparent">
                   <Image
                     src={item.image}
                     alt=""
                     fill
-                    sizes="56px"
-                    className="object-cover"
+                    sizes="80px"
+                    className="object-contain"
                   />
                 </span>
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-medium text-ink-primary">
-                    {isAr ? item.name.ar : item.name.en}
+                  <span className="block truncate text-base font-bold text-ink-primary">
+                    {(isAr ? item.name.ar : item.name.en).replace(/\s+\d+\s*GB.*$/, "")}
                   </span>
                   <span
                     className="block text-sm font-semibold tabular-nums text-ink-primary"

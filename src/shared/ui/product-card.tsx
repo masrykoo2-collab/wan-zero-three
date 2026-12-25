@@ -40,7 +40,8 @@ export function ProductCard({ product, locale, href, className }: ProductCardPro
   }, [product.id]);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isAr = locale === "ar";
-  const name = product.name[isAr ? "ar" : "en"] ?? product.name.ar;
+  const rawName = product.name[isAr ? "ar" : "en"] ?? product.name.ar;
+  const name = product.id.startsWith("used-") ? rawName.replace(/\s+\d+\s*GB.*$/, "").trim() : rawName;
 
   const firstAvailableVariant = product.variants.find((v) => v.inStock);
   const canAdd = product.inStock && Boolean(firstAvailableVariant);
@@ -70,33 +71,25 @@ export function ProductCard({ product, locale, href, className }: ProductCardPro
 
   const media = (
     <>
-      <div className="relative aspect-square overflow-hidden bg-canvas">
+      <div className="relative aspect-[0.95] overflow-hidden bg-transparent">
         <Image
           src={product.image}
           alt={name}
           fill
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-          className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+          className="object-contain transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
         />
         {product.isNew && (
           <span className="absolute start-2 top-2 rounded-full bg-accent px-2.5 py-0.5 text-[10px] font-semibold text-white">
             {isAr ? "جديد" : "New"}
           </span>
         )}
-        {!canAdd && (
-          <div className="absolute inset-0 flex items-center justify-center bg-ink-primary/45">
-            <span className="rounded-full bg-ink-primary/80 px-3 py-1 text-xs font-medium text-white">
-              {isAr ? "نفذت الكمية" : "Out of stock"}
-            </span>
-          </div>
-        )}
       </div>
 
       <div className="flex flex-1 flex-col gap-1.5 p-3">
-        <h3 className="line-clamp-2 text-sm font-medium leading-snug text-ink-primary">
+        <h3 className="line-clamp-2 min-h-[2.6em] text-base font-bold leading-snug text-ink-primary">
           {name}
         </h3>
-        <PriceTag price={displayPrice} size="sm" locale={locale} />
         {firstAvailableVariant && product.variants.length > 1 && (
           <p className="text-xs text-ink-muted">
             {firstAvailableVariant.label[isAr ? "ar" : "en"] ??
@@ -160,14 +153,15 @@ export function ProductCard({ product, locale, href, className }: ProductCardPro
         />
       </button>
 
-      <div className="px-3 pb-3">
+      <div className="flex items-center gap-2 px-3 pb-3">
+        <div className="min-w-0 flex-1"><PriceTag price={displayPrice} size="md" locale={locale} /></div>
         <button
           type="button"
           onClick={handleAdd}
           disabled={!canAdd}
           aria-label={isAr ? `أضف ${name} إلى السلة` : `Add ${name} to cart`}
           className={cn(
-            "flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl text-sm font-semibold transition-all active:scale-[0.97]",
+            "flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition-all active:scale-[0.97]",
             added
               ? "bg-success text-white"
               : canAdd
@@ -183,7 +177,7 @@ export function ProductCard({ product, locale, href, className }: ProductCardPro
           ) : (
             <>
               <ShoppingBag size={15} weight="fill" aria-hidden />
-              {isAr ? "أضف للسلة" : "Add to Cart"}
+              {canAdd ? (isAr ? "أضف للسلة" : "Add to Cart") : (isAr ? "نفد" : "Out")} 
             </>
           )}
         </button>

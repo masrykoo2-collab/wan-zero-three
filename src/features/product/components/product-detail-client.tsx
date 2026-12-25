@@ -9,6 +9,8 @@ import {
   CheckCircle,
   XCircle,
   ShoppingCart,
+  HardDrive,
+  BatteryFull,
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils/cn";
 import { useCart } from "@/store/cart";
@@ -53,7 +55,11 @@ export function ProductDetailClient({
     };
   }, []);
 
-  const name = product.name[isAr ? "ar" : "en"] ?? product.name.ar;
+  const rawName = product.name[isAr ? "ar" : "en"] ?? product.name.ar;
+  const isUsedIphone = product.id.startsWith("used-");
+  const name = isUsedIphone ? rawName.replace(/\s+\d+\s*GB.*$/, "").trim() : rawName;
+  const usedStorage = product.specs?.["المساحة"]?.ar.replace(/[^0-9]/g, "");
+  const usedBattery = product.specs?.["نسبة البطارية"]?.ar;
   const shortDesc =
     product.shortDescription[isAr ? "ar" : "en"] ?? product.shortDescription.ar;
   const longDesc =
@@ -164,7 +170,19 @@ export function ProductDetailClient({
             </div>
 
             {/* Price */}
-            <PriceTag price={displayPrice} size="xl" locale={locale} />
+            <div className="flex flex-wrap items-center gap-2">
+              <PriceTag price={displayPrice} size="xl" locale={locale} />
+              {isUsedIphone && usedStorage && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-accent bg-accent/10 px-2.5 py-1 text-sm font-extrabold text-accent" dir="ltr">
+                  <HardDrive size={16} aria-hidden /> {usedStorage}GB
+                </span>
+              )}
+              {isUsedIphone && usedBattery && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-accent bg-accent/10 px-2.5 py-1 text-sm font-extrabold text-accent" dir="ltr">
+                  <BatteryFull size={16} aria-hidden /> {usedBattery}
+                </span>
+              )}
+            </div>
 
             {/* Stock status */}
             <div className="flex items-center gap-1.5">

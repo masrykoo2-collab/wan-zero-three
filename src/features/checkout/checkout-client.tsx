@@ -695,20 +695,29 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
               </div>
 
               {walletBalance !== null ? (
-                <label
-                  className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 ${
+                <div
+                  className={`flex items-center gap-3 rounded-xl border p-3 ${
                     useWallet
                       ? "border-accent bg-accent/5"
                       : "border-white/70 bg-white/50"
                   } ${expectedWalletDiscount <= 0 ? "cursor-not-allowed opacity-60" : ""}`}
                 >
-                  <input
-                    type="checkbox"
-                    checked={useWallet}
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={useWallet}
+                    aria-label={isAr ? "استخدام رصيد المحفظة" : "Use wallet balance"}
                     disabled={expectedWalletDiscount <= 0}
-                    onChange={(e) => setUseWallet(e.target.checked)}
-                    className="mt-1 h-4 w-4 shrink-0 accent-[var(--accent)]"
-                  />
+                    onClick={() => setUseWallet(!useWallet)}
+                    className={`relative h-11 w-[92px] shrink-0 rounded-full border-[1.5px] shadow transition-colors ${useWallet ? "border-accent bg-accent" : "border-[#9db3ae] bg-[#e3e8e6]"}`}
+                  >
+                    <span className={`absolute top-1/2 -translate-y-1/2 text-xs font-extrabold ${useWallet ? "start-3 text-white" : "end-3 text-[#51635e]"}`}>
+                      {useWallet ? (isAr ? "مفعّل" : "On") : (isAr ? "مقفول" : "Off")}
+                    </span>
+                    <span className={`absolute top-1 flex h-[34px] w-[34px] items-center justify-center rounded-full bg-white shadow transition-all ${useWallet ? "end-1 text-accent" : "start-1 text-[#7a8b86]"}`}>
+                      {useWallet ? "✓" : "✕"}
+                    </span>
+                  </button>
                   <span className="flex-1">
                     <span className="flex items-center gap-1.5 text-sm font-semibold text-ink-primary">
                       <Wallet size={16} className="text-accent" aria-hidden />
@@ -727,7 +736,7 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
                           : " — no balance available to deduct"}
                     </span>
                   </span>
-                </label>
+                </div>
               ) : null}
 
               <div className="flex gap-2 rounded-xl border border-white/70 bg-white/50 p-3">
