@@ -83,6 +83,33 @@ textarea {
   font-family: inherit;
 }
 
+/* الكيبورد (ملحوظة أحمد 2026-12-24): أثناء الكتابة على الموبايل
+   التنقل السفلي يختفي عشان ما ياكلش من المساحة الباينة، والحقل
+   يقف فوق الكيبورد، وزرار تأكيد الطلب يفضل ثابت باين فوقه. */
+@media (max-width: 767px) {
+  body:has(input:focus, textarea:focus, select:focus) .mobile-bottom-nav {
+    display: none;
+  }
+
+  input,
+  textarea,
+  select {
+    scroll-margin-bottom: 140px;
+    scroll-margin-top: 96px;
+  }
+
+  .checkout-submit-sticky {
+    position: sticky;
+    bottom: calc(env(safe-area-inset-bottom) + 104px);
+    z-index: 30;
+  }
+
+  body:has(input:focus, textarea:focus, select:focus)
+    .checkout-submit-sticky {
+    bottom: calc(env(safe-area-inset-bottom) + 12px);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { ArrowsDownUp, Funnel, Sparkle } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils/cn";
 import { Link } from "@/lib/i18n/navigation";
@@ -28,6 +28,14 @@ export function CategoryClient({ category, products, locale }: CategoryClientPro
   const [filterInStock, setFilterInStock] = useState(false);
   const [selectedBrand, setSelectedBrand] = useState("all");
   const [quick, setQuick] = useState<QuickFilter>("all");
+  const productsRef = useRef<HTMLElement>(null);
+
+  // Refresh to the first product whenever a filter/sort is chosen.
+  function scrollToFirstProduct() {
+    requestAnimationFrame(() => {
+      productsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
 
   // Brand chips: registry brands for this category + any brandId present in
   // products but not registered yet. Counts come from real products only.
@@ -161,7 +169,7 @@ export function CategoryClient({ category, products, locale }: CategoryClientPro
                   key={option.key}
                   type="button"
                   aria-pressed={selected}
-                  onClick={() => { setQuick(option.key); if (option.key === "all") setSelectedBrand("all"); }}
+                  onClick={() => { setQuick(option.key); if (option.key === "all") setSelectedBrand("all"); scrollToFirstProduct(); }}
                   className={cn(
                     "min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
                     selected
@@ -178,7 +186,7 @@ export function CategoryClient({ category, products, locale }: CategoryClientPro
       </section>
 
       {/* Catalog controls and products */}
-      <section aria-labelledby="products-title" className="mx-auto max-w-[var(--max-width-content)] px-4 pt-6 sm:px-6">
+      <section ref={productsRef} aria-labelledby="products-title" className="mx-auto max-w-[var(--max-width-content)] scroll-mt-24 px-4 pt-6 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-card-border pb-3">
           <h2 id="products-title" className="text-heading-5 text-ink-primary">
             {isAr ? "منتجات الفئة" : "Category Products"}
@@ -218,7 +226,7 @@ export function CategoryClient({ category, products, locale }: CategoryClientPro
             <span>{isAr ? "ترتيب حسب" : "Sort by"}</span>
             <select
               value={sort}
-              onChange={(event) => setSort(event.target.value as SortKey)}
+              onChange={(event) => { setSort(event.target.value as SortKey); scrollToFirstProduct(); }}
               className="min-h-11 rounded-xl border border-border-interactive bg-card px-3 text-sm text-ink-primary outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               {sortOptions.map((option) => (

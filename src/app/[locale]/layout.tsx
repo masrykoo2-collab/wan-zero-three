@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { cache, Suspense } from "react";
 import { connection } from "next/server";
 import { Geist, Geist_Mono, IBM_Plex_Sans_Arabic } from "next/font/google";
@@ -8,6 +8,7 @@ import { notFound } from "next/navigation";
 import { routing } from "@/lib/i18n/routing";
 import { CartProvider } from "@/store/cart";
 import { BottomNavigation } from "@/features/home/components/bottom-navigation";
+import { KeyboardFocusGuard } from "@/shared/ui/keyboard-focus-guard";
 import { HomeHeader } from "@/features/home/components/home-header";
 import { SiteFooter } from "@/features/site-layout";
 import type { Locale } from "@/lib/i18n/routing";
@@ -76,6 +77,14 @@ const ibmPlexArabic = IBM_Plex_Sans_Arabic({
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
+
+// الكيبورد يقصّر الصفحة نفسها بدل ما يغطيها، فالحقل وزرار
+// التأكيد يفضلوا باينين فوقه (ملحوظة أحمد 2026-12-24).
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  interactiveWidget: "resizes-content",
+};
 
 export async function generateMetadata({
   params,
@@ -148,6 +157,7 @@ export default async function LocaleLayout({
       <body className="flex min-h-full flex-col pb-[calc(env(safe-area-inset-bottom)+120px)] md:pb-0">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <CartProvider>
+            <KeyboardFocusGuard />
             <a href="#main-content" className="skip-link">
               {tA11y("skipToContent")}
             </a>

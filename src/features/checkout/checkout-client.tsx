@@ -1060,12 +1060,13 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
               </p>
             ) : null}
 
-            {/* Submit */}
+            {/* Submit: يفضل باين فوق الكيبورد أثناء الكتابة */}
+            <div className="checkout-submit-sticky">
             <button
               type="submit"
               disabled={submitting || shippingUnavailable}
               className={cn(
-                "flex min-h-[56px] items-center justify-center gap-2 rounded-2xl py-4 text-base font-bold text-white transition-all active:scale-[.98]",
+                "flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl py-4 text-base font-bold text-white transition-all active:scale-[.98]",
                 submitting
                   ? "cursor-wait bg-accent/70"
                   : shippingUnavailable
@@ -1081,6 +1082,7 @@ export function CheckoutClient({ locale }: CheckoutClientProps) {
                   ? "تأكيد الطلب"
                   : "Confirm Order"}
             </button>
+            </div>
             <p className="text-center text-xs text-ink-muted">
               {isAr
                 ? "بالتأكيد أنت توافق على أن يتم التواصل معك هاتفياً لتأكيد الطلب."
