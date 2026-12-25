@@ -71,7 +71,7 @@ export function ProductCard({ product, locale, href, className }: ProductCardPro
 
   const media = (
     <>
-      <div className="relative aspect-[0.95] overflow-hidden bg-transparent">
+      <div className="relative aspect-[0.82] overflow-hidden bg-transparent">
         <Image
           src={product.image}
           alt={name}
@@ -182,6 +182,11 @@ export function ProductCard({ product, locale, href, className }: ProductCardPro
           )}
         </button>
       </div>
+      {!canAdd && (
+        <p className="px-3 pb-3 text-sm font-bold text-error">
+          {isAr ? "نفد من المخزون" : "Out of stock"}
+        </p>
+      )}
     </article>
   );
 }
