@@ -47,6 +47,12 @@ async function AdminContent({ locale }: { locale: string }) {
           priceOverride: v.price ?? null, stock: v.inStock ? 5 : 0,
           colorHex: v.colorHex ?? "", isActive: true,
         })),
+        // Real blocks load from the DB when the form opens.
+        descriptionBlocks: [
+          { bodyAr: "", bodyEn: "", imageUrl: "" },
+          { bodyAr: "", bodyEn: "", imageUrl: "" },
+          { bodyAr: "", bodyEn: "", imageUrl: "" },
+        ],
         images: 1 + (p.gallery?.filter((g) => g !== p.image).length ?? 0),
       }))}
       categories={CATEGORIES.map((c) => ({ slug: c.slug, name: c.name.ar, count: count((p) => p.categorySlug === c.slug), brands: getBrandsByCategory(c.slug).length }))}

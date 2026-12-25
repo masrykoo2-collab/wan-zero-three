@@ -15,6 +15,7 @@ import {
   getSupabaseProductBySlug,
   listSupabaseRelatedProducts,
 } from "@/lib/supabase/catalog-server";
+import { getProductDescriptionBlocks } from "@/lib/supabase/content-server";
 
 
 interface PageProps {
@@ -88,6 +89,8 @@ async function ProductPageContent({ params }: PageProps) {
   const related = IS_SUPABASE_CATALOG
     ? await listSupabaseRelatedProducts(product)
     : PRODUCTS.filter((item) => item.categorySlug === product.categorySlug && item.slug !== product.slug).slice(0, 3);
+  // [] until migration 0019 is applied / blocks are filled in the dashboard.
+  const descriptionBlocks = await getProductDescriptionBlocks(product.slug);
   const isAr = locale === "ar";
   const brand = BRANDS.find((b) => b.id === product.brandId);
   const jsonLd = {
@@ -117,6 +120,7 @@ async function ProductPageContent({ params }: PageProps) {
       product={product}
       locale={locale}
         relatedProducts={related}
+        descriptionBlocks={descriptionBlocks}
       />
     </>
   );

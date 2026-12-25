@@ -173,3 +173,68 @@ export async function getDbSettings(): Promise<DbSettings | null> {
     return null;
   }
 }
+
+/** One product-page description block (migration 0019, max 3/product). */
+export interface ProductDescriptionBlock {
+  sortOrder: number;
+  body: { ar: string | null; en: string | null };
+  imageUrl: string | null;
+}
+
+/**
+ * Active description blocks for a product, in order. Returns [] when
+ * the table does not exist yet (migration 0019 not applied), on any
+ * error, or when the product has no blocks — the product page then
+ * renders exactly as before.
+ */
+export async function getProductDescriptionBlocks(
+  productSlug: string,
+): Promise<ProductDescriptionBlock[]> {
+  if (!IS_SUPABASE_CATALOG) return [];
+  try {
+    const { data, error } = await anonClient()
+      .from("product_description_blocks")
+      .select("sort_order,body_ar,body_en,image_url")
+      .eq("product_slug", productSlug)
+      .eq("is_active", true)
+      .order("sort_order")
+      .limit(3);
+    if (error || !data) return [];
+    return data.map((r) => ({
+      sortOrder: Number(r.sort_order),
+      body: {
+        ar: (r.body_ar as string | null) ?? null,
+        en: (r.body_en as string | null) ?? null,
+      },
+      imageUrl: (r.image_url as string | null) ?? null,
+    }));
+  } catch {
+    return [];
+  }
+}
+
+export type HomeListKey = "new_arrivals" | "best_sellers";
+
+/**
+ * Dashboard-curated slugs for a home rail, in display order. Returns
+ * null when the list has no active rows or the table does not exist
+ * yet (migration 0019 not applied) — callers then use the automatic
+ * selection, i.e. current behaviour.
+ */
+export async function getHomeProductListSlugs(
+  listKey: HomeListKey,
+): Promise<string[] | null> {
+  if (!IS_SUPABASE_CATALOG) return null;
+  try {
+    const { data, error } = await anonClient()
+      .from("home_product_lists")
+      .select("product_slug")
+      .eq("list_key", listKey)
+      .eq("is_active", true)
+      .order("sort_order");
+    if (error || !data || data.length === 0) return null;
+    return data.map((r) => r.product_slug as string);
+  } catch {
+    return null;
+  }
+}

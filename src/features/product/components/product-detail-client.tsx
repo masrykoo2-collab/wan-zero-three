@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   ShoppingBag,
@@ -19,17 +20,21 @@ import { SpecGrid } from "@/features/product/components/spec-grid";
 import { CompatChip, PriceTag, ProductCard, QtyStepper } from "@/shared/ui";
 import { Link } from "@/lib/i18n/navigation";
 import type { Product, ProductVariant } from "@/types/commerce";
+import type { ProductDescriptionBlock } from "@/lib/supabase/content-server";
 
 interface ProductDetailClientProps {
   product: Product;
   locale: string;
   relatedProducts?: Product[];
+  /** Dashboard-managed description blocks (max 3); empty = hidden. */
+  descriptionBlocks?: ProductDescriptionBlock[];
 }
 
 export function ProductDetailClient({
   product,
   locale,
   relatedProducts = [],
+  descriptionBlocks = [],
 }: ProductDetailClientProps) {
   const { addItem, itemCount } = useCart();
   const router = useRouter();
@@ -56,6 +61,18 @@ export function ProductDetailClient({
   const displayPrice = selectedVariant?.price ?? product.price;
   const inStock = Boolean(selectedVariant?.inStock ?? product.inStock);
   const gallery = [...new Set([product.image, ...(product.gallery ?? [])])];
+  // Description blocks come from the dashboard (migration 0019); a block
+  // with no text in either locale and no image is hidden entirely.
+  const visibleBlocks = descriptionBlocks
+    .slice(0, 3)
+    .map((block) => ({
+      sortOrder: block.sortOrder,
+      text: (isAr ? block.body.ar : block.body.en)?.trim() ||
+        (isAr ? block.body.en : block.body.ar)?.trim() ||
+        "",
+      image: block.imageUrl?.trim() || "",
+    }))
+    .filter((block) => block.text || block.image);
 
   function addSelection() {
     if (!inStock) return;
@@ -276,6 +293,34 @@ export function ProductDetailClient({
             />
           </div>
         </div>
+
+        {/* Description blocks: after explanation video, before related.
+            Each block is its text, then its banner image. */}
+        {visibleBlocks.length > 0 && (
+          <div className="mt-4 flex flex-col gap-8">
+            {visibleBlocks.map((block) => (
+              <section key={block.sortOrder} aria-label={isAr ? `وصف المنتج ${block.sortOrder}` : `Product description ${block.sortOrder}`}>
+                <h2 className="mb-2 text-base font-bold text-ink-primary">
+                  {isAr ? "وصف المنتج" : "Product description"}
+                </h2>
+                {block.text && (
+                  <p className="mb-3 whitespace-pre-line text-sm leading-relaxed text-ink-secondary">{block.text}</p>
+                )}
+                {block.image && (
+                  <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-[var(--surface-card-border)] bg-white shadow-[var(--shadow-card)]">
+                    <Image
+                      src={block.image}
+                      alt={name}
+                      fill
+                      sizes="(max-width: 640px) 100vw, 1152px"
+                      className="object-contain"
+                    />
+                  </div>
+                )}
+              </section>
+            ))}
+          </div>
+        )}
 
         {/* Related products */}
         {relatedProducts.length > 0 && (

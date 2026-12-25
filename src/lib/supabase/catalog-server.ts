@@ -211,3 +211,53 @@ export async function listSupabaseProductSlugs(): Promise<string[]> {
     if (data.length < pageSize) return slugs;
   }
 }
+
+/** Products by slug, returned in the order the slugs were given
+ *  (curated home rails, migration 0019). Missing/inactive slugs drop out. */
+export async function listSupabaseProductsBySlugs(
+  slugs: string[],
+): Promise<Product[]> {
+  if (slugs.length === 0) return [];
+  const { data, error } = await anonClient()
+    .from("products")
+    .select(PRODUCT_COLUMNS)
+    .in("slug", slugs)
+    .eq("is_active", true);
+  if (error || !data) return [];
+  const bySlug = new Map((data as ProductRow[]).map((r) => [r.slug, r]));
+  const rows = slugs.flatMap((slug) => {
+    const row = bySlug.get(slug);
+    return row ? [row] : [];
+  });
+  return hydrate(rows);
+}
+
+/** Automatic "new arrivals" rail: newest active products first. */
+export async function listSupabaseNewArrivals(
+  limit = 8,
+): Promise<Product[]> {
+  const { data, error } = await anonClient()
+    .from("products")
+    .select(PRODUCT_COLUMNS)
+    .eq("is_active", true)
+    .order("added_at", { ascending: false })
+    .order("sort_order")
+    .limit(limit);
+  if (error || !data) return [];
+  return hydrate(data as ProductRow[]);
+}
+
+/** Automatic "best sellers" rail: products flagged is_best_seller. */
+export async function listSupabaseBestSellers(
+  limit = 8,
+): Promise<Product[]> {
+  const { data, error } = await anonClient()
+    .from("products")
+    .select(PRODUCT_COLUMNS)
+    .eq("is_active", true)
+    .eq("is_best_seller", true)
+    .order("sort_order")
+    .limit(limit);
+  if (error || !data) return [];
+  return hydrate(data as ProductRow[]);
+}

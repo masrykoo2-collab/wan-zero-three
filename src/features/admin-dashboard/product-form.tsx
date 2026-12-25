@@ -5,12 +5,22 @@ export interface DashVariant {
   id?: string; labelAr: string; labelEn: string;
   priceOverride: number | null; stock: number; colorHex: string; isActive: boolean;
 }
+export interface DashDescriptionBlock {
+  bodyAr: string; bodyEn: string; imageUrl: string;
+}
+export const emptyDescriptionBlocks = (): DashDescriptionBlock[] => [
+  { bodyAr: "", bodyEn: "", imageUrl: "" },
+  { bodyAr: "", bodyEn: "", imageUrl: "" },
+  { bodyAr: "", bodyEn: "", imageUrl: "" },
+];
 export interface DashProductFull {
   id: string; slug: string; name: string; category: string; brand: string;
   price: number; inStock: boolean; image: string; imagesList: string[];
   description: string; video: string; featured: boolean; bestSeller: boolean;
   relatedIds: string[]; videoCoverMobile: string; videoCoverDesktop: string;
   variants: DashVariant[];
+  /** Exactly 3 slots; an all-empty slot is hidden on the product page. */
+  descriptionBlocks: DashDescriptionBlock[];
 }
 interface Opt { value: string; label: string; }
 interface Props {
@@ -28,11 +38,11 @@ const readFiles = (files: FileList | null, cb: (urls: string[]) => void) => {
 };
 
 export function ProductForm({ initial, categories, brands, allProducts, onSave, onClose }: Props) {
-  const [f, setF] = useState<DashProductFull>(() => initial ? { ...initial, variants: initial.variants ?? [] } : {
+  const [f, setF] = useState<DashProductFull>(() => initial ? { ...initial, variants: initial.variants ?? [], descriptionBlocks: initial.descriptionBlocks?.length === 3 ? initial.descriptionBlocks : emptyDescriptionBlocks() } : {
     id: `local-${Date.now()}`, slug: "", name: "", category: categories[0]?.value ?? "", brand: brands[0]?.value ?? "",
     price: 0, inStock: false, image: "", imagesList: [], description: "", video: "",
     featured: false, bestSeller: false, relatedIds: [], videoCoverMobile: "", videoCoverDesktop: "",
-    variants: [],
+    variants: [], descriptionBlocks: emptyDescriptionBlocks(),
   });
   const [relQuery, setRelQuery] = useState("");
   // Existing product: the DB rows are the truth (stock/price/color per
@@ -40,10 +50,15 @@ export function ProductForm({ initial, categories, brands, allProducts, onSave, 
   useEffect(() => {
     if (!initial || initial.id.startsWith("local-")) return;
     let live = true;
-    fetch(`/api/admin/products?productId=${encodeURIComponent(initial.id)}`)
+    fetch(`/api/admin/products?productId=${encodeURIComponent(initial.id)}&slug=${encodeURIComponent(initial.slug)}`)
       .then(async (res) => (res.ok ? res.json() : null))
-      .then((data: { variants?: DashVariant[] } | null) => {
-        if (live && data?.variants) setF((p) => ({ ...p, variants: data.variants ?? [] }));
+      .then((data: { variants?: DashVariant[]; blocks?: DashDescriptionBlock[] | null } | null) => {
+        if (!live || !data) return;
+        setF((p) => ({
+          ...p,
+          ...(data.variants ? { variants: data.variants } : {}),
+          ...(data.blocks?.length === 3 ? { descriptionBlocks: data.blocks } : {}),
+        }));
       })
       .catch(() => {});
     return () => { live = false; };
@@ -69,6 +84,33 @@ export function ProductForm({ initial, categories, brands, allProducts, onSave, 
           <label className={label}>السعر (ج.م) *<input type="number" min={0} className={`${input} mt-1`} value={f.price || ""} onChange={(e) => set({ price: Number(e.target.value) })} /></label>
           <label className="flex items-end gap-2 pb-2 text-sm font-bold"><input type="checkbox" checked={f.inStock} onChange={(e) => set({ inStock: e.target.checked })} /> متوفر في المخزن</label>
           <label className={`${label} md:col-span-2`}>وصف المنتج<textarea rows={4} className={`${input} mt-1 leading-relaxed`} value={f.description} onChange={(e) => set({ description: e.target.value })} placeholder="كل تفاصيل المنتج ومميزاته…" /></label>
+
+          <div className="md:col-span-2">
+            <span className={label}>بلوكات وصف المنتج (لحد 3 بلوكات)</span>
+            <p className="mt-1 text-xs text-slate-500">كل بلوك بيظهر في صفحة المنتج بعد فيديو الشرح وقبل المنتجات المشابهة: النص الأول وبعده صورة بانر بعرض الصفحة. البلوك الفاضي خالص بيختفي ومش بيظهر للعميل. الصورة بتترفع بجودتها الأصلية من غير ضغط.</p>
+            <div className="mt-2 grid gap-3">
+              {f.descriptionBlocks.map((block, i) => {
+                const setBlock = (patch: Partial<DashDescriptionBlock>) =>
+                  set({ descriptionBlocks: f.descriptionBlocks.map((b, j) => j === i ? { ...b, ...patch } : b) });
+                return (
+                  <div key={i} className="grid gap-2 rounded-xl bg-slate-100 p-3 dark:bg-slate-800">
+                    <span className="text-sm font-black">بلوك {i + 1}</span>
+                    <label className="text-xs font-bold">نص البلوك بالعربي<textarea rows={3} className={`${input} mt-1 leading-relaxed`} value={block.bodyAr} placeholder="اكتب وصف البلوك…" onChange={(e) => setBlock({ bodyAr: e.target.value })} /></label>
+                    <label className="text-xs font-bold">نص البلوك بالإنجليزي<textarea dir="ltr" rows={3} className={`${input} mt-1 leading-relaxed`} value={block.bodyEn} placeholder="Block text in English…" onChange={(e) => setBlock({ bodyEn: e.target.value })} /></label>
+                    <span className="text-xs font-bold">صورة البانر (16:9)
+                      <input type="file" accept="image/*" aria-label={`رفع صورة بانر بلوك ${i + 1}`} className={`${input} mt-1`} onChange={(e) => readFiles(e.target.files, (urls) => setBlock({ imageUrl: urls[0] }))} />
+                    </span>
+                    <label className="text-xs font-bold">أو رابط صورة البانر<input dir="ltr" className={`${input} mt-1`} value={block.imageUrl.startsWith("data:") ? "" : block.imageUrl} placeholder="https://…" onChange={(e) => setBlock({ imageUrl: e.target.value })} /></label>
+                    {block.imageUrl && <span className="relative block w-full max-w-md">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={block.imageUrl} alt={`معاينة بانر بلوك ${i + 1}`} className="aspect-video w-full rounded-xl object-contain bg-white" />
+                      <button type="button" className="absolute left-1 top-1 rounded-full bg-red-600 px-2 text-xs font-bold text-white" onClick={() => setBlock({ imageUrl: "" })}>حذف الصورة</button>
+                    </span>}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
 
           <div className="md:col-span-2">
             <span className={label}>صور المنتج (تقدر ترفع كذا صورة مرة واحدة، بالجودة الأصلية من غير ضغط)</span>

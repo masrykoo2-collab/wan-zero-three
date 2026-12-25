@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ProductForm, type DashProductFull } from "./product-form";
 import { WalletsSection } from "./wallets-section";
+import { HomeListsSection } from "./home-lists-section";
 import { IS_ORDER_TRACKING_0014_ENABLED } from "@/lib/supabase/env";
 
 export type DashProduct = DashProductFull & { images: number };
@@ -12,7 +13,7 @@ interface Props { products: DashProduct[]; categories: DashCategory[]; brands: D
 type Edit = { price?: number; inStock?: boolean; video?: string };
 const SECTIONS = [
   ["overview", "نظرة عامة", "▦"], ["products", "المنتجات", "▤"], ["catalog", "الفئات والبراندات", "◈"],
-  ["orders", "الطلبات", "▣"], ["wallets", "المحافظ", "◉"], ["banners", "البانرات والصفحة الرئيسية", "▭"], ["videos", "فيديوهات الشرح", "▶"],
+  ["orders", "الطلبات", "▣"], ["wallets", "المحافظ", "◉"], ["banners", "البانرات والصفحة الرئيسية", "▭"], ["home-lists", "قوائم الرئيسية", "☰"], ["videos", "فيديوهات الشرح", "▶"],
   ["policies", "السياسات", "§"], ["identity", "اللوجو والهوية", "◆"], ["designs", "التصميمات", "▧"], ["seo", "محركات البحث SEO", "⌕"], ["settings", "الإعدادات", "⚙"],
 ] as const;
 type Section = (typeof SECTIONS)[number][0];
@@ -85,10 +86,20 @@ export function AdminDashboard({ products, categories, brands, banners, gateStat
         imagesList,
         videoCoverMobile: await uploadLocalImage(prod.videoCoverMobile || ""),
         videoCoverDesktop: await uploadLocalImage(prod.videoCoverDesktop || ""),
+        descriptionBlocks: await Promise.all(
+          (prod.descriptionBlocks ?? []).map(async (b) => ({
+            ...b,
+            imageUrl: await uploadLocalImage(b.imageUrl || ""),
+          })),
+        ),
       };
       const res = await fetch("/api/admin/products", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ product: finalProd }) });
       const data = await res.json().catch(() => ({}));
-      setSaveStatus(res.ok ? "اتحفظ في قاعدة البيانات وظهر في الموقع فورًا" : `الحفظ في قاعدة البيانات فشل: ${data.error ?? res.status}`);
+      setSaveStatus(res.ok
+        ? data.blocksWarning
+          ? `اتحفظ المنتج، بس بلوكات الوصف ما اتحفظتش (جدول البلوكات لسه مش موجود — ميجرشن 0019): ${data.blocksWarning}`
+          : "اتحفظ في قاعدة البيانات وظهر في الموقع فورًا"
+        : `الحفظ في قاعدة البيانات فشل: ${data.error ?? res.status}`);
       return finalProd;
     } catch (e) {
       setSaveStatus(`رفع الصور فشل وما اتحفظش المنتج: ${e instanceof Error ? e.message : "تعذر الاتصال بالسيرفر"}`);
@@ -379,6 +390,8 @@ export function AdminDashboard({ products, categories, brands, banners, gateStat
           </>}
 
           {section === "wallets" && <WalletsSection gateState={gateState} />}
+
+          {section === "home-lists" && <HomeListsSection gateState={gateState} products={merged.map((p) => ({ slug: p.slug, name: p.name }))} />}
 
           {section === "banners" && <><h1 className="mb-4 text-2xl font-black">البانرات والصفحة الرئيسية</h1>
             {dbBanners ? <>

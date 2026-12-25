@@ -39,6 +39,12 @@ interface ProductPayload {
     colorHex?: string;
     isActive?: boolean;
   }>;
+  /** Up to 3 description blocks (migration 0019), index = sort_order-1. */
+  descriptionBlocks?: Array<{
+    bodyAr?: string;
+    bodyEn?: string;
+    imageUrl?: string;
+  }>;
 }
 
 function badOrigin(request: NextRequest): boolean {
@@ -87,7 +93,30 @@ export async function GET(request: NextRequest) {
       { status: 502 },
     );
   }
+  // Description blocks (migration 0019). Missing table / no slug =>
+  // blocks: null, the form keeps its empty slots; never an error here.
+  const slug = request.nextUrl.searchParams.get("slug");
+  let blocks: Array<{ bodyAr: string; bodyEn: string; imageUrl: string }> | null =
+    null;
+  if (slug) {
+    const { data: blockRows, error: blocksError } = await auth.supabase
+      .from("product_description_blocks")
+      .select("sort_order,body_ar,body_en,image_url")
+      .eq("product_slug", slug)
+      .order("sort_order");
+    if (!blocksError && blockRows) {
+      blocks = [1, 2, 3].map((sortOrder) => {
+        const row = blockRows.find((r) => Number(r.sort_order) === sortOrder);
+        return {
+          bodyAr: (row?.body_ar as string | null) ?? "",
+          bodyEn: (row?.body_en as string | null) ?? "",
+          imageUrl: (row?.image_url as string | null) ?? "",
+        };
+      });
+    }
+  }
   return NextResponse.json({
+    blocks,
     variants: (data ?? []).map((v) => ({
       id: v.id,
       labelAr: v.label_ar ?? "",
@@ -288,7 +317,55 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  return NextResponse.json({ ok: true, id, slug: p.slug, skippedDataUrls });
+  // Description blocks (migration 0019): non-empty slots upsert,
+  // emptied slots delete. Only http(s) image URLs are stored (R2
+  // originals, uploaded by the dashboard first). If the table does
+  // not exist yet the product save still succeeds and the response
+  // carries blocksWarning so the dashboard can say so plainly.
+  let blocksWarning: string | undefined;
+  if (Array.isArray(p.descriptionBlocks)) {
+    const slots = p.descriptionBlocks.slice(0, 3).map((b, i) => ({
+      sort_order: i + 1,
+      body_ar: b.bodyAr?.trim() || null,
+      body_en: b.bodyEn?.trim() || null,
+      image_url: isHttpUrl(b.imageUrl) ? b.imageUrl : null,
+    }));
+    const filled = slots.filter((s) => s.body_ar || s.body_en || s.image_url);
+    const emptied = slots
+      .filter((s) => !s.body_ar && !s.body_en && !s.image_url)
+      .map((s) => s.sort_order);
+    const now = new Date().toISOString();
+    if (filled.length > 0) {
+      const { error: blocksError } = await supabase
+        .from("product_description_blocks")
+        .upsert(
+          filled.map((s) => ({
+            product_slug: p.slug,
+            ...s,
+            is_active: true,
+            updated_at: now,
+          })),
+          { onConflict: "product_slug,sort_order" },
+        );
+      if (blocksError) blocksWarning = `product_description_blocks: ${blocksError.message}`;
+    }
+    if (!blocksWarning && emptied.length > 0) {
+      const { error: blocksError } = await supabase
+        .from("product_description_blocks")
+        .delete()
+        .eq("product_slug", p.slug)
+        .in("sort_order", emptied);
+      if (blocksError) blocksWarning = `product_description_blocks: ${blocksError.message}`;
+    }
+  }
+
+  return NextResponse.json({
+    ok: true,
+    id,
+    slug: p.slug,
+    skippedDataUrls,
+    ...(blocksWarning ? { blocksWarning } : {}),
+  });
 }
 
 export async function DELETE(request: NextRequest) {
