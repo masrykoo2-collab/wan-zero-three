@@ -6,8 +6,8 @@ import { HomeListsSection } from "../home-lists-section";
 const categories = [{ value: "speakers", label: "سبيكرات" }];
 const brands = [{ value: "kisonli", label: "Kisonli" }];
 
-describe("Dashboard basic description / features / specifications", () => {
-  it("labels clearly and saves basic description + features (sort 1) + specs (sort 2) with images", () => {
+describe("Dashboard basic description / features / specifications / uses", () => {
+  it("labels clearly and saves basic description + features (sort 1) + specs (sort 2) + uses (sort 3) with images", () => {
     const onSave = vi.fn<(p: DashProductFull) => void>();
     render(
       <ProductForm
@@ -31,6 +31,8 @@ describe("Dashboard basic description / features / specifications", () => {
     expect(screen.getByLabelText(/وصف المواصفات بالعربي/)).toBeTruthy();
     expect(screen.getByLabelText("رفع صورة المميزات")).toBeTruthy();
     expect(screen.getByLabelText("رفع صورة المواصفات")).toBeTruthy();
+    expect(screen.getByLabelText(/وصف الاستخدامات بالعربي/)).toBeTruthy();
+    expect(screen.getByLabelText("رفع صورة الاستخدامات")).toBeTruthy();
     fireEvent.change(screen.getByLabelText(/وصف المميزات بالعربي/), {
       target: { value: "مميزات المنتج" },
     });
@@ -43,14 +45,21 @@ describe("Dashboard basic description / features / specifications", () => {
     fireEvent.change(screen.getByLabelText(/رابط صورة المواصفات/), {
       target: { value: "https://example.com/specs.png" },
     });
+    fireEvent.change(screen.getByLabelText(/وصف الاستخدامات بالعربي/), {
+      target: { value: "استخدامات المنتج" },
+    });
+    fireEvent.change(screen.getByLabelText(/رابط صورة الاستخدامات/), {
+      target: { value: "https://example.com/uses.png" },
+    });
 
     fireEvent.click(screen.getByRole("button", { name: "إضافة المنتج" }));
     expect(onSave).toHaveBeenCalledTimes(1);
     expect(onSave.mock.calls[0][0].description).toBe("الوصف الأساسي");
-    // Index 0 -> sort_order 1 (المميزات), index 1 -> sort_order 2 (المواصفات).
+    // Index 0/1/2 -> sort_order 1/2/3 (المميزات/المواصفات/الاستخدامات).
     expect(onSave.mock.calls[0][0].descriptionBlocks).toEqual([
       { bodyAr: "مميزات المنتج", bodyEn: "", imageUrl: "https://example.com/features.png" },
       { bodyAr: "مواصفات المنتج", bodyEn: "", imageUrl: "https://example.com/specs.png" },
+      { bodyAr: "استخدامات المنتج", bodyEn: "", imageUrl: "https://example.com/uses.png" },
     ]);
   });
 });
