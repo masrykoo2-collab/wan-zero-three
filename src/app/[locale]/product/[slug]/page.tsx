@@ -110,6 +110,52 @@ async function ProductPageContent({ params }: PageProps) {
         ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock",
       seller: { "@type": "Organization", name: "One Zero Three" },
+      hasMerchantReturnPolicy: {
+        "@type": "MerchantReturnPolicy",
+        applicableCountry: "EG",
+        returnPolicyCategory:
+          "https://schema.org/MerchantReturnFiniteReturnWindow",
+        merchantReturnDays: 14,
+      },
+      // RN Express rates by governorate (shipping.ts): maxValue where
+      // the area changes the price (Cairo/Giza centre vs outskirts,
+      // Ain Sokhna inside Suez). North Sinai, Matrouh and New Valley
+      // are omitted: the carrier stated no delivery window for them,
+      // and none is invented here. No free shipping.
+      shippingDetails: (
+        [
+          [["C"], 75, 2],
+          [["GZ"], 80, 2],
+          [["ALX", "KB", "DK", "GH", "SHR", "BH", "KFS", "MNF"], 95, 2],
+          [["IS", "PTS", "DT"], 100, 2],
+          [["SUZ"], 160, 4],
+          [["FYM", "BNS", "MN"], 110, 3],
+          [["AST", "SHG", "KN", "LX", "ASN"], 115, 3],
+          [["BA", "JS"], 160, 4],
+        ] as [string[], number, number][]
+      ).flatMap(([regions, maxEgp, transitDays]) =>
+        regions.map((addressRegion) => ({
+          "@type": "OfferShippingDetails",
+          shippingRate: {
+            "@type": "MonetaryAmount",
+            currency: "EGP",
+            maxValue: maxEgp,
+          },
+          shippingDestination: {
+            "@type": "DefinedRegion",
+            addressCountry: "EG",
+            addressRegion,
+          },
+          deliveryTime: {
+            "@type": "ShippingDeliveryTime",
+            transitTime: {
+              "@type": "QuantitativeValue",
+              maxValue: transitDays,
+              unitCode: "DAY",
+            },
+          },
+        })),
+      ),
     },
   };
 
