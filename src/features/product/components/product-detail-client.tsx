@@ -343,7 +343,7 @@ export function ProductDetailClient({
         </div>
 
         {/* المميزات (sort 1) then المواصفات (sort 2): under the
-            explanation video, before related. Text, then 16:9 image. */}
+            explanation video, before related. Text, then square image. */}
         {visibleBlocks.length > 0 && (
           <div className="mt-4 flex flex-col gap-8">
             {visibleBlocks.map((block) => (
@@ -355,7 +355,7 @@ export function ProductDetailClient({
                   <p className="mb-3 whitespace-pre-line text-sm leading-relaxed text-ink-secondary">{block.text}</p>
                 )}
                 {block.image && (
-                  <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-[var(--surface-card-border)] bg-white shadow-[var(--shadow-card)]">
+                  <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-[var(--surface-card-border)] bg-white shadow-[var(--shadow-card)]">
                     <Image
                       src={block.image}
                       alt={`${name} — ${block.title}`}

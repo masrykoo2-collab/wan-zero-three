@@ -43,7 +43,7 @@ describe("Product features / specifications blocks", () => {
     expect(screen.queryByText("TEST")).toBeNull();
     expect(screen.getByRole("heading", { name: "المميزات" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "المواصفات" })).toBeTruthy();
-    expect(container.querySelectorAll(".aspect-video")).toHaveLength(2);
+    expect(container.querySelectorAll(".aspect-square")).toHaveLength(2);
   });
 
   it("sort 1 = المميزات and sort 2 = المواصفات, text + image, under the video", () => {
@@ -64,7 +64,7 @@ describe("Product features / specifications blocks", () => {
     const specs = screen.getByRole("heading", { name: "المواصفات" });
     expect(screen.getByText("نص المميزات")).toBeTruthy();
     expect(screen.getByText("نص المواصفات")).toBeTruthy();
-    expect(container.querySelectorAll(".aspect-video")).toHaveLength(3);
+    expect(container.querySelectorAll(".aspect-square")).toHaveLength(3);
     const video = screen.getByTestId("explanation-video");
     expect(video.compareDocumentPosition(features) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(features.compareDocumentPosition(specs) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
