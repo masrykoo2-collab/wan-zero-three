@@ -98,6 +98,17 @@ export function ProductDetailClient({
       image: block?.imageUrl?.trim() || d.image,
     };
   }).filter((block) => block.text || block.image);
+  // Optional third design block (sort 3 = الاستخدامات), shown between
+  // features and specifications only when the dashboard provides it.
+  const third = descriptionBlocks.find((b) => b.sortOrder === 3);
+  if (third && (third.body.ar?.trim() || third.body.en?.trim() || third.imageUrl?.trim())) {
+    visibleBlocks.splice(1, 0, {
+      sortOrder: 3,
+      title: isAr ? "الاستخدامات" : "Uses",
+      text: ((isAr ? third.body.ar : third.body.en)?.trim() || (isAr ? third.body.en : third.body.ar)?.trim() || ""),
+      image: third.imageUrl?.trim() || "",
+    });
+  }
 
   function addSelection() {
     if (!inStock) return;

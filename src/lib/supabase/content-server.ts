@@ -197,9 +197,9 @@ export async function getProductDescriptionBlocks(
       .select("sort_order,body_ar,body_en,image_url")
       .eq("product_slug", productSlug)
       .eq("is_active", true)
-      .in("sort_order", [1, 2])
+      .in("sort_order", [1, 2, 3])
       .order("sort_order")
-      .limit(2);
+      .limit(3);
     if (error || !data) return [];
     return data.map((r) => ({
       sortOrder: Number(r.sort_order),

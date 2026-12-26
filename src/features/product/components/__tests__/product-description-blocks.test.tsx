@@ -54,17 +54,17 @@ describe("Product features / specifications blocks", () => {
         descriptionBlocks={[
           { sortOrder: 2, body: { ar: "نص المواصفات", en: "Specs" }, imageUrl: "/images/hero-setup.jpg" },
           { sortOrder: 1, body: { ar: "نص المميزات", en: "Features" }, imageUrl: "/images/hero-setup.jpg" },
-          { sortOrder: 3, body: { ar: "بلوك قديم", en: "Old" }, imageUrl: "/images/hero-setup.jpg" },
+          { sortOrder: 3, body: { ar: "نص الاستخدامات", en: "Uses" }, imageUrl: "/images/hero-setup.jpg" },
         ]}
       />,
     );
     expect(screen.queryByText("TEST")).toBeNull();
-    expect(screen.queryByText("بلوك قديم")).toBeNull();
+    expect(screen.getByText("نص الاستخدامات")).toBeTruthy();
     const features = screen.getByRole("heading", { name: "المميزات" });
     const specs = screen.getByRole("heading", { name: "المواصفات" });
     expect(screen.getByText("نص المميزات")).toBeTruthy();
     expect(screen.getByText("نص المواصفات")).toBeTruthy();
-    expect(container.querySelectorAll(".aspect-video")).toHaveLength(2);
+    expect(container.querySelectorAll(".aspect-video")).toHaveLength(3);
     const video = screen.getByTestId("explanation-video");
     expect(video.compareDocumentPosition(features) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(features.compareDocumentPosition(specs) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
