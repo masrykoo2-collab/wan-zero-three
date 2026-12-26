@@ -29,7 +29,7 @@ export function ProductGallery({ images, alt, locale }: ProductGalleryProps) {
   return (
     <div className="flex w-full min-w-0 max-w-full flex-col gap-3">
       {/* Main image */}
-      <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-white">
+      <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-transparent">
         <Image
           src={safeImages[current]}
           alt={
