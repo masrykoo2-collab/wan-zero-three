@@ -146,6 +146,44 @@ export default async function LocaleLayout({
   const messages = await getMessages();
   const tA11y = await getTranslations({ locale, namespace: "a11y" });
   const dir = locale === "ar" ? "rtl" : "ltr";
+  const siteUrl =
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://wan-zero-three.vercel.app";
+  const organizationLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${siteUrl}/#organization`,
+        name: "One Zero Three",
+        alternateName: "وان زيرو ثري",
+        url: siteUrl,
+        logo: `${siteUrl}/apple-icon.png`,
+        sameAs: [
+          "https://web.facebook.com/oneoth3/",
+          "https://www.instagram.com/oneoth3",
+          "https://www.tiktok.com/@oneoth3",
+          "https://www.youtube.com/@oneoth",
+        ],
+        contactPoint: {
+          "@type": "ContactPoint",
+          contactType: "customer support",
+          telephone: "+201094885643",
+          url: "https://wa.me/201094885643",
+          areaServed: "EG",
+          availableLanguage: ["ar", "en"],
+        },
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${siteUrl}/#website`,
+        name: "One Zero Three",
+        alternateName: "وان زيرو ثري",
+        url: siteUrl,
+        inLanguage: ["ar-EG", "en"],
+        publisher: { "@id": `${siteUrl}/#organization` },
+      },
+    ],
+  };
 
   return (
     <html
@@ -155,6 +193,10 @@ export default async function LocaleLayout({
       className={`${ibmPlexArabic.variable} ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col pb-[calc(env(safe-area-inset-bottom)+120px)] md:pb-0">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationLd) }}
+        />
         <NextIntlClientProvider locale={locale} messages={messages}>
           <CartProvider>
             <KeyboardFocusGuard />

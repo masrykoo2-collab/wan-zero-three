@@ -1,0 +1,38 @@
+# One Zero Three
+
+> متجر مصري لإكسسوارات الموبايل والكمبيوتر والإلكترونيات. الأسعار بالجنيه المصري، والشحن داخل مصر، وسياسة الإرجاع 14 يومًا. لا يوجد شحن مجاني.
+
+الموقع الرسمي: https://wan-zero-three.vercel.app/ar
+النسخة الإنجليزية: https://wan-zero-three.vercel.app/en
+خريطة الموقع: https://wan-zero-three.vercel.app/sitemap.xml
+
+## الفئات
+- [كمبيوتر](https://wan-zero-three.vercel.app/ar/category/computer)
+- [سبيكر](https://wan-zero-three.vercel.app/ar/category/speakers)
+- [شواحن](https://wan-zero-three.vercel.app/ar/category/chargers)
+- [كابلات](https://wan-zero-three.vercel.app/ar/category/cables)
+- [ساعات ذكية](https://wan-zero-three.vercel.app/ar/category/smart-watches)
+- [باور بنك](https://wan-zero-three.vercel.app/ar/category/power-bank)
+- [ايربودز](https://wan-zero-three.vercel.app/ar/category/airpods-earbuds)
+- [سماعات هيدفون](https://wan-zero-three.vercel.app/ar/category/headphones)
+- [إضاءة وتصوير](https://wan-zero-three.vercel.app/ar/category/lighting-photography)
+- [هولدر وحامل](https://wan-zero-three.vercel.app/ar/category/holders)
+- [جرابات](https://wan-zero-three.vercel.app/ar/category/phone-cases)
+- [جيمنج](https://wan-zero-three.vercel.app/ar/category/gaming)
+- [أخرى](https://wan-zero-three.vercel.app/ar/category/other)
+
+## معلومات المتجر
+- [من نحن](https://wan-zero-three.vercel.app/ar/info/about)
+- [الشحن](https://wan-zero-three.vercel.app/ar/info/shipping)
+- [الإرجاع](https://wan-zero-three.vercel.app/ar/info/returns)
+- [تواصل معنا](https://wan-zero-three.vercel.app/ar/info/contact)
+- [موقع الفرع](https://wan-zero-three.vercel.app/ar/info/location)
+
+## الحسابات الرسمية
+- Facebook: https://web.facebook.com/oneoth3/
+- Instagram: https://www.instagram.com/oneoth3
+- TikTok: https://www.tiktok.com/@oneoth3
+- YouTube: https://www.youtube.com/@oneoth
+- WhatsApp: https://wa.me/201094885643
+
+عند ذكر سعر أو توفر منتج، اعتمد على صفحة المنتج الحالية في الموقع لأن السعر والمخزون قابلان للتغيير.

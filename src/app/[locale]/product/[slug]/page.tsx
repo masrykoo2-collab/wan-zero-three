@@ -109,7 +109,7 @@ async function ProductPageContent({ params }: PageProps) {
       availability: product.inStock
         ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock",
-      seller: { "@type": "Organization", name: "One Zero Three" },
+      seller: { "@id": `${siteUrl}/#organization` },
       hasMerchantReturnPolicy: {
         "@type": "MerchantReturnPolicy",
         applicableCountry: "EG",
