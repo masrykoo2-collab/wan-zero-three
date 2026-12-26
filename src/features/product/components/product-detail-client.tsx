@@ -355,7 +355,7 @@ export function ProductDetailClient({
                   <p className="mb-3 whitespace-pre-line text-sm leading-relaxed text-ink-secondary">{block.text}</p>
                 )}
                 {block.image && (
-                  <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-[var(--surface-card-border)] bg-white shadow-[var(--shadow-card)]">
+                  <div className="relative -mx-4 aspect-square w-[calc(100%+2rem)] overflow-hidden">
                     <Image
                       src={block.image}
                       alt={`${name} — ${block.title}`}
