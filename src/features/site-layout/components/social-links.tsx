@@ -51,7 +51,7 @@ export const SOCIAL_LINKS: SocialLinkItem[] = [
   },
   {
     id: "tiktok",
-    href: "https://www.tiktok.com/@oneoth3?is_from_webapp=1&sender_device=pc",
+    href: "https://www.tiktok.com/@oneoth3",
     label: { ar: "تيك توك", en: "TikTok" },
     handle: { ar: "@oneoth3", en: "@oneoth3" },
     brandHoverClass:
