@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { setRequestLocale } from "next-intl/server";
 import { PRODUCTS } from "@/lib/commerce/data/products";
 import { routing } from "@/lib/i18n/routing";
+import { localeHref } from "@/lib/i18n/locale-href";
 import { BRANDS } from "@/lib/commerce/data/brands";
 import { PHONE_CASES_OFFER_PRODUCTS } from "@/features/offers/custom/phone-cases";
 
@@ -43,14 +44,14 @@ export async function generateMetadata({
     product.shortDescription[isAr ? "ar" : "en"] ??
     product.shortDescription.ar;
 
-  const url = `${siteUrl}/${locale}/product/${product.slug}`;
+  const url = `${siteUrl}${localeHref(locale, `/product/${product.slug}`)}`;
   return {
     title: `${name} | السعر والمواصفات — One Zero Three`,
     description: `${description} — السعر ${product.price} جنيه في One Zero Three.`,
     alternates: {
       canonical: url,
       languages: {
-        ar: `${siteUrl}/ar/product/${product.slug}`,
+        ar: `${siteUrl}/product/${product.slug}`,
         en: `${siteUrl}/en/product/${product.slug}`,
       },
     },
@@ -103,7 +104,7 @@ async function ProductPageContent({ params }: PageProps) {
     ...(brand ? { brand: { "@type": "Brand", name: brand.name.en } } : {}),
     offers: {
       "@type": "Offer",
-      url: `${siteUrl}/${locale}/product/${product.slug}`,
+      url: `${siteUrl}${localeHref(locale, `/product/${product.slug}`)}`,
       priceCurrency: "EGP",
       price: product.price,
       availability: product.inStock

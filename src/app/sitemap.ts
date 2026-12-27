@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { connection } from "next/server";
 import { routing } from "@/lib/i18n/routing";
+import { localeHref } from "@/lib/i18n/locale-href";
 import {
   IS_SUPABASE_CATALOG,
   listSupabaseProductSlugs,
@@ -19,7 +20,6 @@ const siteUrl =
 const staticPaths = [
   "",
   "/categories",
-  "/offers",
   "/info/about",
   "/info/after-sales",
   "/info/contact",
@@ -46,19 +46,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return routing.locales.flatMap((locale) => [
     ...staticPaths.map((path) => ({
-      url: `${siteUrl}/${locale}${path}`,
+      url: `${siteUrl}${localeHref(locale, path || "/")}`,
       lastModified: now,
       changeFrequency: "weekly" as const,
       priority: path === "" ? 1 : 0.7,
     })),
     ...categorySlugs.map((slug) => ({
-      url: `${siteUrl}/${locale}/category/${slug}`,
+      url: `${siteUrl}${localeHref(locale, `/category/${slug}`)}`,
       lastModified: now,
       changeFrequency: "weekly" as const,
       priority: 0.8,
     })),
     ...productSlugs.map((slug) => ({
-      url: `${siteUrl}/${locale}/product/${slug}`,
+      url: `${siteUrl}${localeHref(locale, `/product/${slug}`)}`,
       lastModified: now,
       changeFrequency: "weekly" as const,
       priority: 0.9,

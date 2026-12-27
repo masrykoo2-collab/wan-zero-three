@@ -8,15 +8,15 @@ const siteUrl =
 const privatePaths = [
   "/admin",
   "/en/admin",
-  "/ar/dashboard",
+  "/dashboard",
   "/en/dashboard",
-  "/ar/cart",
+  "/cart",
   "/en/cart",
-  "/ar/checkout",
+  "/checkout",
   "/en/checkout",
-  "/ar/account",
+  "/account",
   "/en/account",
-  "/ar/order",
+  "/order",
   "/en/order",
 ];
 

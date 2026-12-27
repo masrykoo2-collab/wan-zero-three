@@ -6,6 +6,7 @@ import { setRequestLocale } from "next-intl/server";
 import { BROWSE_CATEGORIES, CATEGORIES, getCategoryPage } from "@/lib/commerce/data/categories";
 import { getProductsByCategory } from "@/lib/commerce/data/products";
 import { routing } from "@/lib/i18n/routing";
+import { localeHref } from "@/lib/i18n/locale-href";
 import { CategoryClient } from "@/features/category/category-client";
 import {
   IS_SUPABASE_CATALOG,
@@ -44,8 +45,8 @@ export async function generateMetadata({
     title: `${name} — One Zero Three`,
     description,
     alternates: {
-      canonical: `${siteUrl}/${locale}/category/${slug}`,
-      languages: { ar: `${siteUrl}/ar/category/${slug}`, en: `${siteUrl}/en/category/${slug}` },
+      canonical: `${siteUrl}${localeHref(locale, `/category/${slug}`)}`,
+      languages: { ar: `${siteUrl}/category/${slug}`, en: `${siteUrl}/en/category/${slug}` },
     },
     robots: { index: true, follow: true },
     openGraph: {
