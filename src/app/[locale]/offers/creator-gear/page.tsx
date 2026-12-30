@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { OfferLandingPage } from "@/features/offers/offer-landing-page";
 import { offerMetadata } from "@/features/offers/metadata";
 import type { Locale } from "@/lib/i18n/routing";
@@ -10,5 +11,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function CreatorGearOfferPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
-  return <OfferLandingPage slug="creator-gear" locale={locale} />;
+  return (
+    <Suspense fallback={<div className="min-h-[60vh]" aria-busy="true" />}>
+      <OfferLandingPage slug="creator-gear" locale={locale} />
+    </Suspense>
+  );
 }
