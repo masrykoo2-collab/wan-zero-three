@@ -20,8 +20,7 @@ export function PromoTiles({ locale }: PromoTilesProps) {
           </h2>
         </div>
 
-        {/* Two columns on small screens, expanding to four cards across on desktop. */}
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+        <div className="mt-5 grid grid-cols-2 items-stretch gap-3 sm:gap-5 lg:grid-cols-4">
           {PROMO_TILES.map((tile) => (
             <PromoCard key={tile.id} tile={tile} locale={locale} />
           ))}

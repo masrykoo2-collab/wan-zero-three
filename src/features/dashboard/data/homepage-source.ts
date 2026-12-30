@@ -25,10 +25,10 @@ function getOffers(): DashboardOffer[] {
       title: campaign?.title ?? { ar: "", en: "" },
       description: campaign?.description ?? { ar: "", en: "" },
       href: tile.href,
-      image: tile.image,
+      image: tile.desktopImage,
       imageAlt: tile.imageAlt,
-      ctaLabel: tile.ctaLabel,
-      discountPercent: campaign?.discountPercent ?? 0,
+      ctaLabel: { ar: "", en: "" },
+      discountPercent: 0,
       enabled: true,
     };
   });

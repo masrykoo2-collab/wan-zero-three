@@ -107,7 +107,7 @@ export async function HomePageContent({ locale }: HomePageContentProps) {
         {/* B. Main Hero Slider (DB banners when present, else static slides) */}
         <HeroSlider locale={locale} slides={slides.length ? slides : undefined} />
 
-        {/* C. Brand Statement ("One Zero Three — أفضل سعر في مصر") */}
+        {/* C. Brand Statement */}
         <BrandStatement />
 
         {/* D. Four by four grid linking all sixteen categories */}

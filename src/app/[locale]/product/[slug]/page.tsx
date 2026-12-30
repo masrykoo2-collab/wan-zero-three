@@ -7,7 +7,7 @@ import { PRODUCTS } from "@/lib/commerce/data/products";
 import { routing } from "@/lib/i18n/routing";
 import { localeHref } from "@/lib/i18n/locale-href";
 import { BRANDS } from "@/lib/commerce/data/brands";
-import { PHONE_CASES_OFFER_PRODUCTS } from "@/features/offers/custom/phone-cases";
+import { USED_IPHONE_OFFER_PRODUCTS } from "@/features/offers/custom/used-iphones";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://wan-zero-three.vercel.app";
 import { ProductDetailClient } from "@/features/product/components/product-detail-client";
@@ -17,6 +17,7 @@ import {
   listSupabaseRelatedProducts,
 } from "@/lib/supabase/catalog-server";
 import { getProductDescriptionBlocks } from "@/lib/supabase/content-server";
+import { shortenMetaDescription } from "@/lib/seo/meta-description";
 
 
 interface PageProps {
@@ -35,7 +36,7 @@ export async function generateMetadata({
   const { locale, slug } = await params;
   const product = (IS_SUPABASE_CATALOG
     ? await getSupabaseProductBySlug(slug)
-    : PRODUCTS.find((item) => item.slug === slug)) ?? PHONE_CASES_OFFER_PRODUCTS.find((item) => item.slug === slug);
+    : PRODUCTS.find((item) => item.slug === slug)) ?? USED_IPHONE_OFFER_PRODUCTS.find((item) => item.slug === slug);
   if (!product) return {};
 
   const isAr = locale === "ar";
@@ -45,26 +46,30 @@ export async function generateMetadata({
     product.shortDescription.ar;
 
   const url = `${siteUrl}${localeHref(locale, `/product/${product.slug}`)}`;
+  const metaDescription = shortenMetaDescription(
+    `${description} — السعر ${product.price} جنيه في One Zero Three.`,
+  );
   return {
     title: `${name} | السعر والمواصفات — One Zero Three`,
-    description: `${description} — السعر ${product.price} جنيه في One Zero Three.`,
+    description: metaDescription,
     alternates: {
       canonical: url,
       languages: {
         ar: `${siteUrl}/product/${product.slug}`,
         en: `${siteUrl}/en/product/${product.slug}`,
+        "x-default": `${siteUrl}/product/${product.slug}`,
       },
     },
     robots: { index: true, follow: true },
     openGraph: {
       title: name,
-      description,
+      description: metaDescription,
       url,
       siteName: "One Zero Three",
       locale: isAr ? "ar_EG" : "en_US",
       images: [{ url: product.image, alt: name }],
     },
-    twitter: { card: "summary_large_image", title: name, description, images: [product.image] },
+    twitter: { card: "summary_large_image", title: name, description: metaDescription, images: [product.image] },
   };
 }
 
@@ -84,7 +89,7 @@ async function ProductPageContent({ params }: PageProps) {
 
   const product = (IS_SUPABASE_CATALOG
     ? await getSupabaseProductBySlug(slug)
-    : PRODUCTS.find((item) => item.slug === slug)) ?? PHONE_CASES_OFFER_PRODUCTS.find((item) => item.slug === slug);
+    : PRODUCTS.find((item) => item.slug === slug)) ?? USED_IPHONE_OFFER_PRODUCTS.find((item) => item.slug === slug);
   if (!product) notFound();
 
   const related = IS_SUPABASE_CATALOG
@@ -99,7 +104,7 @@ async function ProductPageContent({ params }: PageProps) {
     "@type": "Product",
     name: product.name[isAr ? "ar" : "en"] ?? product.name.ar,
     description: product.shortDescription[isAr ? "ar" : "en"] ?? product.shortDescription.ar,
-    image: [product.image, ...(product.gallery ?? [])].map((src) => src.startsWith("http") ? src : `${siteUrl}${src}`),
+    image: [...new Set([product.image, ...(product.gallery ?? [])])].map((src) => src.startsWith("http") ? src : `${siteUrl}${src}`),
     sku: product.sku ?? product.id,
     ...(brand ? { brand: { "@type": "Brand", name: brand.name.en } } : {}),
     offers: {

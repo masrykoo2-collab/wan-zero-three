@@ -195,20 +195,30 @@ export async function searchSupabaseProducts(
   return hydrate(data as ProductRow[]);
 }
 
-/** All active product slugs for the sitemap (paginated past the 1000-row cap). */
-export async function listSupabaseProductSlugs(): Promise<string[]> {
-  const slugs: string[] = [];
+export interface ProductSitemapEntry {
+  slug: string;
+  lastModified: string;
+}
+
+/** Active products with their real update time for the sitemap. */
+export async function listSupabaseProductSitemapEntries(): Promise<ProductSitemapEntry[]> {
+  const entries: ProductSitemapEntry[] = [];
   const pageSize = 1000;
   for (let from = 0; ; from += pageSize) {
     const { data, error } = await anonClient()
       .from("products")
-      .select("slug")
+      .select("slug,updated_at,added_at")
       .eq("is_active", true)
       .order("sort_order")
       .range(from, from + pageSize - 1);
-    if (error || !data) return slugs;
-    slugs.push(...data.map((r) => r.slug as string));
-    if (data.length < pageSize) return slugs;
+    if (error || !data) return entries;
+    entries.push(
+      ...data.map((r) => ({
+        slug: r.slug as string,
+        lastModified: (r.updated_at as string | null) ?? (r.added_at as string),
+      })),
+    );
+    if (data.length < pageSize) return entries;
   }
 }
 

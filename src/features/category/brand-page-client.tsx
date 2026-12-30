@@ -220,8 +220,8 @@ export function BrandPageClient({
             </h3>
             <p className="mx-auto mt-2 max-w-md text-sm text-ink-secondary">
               {isAr
-                ? `نعمل حالياً على تجهيز أحدث موديلات إيربودز ${brandName} الأصلية بضمان وتوافق موثق وأفضل سعر في مصر.`
-                : `We are preparing the latest original ${brandName} earbuds with verified compatibility and the best price in Egypt.`}
+                ? `نعمل حالياً على تجهيز أحدث موديلات إيربودز ${brandName} الأصلية بضمان وتوافق موثق وأسعار منافسة.`
+                : `We are preparing the latest original ${brandName} earbuds with verified compatibility and competitive prices.`}
             </p>
 
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">

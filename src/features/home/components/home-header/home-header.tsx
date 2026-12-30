@@ -69,7 +69,7 @@ export function HomeHeader({ locale, logoUrl }: HomeHeaderProps) {
               </li>
               <li>
                 <a
-                  href={localeHref(locale, "/#promo-tiles")}
+                  href={localeHref(locale, "/offers")}
                   className="text-label inline-flex min-h-[44px] items-center rounded-xl px-4 text-ink-secondary transition-colors duration-200 hover:bg-card hover:text-ink-primary active:scale-[0.98]"
                 >
                   {t("offers")}
